@@ -1402,8 +1402,8 @@ const ROSTER = [
   },
   {
     id: 'naofumi', tier: 'D', name: 'Tân Binh Khiên Chắn', inspire: 'Naofumi', glyph: '盾', color: '#a3a3a3', color2: '#4d7c0f',
-    hp: 192, atk: 9, spd: 200, cd: 6.5, ult: 'Khiên Phản Đòn', reflectMul: 0.8, reflectCap: 7, shieldAbsorbCap: 6,
-    skill: 'HP nhỉnh hơn cấp D. Bật <b>Khiên Phản Đòn</b> 3 giây: giảm 20% sát thương nhận vào (bằng nửa Giáp Thép cấp D), <b>phản lại 80%</b> cho kẻ tấn công (tối đa 7 mỗi đòn) và hồi tổng 1,75 HP (bằng nửa Hồi Phục Nhẹ cấp D).',
+    hp: 300, atk: 13.5, spd: 200, cd: 6.5, ult: 'Khiên Phản Đòn', reflectMul: 1.0, reflectCap: 12, shieldAbsorbCap: 6,
+    skill: 'HP và va chạm thuộc nhóm cao nhất cấp D. Bật <b>Khiên Phản Đòn</b> 3 giây: giảm 20% sát thương nhận vào (bằng nửa Giáp Thép cấp D), <b>phản lại 100%</b> cho kẻ tấn công (tối đa 12 mỗi đòn) và hồi tổng 1,75 HP (bằng nửa Hồi Phục Nhẹ cấp D).',
     cast(o) {
       setShield(o, 0.8, 3, 'reflect'); // giảm 20% = nửa Giáp Thép (40%) – vì có 2 chức năng
       announce(o, 'Khiên Phản Đòn'); Sound.play('shield');

@@ -1,8 +1,8 @@
 # Changelog
 
-## [Đấu Trường Quả Cầu Anime – Tân Binh Khiên Chắn giảm mạnh] – 2026-11-30
-- **Tân Binh Khiên Chắn**: vì có 2 chức năng (giáp + hồi máu) nên mỗi chỉ số chỉ bằng **nửa bậc D**: Khiên Phản Đòn giảm **20%** sát thương (trước 50%; Giáp Thép cấp D là 40%), hồi máu tổng **3,5 HP** mỗi lần bật (trước 24 HP; Hồi Phục Nhẹ cấp D là 7). Phản đòn 80% (tối đa 7) giữ nguyên. Mô phỏng 1 vs 1: thua gần như mọi trận (trước: thắng ~44% trong bậc D).
-
+## [Đấu Trường Quả Cầu Anime – Tân Binh Khiên Chắn: giáp & hồi máu nửa bậc D, cân bằng lại] – 2026-11-30
+- **Tân Binh Khiên Chắn**: vì có 2 chức năng nên giáp và hồi máu chỉ bằng **nửa bậc D**: Khiên Phản Đòn giảm **20%** sát thương (trước 50%; Giáp Thép cấp D 40%), hồi tổng **3,5 HP** mỗi lần bật (trước thực tế 24 HP; Hồi Phục Nhẹ cấp D 7).
+- Bù lại để không bị bỏ xó: HP 192 → **300**, công 9 → **13,5**, phản đòn 80% → **100%** (tối đa 7 → **12** mỗi đòn). Mô phỏng 1 vs 1: thắng ~37% trong bậc D, ~48% với bậc C, ≤7% với B/A/S.
 ## [Đấu Trường Quả Cầu Anime – Đấu với máy: chọn bóng → máy cùng bậc] – 2026-11-30
 - **▶ CHƠI NGAY / Đấu với máy**: mở bảng chọn bóng của bạn → bấm **✅ Sẵn sàng – Vào trận**. Người chơi **không chọn bóng cho đối thủ**: máy luôn nhận bóng **ngẫu nhiên cùng bậc** với bóng bạn chọn.
 - Phòng Chờ (chơi với máy & chủ phòng trực tuyến): bấm ô máy không còn mở bảng chọn; khi bạn đổi bóng, mọi máy tự đổi sang bóng ngẫu nhiên cùng bậc mới.
