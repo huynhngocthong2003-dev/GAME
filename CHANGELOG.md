@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Đấu Trường Quả Cầu Anime – Cửa hàng mới] – 2026-11-30
-- **Cửa hàng** làm lại: khung lớn "Vòng Quay Định Mệnh" (ruy-băng vàng, cuộn quay thu nhỏ S·A·★·B·D, Bộ sưu tập x/64 + Vàng), 2 nút lớn **QUAY** (100 Vàng) và **QUAY ×10** (nhãn "Tỉ lệ A+ cao hơn"); bảng **Tỉ lệ & hoàn Vàng** theo bậc (quay lẻ / ×10 / hoàn khi trùng); thẻ **Cách kiếm Vàng** dạng ô biểu tượng.
+- **Cửa hàng**: giữ nguyên khung Vòng Quay cũ (chỉ sửa lỗi chữ bị dồn thành cột hẹp trên điện thoại); thêm bảng **Tỉ lệ & hoàn Vàng** theo bậc (quay lẻ / ×10 / hoàn khi trùng) và thẻ **Cách kiếm Vàng** dạng ô biểu tượng.
 
 ## [Đấu Trường Quả Cầu Anime – Chọn 1 trong 4 bóng · màn VS · hoàn Vàng theo bậc · nhiệm vụ mới] – 2026-11-30
 - **Xếp Hạng & phòng bạn bè**: mỗi ván chọn **1 trong 4 bóng cùng bậc**, lấy từ **bóng người chơi sở hữu** (máy dùng mọi bóng); bậc của từng ván chỉ lấy trong những bậc mà mọi người chơi đều có bóng. 10 giây để chọn, hết giờ tự chọn ngẫu nhiên; chủ phòng chờ mọi người chọn xong.
