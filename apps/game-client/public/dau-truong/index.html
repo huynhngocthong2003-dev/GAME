@@ -558,6 +558,7 @@
   @keyframes lbpulse { 50% { box-shadow: 0 0 4px rgba(74,222,128,.2); } }
   .lobbyback .lbic { font-size: 22px; } .lobbyback .lbtx { flex: 1; font-size: 13px; line-height: 1.3; min-width: 0; }
   .lobbyback .lbx { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 4px 6px; }
+  .rvpods.one { grid-template-columns: 1fr; max-width: 240px; margin: 0 auto; }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -753,12 +754,8 @@
     <div class="box">
       <h3>Đội hình</h3>
       <div class="slots lobbyslots" id="slots"></div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn grow" id="btnRandom">🎲 Đổi bóng máy ngẫu nhiên</button>
-        <button class="btn gold grow" id="btnWheel2">🎡 Vòng Quay</button>
-      </div>
       <div class="hint" id="netStatus" style="margin-top:8px"></div>
-      <div class="hint" style="margin-top:4px">Bấm vào ô của bạn để chọn bóng · ô trống: ＋ Mời người chơi hoặc 🤖 Thêm máy · ✕ để bỏ máy.</div>
+      <div class="hint" style="margin-top:4px">Chơi với máy: bấm ô của bạn để chọn bóng, máy ngẫu nhiên cùng bậc · Phòng bạn bè: bóng ngẫu nhiên cùng bậc, chỉ cần ✅ Sẵn sàng · ô trống: ＋ Mời / 🤖 Thêm máy · ✕ bỏ máy.</div>
     </div>
 
     <div class="startrow">
@@ -778,7 +775,8 @@
       </div>
       <div class="row">
         <div class="seg" id="arenaSeg" style="flex-wrap:wrap">
-          <button data-arena="temple" class="on">🏛 Thánh Điện Vàng</button>
+          <button data-arena="random" class="on">🎲 Ngẫu nhiên mỗi trận</button>
+          <button data-arena="temple">🏛 Thánh Điện Vàng</button>
           <button data-arena="void">🌌 Vũ Trụ Hư Không</button>
           <button data-arena="sakura">🌸 Rừng Anh Đào</button>
           <button data-arena="volcano">🌋 Lõi Núi Lửa</button>
@@ -5252,18 +5250,19 @@ function renderSlots() {
           : `<button class="mini inv" data-act="inv">＋ Mời người chơi</button><button class="mini" data-act="bot">🤖 Thêm máy</button>`;
       return `<div class="slot empty" data-i="${i}" style="${border}"><div class="plus">＋</div><div style="min-width:0"><div class="lbl">${label}</div><div class="who">Ô trống – đang chờ người chơi</div><div class="acts">${acts}</div></div></div>`;
     }
-    const d = DEF_BY_ID[s.b];
+    const d = NET.room ? null : DEF_BY_ID[s.b]; // phòng trực tuyến: bóng ngẫu nhiên khi vào trận
     const human = s.kind === 'me' || s.kind === 'human';
     const pnum = human ? seats.slice(0, i + 1).filter((x) => x.kind === 'me' || x.kind === 'human').length : 0;
     const who = s.kind === 'me' ? `<b style="color:#f0abfc">Người chơi ${pnum} (Bạn)</b>` : s.kind === 'human' ? `👤 Người chơi ${pnum}: ${escapeHtml(s.name || '')}` : '🤖 Bot';
     const status = !human ? '<span class="st bot">🤖 Bot · luôn sẵn sàng</span>'
       : s.ready ? '<span class="st ok">✅ Đã sẵn sàng</span>'
+      : NET.room ? '<span class="st wait">⏳ Chưa sẵn sàng</span>'
       : s.picked ? `<span class="st pick">✔ Đã chọn ${d ? d.name : ''}</span>`
       : '<span class="st wait">⏳ Đang chọn bóng</span>';
     const canRemove = s.kind === 'bot' && (!NET.room || NET.role === 'host');
-    return `<button class="slot${i === UI.active ? ' active' : ''}${s.kind === 'me' ? ' mine' : ''}${s.kind === 'me' && !s.picked ? ' needpick' : ''}" data-i="${i}" style="${border}">
+    return `<button class="slot${i === UI.active ? ' active' : ''}${s.kind === 'me' ? ' mine' : ''}${!NET.room && s.kind === 'me' && !s.picked ? ' needpick' : ''}" data-i="${i}" style="${border}">
       ${d ? orbIconHtml(d) : ''}
-      <div><div class="lbl">${label} · ${who} · <span class="badge sm ${d ? d.tier : 'D'}">${d ? d.tier : '?'}</span></div><div class="who">${s.kind === 'me' && !s.picked ? '<span class="pickcta">👆 Bấm để chọn bóng</span>' : human && !s.picked ? '— chưa chọn —' : d ? d.name : '?'}</div>${status} ${friendChip(s)}${s.kind === 'me' && s.picked && !s.ready ? ' <span class="fchip">✏ Đổi bóng</span>' : ''}</div>
+      <div><div class="lbl">${label} · ${who} · <span class="badge sm ${d ? d.tier : 'D'}">${d ? d.tier : '?'}</span></div><div class="who">${NET.room ? '🎲 Bóng ngẫu nhiên cùng bậc' : s.kind === 'me' && !s.picked ? '<span class="pickcta">👆 Bấm để chọn bóng</span>' : human && !s.picked ? '— chưa chọn —' : d ? d.name : '?'}</div>${status} ${friendChip(s)}${!NET.room && s.kind === 'me' && s.picked && !s.ready ? ' <span class="fchip">✏ Đổi bóng</span>' : ''}</div>
       ${canRemove ? `<span class="rm" data-rm="${i}" title="Bỏ máy – để trống chờ người chơi">✕</span>` : ''}
     </button>`;
   }).join('');
@@ -5321,6 +5320,7 @@ function onSlotClick(i) {
       return;
     }
   }
+  if (NET.room) { toast('🎲 Phòng đấu bạn bè: bóng được <b>chọn ngẫu nhiên cùng bậc</b> khi trận bắt đầu – chỉ cần bấm ✅ Sẵn sàng.'); return; }
   if (s.kind === 'bot') { toast(`🤖 Máy tự chọn bóng <b>ngẫu nhiên cùng bậc ${myTierNow()}</b> với bóng của bạn.`); return; }
   openPicker(i);
 }
@@ -5419,16 +5419,6 @@ function onPickCard(id) {
   toast(s.kind === 'me' ? `Đã chọn <b>${DEF_BY_ID[id].name}</b> – bấm ✅ Sẵn sàng` : `Máy dùng <b>${DEF_BY_ID[id].name}</b>`);
 }
 
-function randomTeam() {
-  if (NET.room) {
-    if (NET.role !== 'host') return;
-    NET.lob.seats.forEach((s) => { if (!s.p && !s.e) s.b = botBall(); });
-    hostPublish(); renderSlots(); return;
-  }
-  UI.slots = UI.slots.map((b, i) => (UI.kinds[i] === 'bot' ? botBall() : b));
-  UI.active = 0;
-  renderSlots();
-}
 
 function setMode(mode, fromNet = false) {
   if (NET.room && NET.role === 'client' && !fromNet) { toast('Chỉ chủ phòng đổi chế độ.'); return; }
@@ -5445,10 +5435,20 @@ function setMode(mode, fromNet = false) {
   renderSlots();
 }
 
+/** Bản đồ ngẫu nhiên mỗi trận (mặc định): chọn 1 trong 7 bản đồ, khác bản đồ trận trước. */
+const ARENA_KEYS = ['temple', 'void', 'sakura', 'volcano', 'aurora', 'neon', 'ocean'];
+if (UI.arenaRandom === undefined) UI.arenaRandom = true;
+function randomArena() {
+  const pool = ARENA_KEYS.filter((k) => k !== G.arena);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+const arenaLabel = (k) => { const b = document.querySelector(`#arenaSeg [data-arena="${k}"]`); return b ? b.textContent : k; };
 function setArena(kind, fromNet = false) {
   if (NET.room && NET.role === 'client' && !fromNet) { toast('Chỉ chủ phòng đổi bối cảnh.'); return; }
+  if (kind === 'random') { if (fromNet) return; UI.arenaRandom = true; $('arenaSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.arena === 'random')); toast('🎲 Mỗi trận sẽ ngẫu nhiên một bản đồ khác nhau'); return; }
+  if (!fromNet) UI.arenaRandom = false;
   G.arena = kind;
-  $('arenaSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.arena === kind));
+  $('arenaSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', UI.arenaRandom && !fromNet ? b.dataset.arena === 'random' : b.dataset.arena === kind));
   if (NET.role === 'host' && !fromNet) { NET.lob.arena = kind; hostPublish(); }
 }
 
@@ -5597,6 +5597,7 @@ function previewOrbs() {
 /** Chơi với máy: dàn trận và cho người chơi chọn hướng. */
 function startLocal(anyBall = false) {
   Sound.ensure();
+  if (UI.arenaRandom && !NET.room) { G.arena = randomArena(); toast('🗺 Bản đồ: <b>' + arenaLabel(G.arena) + '</b>'); }
   const bad = anyBall ? [] : localMine().filter((i) => !isUnlocked(UI.slots[i]));
   if (bad.length) { toast('🔒 Quả bóng của bạn chưa mở khóa.'); return; }
   // ô thật sự vào trận (Hỗn Chiến bỏ qua ô trống)
@@ -5692,7 +5693,6 @@ function syncButtons() {
   $('btnSound').textContent = Sound.on ? '🔊' : '🔇';
   $('modeSeg').querySelectorAll('button').forEach((b) => (b.disabled = client));
   $('arenaSeg').querySelectorAll('button').forEach((b) => (b.disabled = client));
-  $('btnRandom').disabled = client;
   syncLobbyButtons();
 }
 
@@ -5724,7 +5724,7 @@ function startBlocker() {
     if (minS) { if (NET.lob.seats.length - emp < minS) return `Hỗn Chiến cần ít nhất ${minS} người chơi hoặc máy.`; }
     else if (emp) return `Còn ${emp} ô trống – chờ người chơi vào hoặc bấm 🤖 Thêm máy.`;
     const humans = NET.lob.seats.filter((s) => s.p);
-    const waiting = humans.filter((s) => !s.k || !s.r);
+    const waiting = humans.filter((s) => !s.r);
     if (waiting.length) return 'Chờ sẵn sàng: ' + waiting.map((s) => s.n || 'Người chơi').join(', ');
     return '';
   }
@@ -5739,6 +5739,7 @@ function startBlocker() {
 
 function toggleLobbyReady() {
   Sound.ensure();
+  if (NET.room) UI.mePicked = true; // phòng trực tuyến: bóng ngẫu nhiên khi vào trận
   if (!UI.mePicked) { const i = lobbySeats().findIndex((x) => x.kind === 'me'); if (i >= 0) openPicker(i); return; }
   UI.meReady = !UI.meReady;
   Sound.play(UI.meReady ? 'coin' : 'tick');
@@ -5894,16 +5895,16 @@ function computeReward() {
 
 /** Tỉ số loạt Bo3: 3 ô bậc, ô đã đấu tô màu người thắng ván. */
 function seriesScoreHtml(b) {
-  const me = G.mine.length ? (G.mine[0] === 0 ? 0 : 1) : 0;
+  const me = myTeamNow();
   const cells = b.tiers.map((t, k) => {
     const res = b.res && b.res[k] != null ? (b.res[k] === me ? 'won' : 'lost') : k === b.r ? 'cur' : '';
     return `<span class="bocell ${res}"><span class="badge sm ${t}">${t}</span>${res === 'won' ? '✔' : res === 'lost' ? '✖' : ''}</span>`;
   }).join('');
-  return `<div class="botitle">Loạt Bo3 · Tỉ số <b>${b.w[me]} – ${b.w[1 - me]}</b></div><div class="bocells">${cells}</div>`;
+  return `<div class="botitle">Loạt Bo3 · Tỉ số <b>${b.w[me]} – ${Math.max(0, ...b.w.filter((_, k) => k !== me))}</b></div><div class="bocells">${cells}</div>`;
 }
 /** Hết một ván (loạt chưa phân thắng thua): báo kết quả rồi tự sang ván tiếp. */
 function showRoundResult(b, w) {
-  const me = G.mine.length ? (G.mine[0] === 0 ? 0 : 1) : 0;
+  const me = myTeamNow();
   const won = b.res[b.r] === me;
   const done = b.r;
   b.r++;
@@ -5926,23 +5927,23 @@ function showRoundResult(b, w) {
     if (n) n.innerHTML = `Ván ${b.r + 1} – Bậc <b>${b.tiers[b.r]}</b> bắt đầu sau <b>${Math.max(0, left)}</b> giây…`;
     if (left > 0) return;
     clearInterval(tm);
-    if (!RANK.series || RANK.series.sid !== sid || !isRankedMatch()) return;
+    if (!RANK.series || RANK.series.sid !== sid || !activeSeries()) return;
     el.classList.remove('show');
-    if (RANK.cur.bot) rankedBotRound();
-    else if (NET.role === 'host' && NET.lob && NET.lob.ranked) { NET.series = { ...b, w: [...b.w], res: [...(b.res || [])] }; hostStartMatch(true); }
+    if (isRankedMatch() && RANK.cur && RANK.cur.bot) rankedBotRound();
+    else if (NET.role === 'host' && NET.lob) { NET.series = { ...b, w: [...b.w], res: [...(b.res || [])] }; hostStartMatch(true); }
     // người vào phòng: chờ chủ phòng gửi ván mới
   }, 1000);
 }
 function showVictory() {
   const w = G.winner;
   if (!w) return;
-  if (isRankedMatch() && RANK.series && !G.seriesCounted) {
+  if (activeSeries() && !G.seriesCounted) {
     const b = RANK.series;
     G.seriesCounted = true;
-    const wi = (w.family || w).idx === 0 ? 0 : 1;
+    const wi = G.winTeam != null ? G.winTeam : (w.family || w).team;
     b.w[wi]++;
     b.res = [...(b.res || [])]; b.res[b.r] = wi;
-    if (!seriesDone(b) && b.r < 2) { showRoundResult(b, w); return; }
+    if (!seriesDone(b) && b.r < b.tiers.length - 1) { showRoundResult(b, w); return; }
   }
   const d = w.def, t = TIERS[d.tier], m = MODES[G.mode];
   // thưởng vàng (một lần mỗi trận)
@@ -5962,8 +5963,8 @@ function showVictory() {
     }
   }
   let title = m.teams ? `🏆 ${TEAM[G.winTeam].name.toUpperCase()} CHIẾN THẮNG 🏆` : '👑 Vinh Danh Người Chiến Thắng 👑';
-  const bo = isRankedMatch() && RANK.series ? RANK.series : null;
-  if (bo) { const me = G.mine.length && G.mine[0] !== 0 ? 1 : 0; title = bo.w[me] > bo.w[1 - me] ? '🏆 BẠN THẮNG LOẠT XẾP HẠNG 🏆' : '💔 BẠN THUA LOẠT XẾP HẠNG'; }
+  const bo = activeSeries() && !RANK.series.single ? RANK.series : null;
+  if (bo) { const me = myTeamNow(), nm = bo.friend ? 'LOẠT ĐẤU' : 'LOẠT XẾP HẠNG'; title = bo.w[me] >= Math.max(...bo.w) ? `🏆 BẠN THẮNG ${nm} 🏆` : `💔 BẠN THUA ${nm}`; }
   const rows = [...G.orbs].sort((a, b) => (b === w) - (a === w) || (b.team === G.winTeam) - (a.team === G.winTeam) || b.stats.dmg - a.stats.dmg).map((o) => `
     <tr class="${o === w ? 'win' : ''}">
       <td>${m.teams ? `<i class="dot" style="background:${TEAM[o.team].color}"></i>` : ''}<span class="badge sm ${o.def.tier}">${o.def.tier}</span> ${o.def.name}${o.owner ? ` <small style="color:var(--muted)">(${escapeHtml(o.owner)})</small>` : ''}</td>
@@ -6969,11 +6970,10 @@ function hostTick() {
       let k, r;
       if (s2.p === NET.me) { k = UI.mePicked ? 1 : 0; r = UI.meReady ? 1 : 0; }
       else { const pr = NET.peers.find((x) => x.peer === s2.p); k = pr && pr.presence && pr.presence.pk ? 1 : 0; r = pr && pr.presence && pr.presence.rd === 1 ? 1 : 0; }
-      if (!k) r = 0;
       if (s2.k !== k || s2.r !== r) { s2.k = k; s2.r = r; changed = true; }
     }
     if (changed) { renderOnline(); renderSlots(); }
-    if (lob.ranked && !startBlocker()) { hostStartMatch(true); return; }
+    if ((lob.ranked || lob.mode === 'v1') && NET.ph === 'lobby' && !startBlocker()) { hostStartMatch(true); return; }
   }
   hostPublish();
 }
@@ -6991,10 +6991,15 @@ function hostStartCount() {
   // ô vào trận: Hỗn Chiến bỏ qua ô trống; các chế độ đội thì đủ ô (đã kiểm tra ở startBlocker)
   const seats = lob.seats.map((s, i) => (!s.p && s.e && MODES[lob.mode].minStart ? -1 : i)).filter((i) => i >= 0);
   let bo = null;
-  if (lob.ranked) {
-    if (!NET.series || seriesDone(NET.series)) NET.series = rankSeriesNew();
+  {
+    const nTeams = MODES[lob.mode].teams ? 2 : seats.length;
+    if (!NET.series || seriesDone(NET.series) || NET.series.balls[0].length !== seats.length) {
+      NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked);
+      if (!lob.ranked) NET.series.friend = 1;
+    }
     bo = { ...NET.series, w: [...NET.series.w] };
   }
+  if (UI.arenaRandom) { lob.arena = randomArena(); G.arena = lob.arena; }
   const pos = spawnPositions(lob.mode, seats.length);
   const dirs = pos.map(([x, y]) => {
     const a = Math.atan2(H / 2 - y, W / 2 - x) + (Math.random() - 0.5) * 1.2;
@@ -7119,9 +7124,10 @@ function enterCountFromSpec(spec) {
   // chỉ số quả bóng trong trận ↔ chỉ số ô trong phòng
   const mine = Array.isArray(spec.seats) ? spec.seats.map((si, oi) => (my.includes(si) ? oi : -1)).filter((oi) => oi >= 0) : my;
   setupMatch({ ...spec, mine });
-  if (spec.rk) { RANK.series = spec.bo ? { ...spec.bo, w: [...spec.bo.w], res: [...(spec.bo.res || [])] } : null; rankedBegin(spec); }
+  RANK.series = spec.bo ? { ...spec.bo, w: [...spec.bo.w], res: [...(spec.bo.res || [])] } : null;
+  if (spec.rk) rankedBegin(spec);
   startCount();
-  if (spec.rk && spec.bo) {
+  if (spec.bo) {
     if (spec.bo.r === 0) { G.countEnd += REVEAL_MS; rankReveal(spec.bo); }
     else toast('🏆 ' + seriesLabel(spec.bo));
   }
@@ -8409,7 +8415,6 @@ $('btnStart').onclick = onStart;
 $('btnLobbyReady').onclick = toggleLobbyReady;
 $('btnPause').onclick = togglePause;
 $('btnRestart').onclick = onRestart;
-$('btnRandom').onclick = () => randomTeam();
 $('btnEnter').onclick = onEnter;
 $('btnToLobby').onclick = goLobby;
 $('btnInvite').onclick = () => openInvite(-1);
@@ -8420,7 +8425,6 @@ $('btnAddBot').onclick = addBotsFromInvite;
 $('btnOpenOnline').onclick = async () => { await createRoom(); };
 $('btnSound').onclick = () => { Sound.on = !Sound.on; Save.sound = Sound.on; persist(); if (Sound.on) Sound.ensure(); syncButtons(); };
 $('speed').oninput = (e) => { G.speed = +e.target.value; $('speedVal').textContent = fmtSpeed(G.speed); if (NET.role === 'host') hostPublish(); };
-$('btnWheel2').onclick = openWheel;
 $('btnSpin').onclick = spinWheel;
 $('btnSpin10').onclick = spinWheel10;
 $('wheelClose').onclick = closeWheel;
@@ -8573,27 +8577,34 @@ function renderRankCard() {
 /** Xếp Hạng = loạt Bo3: chọn ngẫu nhiên 3 bậc khác nhau (S/A/B/C/D), mỗi ván 2 bên nhận bóng ngẫu nhiên CÙNG BẬC.
  *  Thắng 2 ván trước là thắng loạt → được cộng RP; thua loạt → bị trừ RP (máy chủ tính). */
 const RANK_BO_WIN = 2;
-function rankSeriesNew() {
-  const tiers = [...TIER_ORDER].sort(() => Math.random() - 0.5).slice(0, 3);
+/** Loạt đấu: nSeats ô, nTeams đội (thắng ván tính theo đội); single = chỉ 1 ván (Hỗn Chiến). */
+function rankSeriesNew(nSeats = 2, nTeams = 2, single = false) {
+  const tiers = [...TIER_ORDER].sort(() => Math.random() - 0.5).slice(0, single ? 1 : 3);
   const balls = tiers.map((t) => {
     const pool = ROSTER.filter((d) => d.tier === t).map((d) => d.id).sort(() => Math.random() - 0.5);
-    return [pool[0], pool[1] || pool[0]];
+    return [...Array(nSeats).keys()].map((i) => pool[i % pool.length]);
   });
-  return { sid: (Math.random() * 2 ** 31) | 0, tiers, balls, r: 0, w: [0, 0] };
+  return { sid: (Math.random() * 2 ** 31) | 0, tiers, balls, r: 0, w: Array(nTeams).fill(0), single: single ? 1 : 0 };
 }
-const seriesDone = (b) => !!b && Math.max(b.w[0], b.w[1]) >= RANK_BO_WIN;
-const seriesLabel = (b) => `Ván ${b.r + 1}/3 · Bậc ${b.tiers[b.r]} đấu bậc ${b.tiers[b.r]} · Tỉ số ${b.w[0]}–${b.w[1]}`;
+const seriesDone = (b) => !!b && Math.max(...b.w) >= (b.single ? 1 : RANK_BO_WIN);
+/** Đội của người chơi trong trận hiện tại. */
+const myTeamNow = () => { const o = G.orbs[G.mine[0]]; return o ? o.team : 0; };
+/** Loạt đang diễn ra (Xếp Hạng hoặc phòng bạn bè). */
+const activeSeries = () => (RANK.series && (isRankedMatch() || (NET.room && RANK.series.friend)) ? RANK.series : null);
+const seriesLabel = (b) => (b.single ? `Bậc ${b.tiers[0]} · bóng ngẫu nhiên` : `Ván ${b.r + 1}/3 · Bậc ${b.tiers[b.r]} đấu bậc ${b.tiers[b.r]} · Tỉ số ${b.w[myTeamNow()] || 0}–${Math.max(0, ...b.w.filter((_, k) => k !== myTeamNow()))}`);
 /** Màn "Chọn bóng ngẫu nhiên" đầu loạt Bo3: 3 quả cầu pha lê quay màu từng quả, dừng đúng màu bậc rồi hiện bóng của ván đó. */
 const REVEAL_MS = 5600;
 const REVEAL_COL = { S: '#ff9b3b', A: '#b46bff', B: '#3b8bff', C: '#2fd06b', D: '#a8b0bd' };
 function rankReveal(b) {
   let el = $('rkReveal');
   if (!el) { el = document.createElement('div'); el.id = 'rkReveal'; document.body.appendChild(el); }
-  const me = G.mine.length && G.mine[0] !== 0 ? 1 : 0;
+  const me = G.mine.length ? G.mine[0] : 0;
+  const myT = G.orbs[me] ? G.orbs[me].team : 0;
+  const opp = Math.max(0, G.orbs.findIndex((o) => o.team !== myT));
   el.innerHTML = `<div class="rvbox">
     <div class="rvtitle">CHỌN BÓNG NGẪU NHIÊN</div>
-    <div class="rvsub">Loạt Bo3 Xếp Hạng · thắng 2 ván là thắng loạt</div>
-    <div class="rvpods">${b.tiers.map((t, k) => `<div class="rvpod" data-k="${k}">
+    <div class="rvsub">${b.single ? 'Mọi người nhận bóng ngẫu nhiên cùng bậc' : `Loạt Bo3 ${b.friend ? 'đấu bạn bè' : 'Xếp Hạng'} · thắng 2 ván là thắng loạt`}</div>
+    <div class="rvpods${b.single ? ' one' : ''}">${b.tiers.map((t, k) => `<div class="rvpod" data-k="${k}">
       <div class="rvround">Ván ${k + 1}</div>
       <div class="rvorb"><span class="rvq">?</span></div>
       <div class="rvbase"><i></i></div>
@@ -8615,7 +8626,7 @@ function rankReveal(b) {
       at += delay; delay *= 1.22; step++;
     }
     timers.push(setTimeout(() => {
-      const d = DEF_BY_ID[b.balls[k][me]] || ROSTER[0], od = DEF_BY_ID[b.balls[k][1 - me]] || ROSTER[0];
+      const d = DEF_BY_ID[b.balls[k][me]] || ROSTER[0], od = DEF_BY_ID[b.balls[k][opp]] || ROSTER[0];
       orb.style.setProperty('--c', REVEAL_COL[t]);
       orb.classList.remove('spin'); orb.classList.add('done');
       orb.innerHTML = `<img src="${portraitUrl(d, 160)}" alt=""><span class="rvtier badge ${t}">${t}</span>`;

@@ -1,5 +1,10 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Bản đồ ngẫu nhiên · phòng bạn bè kiểu Xếp Hạng] – 2026-11-30
+- **Bản đồ ngẫu nhiên mỗi trận** (mặc định): mỗi trận/ván chọn 1 trong 7 bản đồ, khác trận trước; phòng trực tuyến do chủ phòng chọn nên mọi người cùng bản đồ. Phòng Chờ có thêm "🎲 Ngẫu nhiên mỗi trận", vẫn chọn cố định được.
+- **Phòng đấu bạn bè giống Xếp Hạng**: không chọn bóng – mọi người chỉ bấm ✅ Sẵn sàng; vào trận thì hiện màn **Chọn Bóng Ngẫu Nhiên**, mọi ô (kể cả máy) nhận bóng ngẫu nhiên **cùng bậc**. 1 vs 1 / 2 vs 2 / 4 vs 4 đánh **loạt Bo3** (3 bậc ngẫu nhiên, thắng 2 ván theo đội); Hỗn Chiến 1 ván. Không tính điểm RP. Phòng 1 vs 1 tự vào trận khi cả hai sẵn sàng.
+- Phòng Chờ: bỏ nút "🎲 Đổi bóng máy ngẫu nhiên" và "🎡 Vòng Quay".
+
 ## [Đấu Trường Quả Cầu Anime – Sảnh kiểu MOBA · đấu lại gặp máy mới] – 2026-11-30
 - **Sảnh kiểu MOBA**: sân khấu lớn với quả bóng yêu thích nổi trên bệ phát sáng (‹ › đổi bóng, chấm trang), ánh đèn sân khấu, sàn lưới; nút cạnh: 🛒 Cửa hàng, 🎣 Câu Cá; hai nút lớn **🏆 XẾP HẠNG** (vào tìm trận luôn, hiện hạng hiện tại) và **▶ CHƠI NGAY** (có hiệu ứng ánh sáng chạy). Bỏ các nút trùng với thanh dưới (Bộ sưu tập, Bạn bè, Vòng Quay, Nhiệm vụ).
 - Giao diện chung: khung kính tối viền vàng, tiêu đề mục chữ vàng có vạch nhấn, tiêu đề trang ánh kim, nút có viền sáng, thanh trên/dưới viền vàng.
