@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Quay 10 lần tỉ lệ cao hơn] – 2026-11-30
+- **Quay 10 lần**: tỉ lệ bậc A trở lên cao hơn một chút – S 5% → **7%**, A 10% → **14%** (B 21%, C 28%, D 30%). Quay lẻ giữ nguyên S 5% · A 10% · B 20% · C 30% · D 35%. Tỉ lệ hiện ở Cửa hàng và trên nút quay.
+
 ## [Đấu Trường Quả Cầu Anime – Bản đồ ngẫu nhiên · phòng bạn bè kiểu Xếp Hạng] – 2026-11-30
 - **Bản đồ ngẫu nhiên mỗi trận** (mặc định): mỗi trận/ván chọn 1 trong 7 bản đồ, khác trận trước; phòng trực tuyến do chủ phòng chọn nên mọi người cùng bản đồ. Phòng Chờ có thêm "🎲 Ngẫu nhiên mỗi trận", vẫn chọn cố định được.
 - **Phòng đấu bạn bè giống Xếp Hạng**: không chọn bóng – mọi người chỉ bấm ✅ Sẵn sàng; vào trận thì hiện màn **Chọn Bóng Ngẫu Nhiên**, mọi ô (kể cả máy) nhận bóng ngẫu nhiên **cùng bậc**. 1 vs 1 / 2 vs 2 / 4 vs 4 đánh **loạt Bo3** (3 bậc ngẫu nhiên, thắng 2 ván theo đội); Hỗn Chiến 1 ván. Không tính điểm RP. Phòng 1 vs 1 tự vào trận khi cả hai sẵn sàng.

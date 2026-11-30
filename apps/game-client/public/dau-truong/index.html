@@ -840,9 +840,10 @@
     </div>
     <div class="wheelwrap"><canvas id="wheel"></canvas></div>
     <div class="odds"><span class="badge sm S">S</span> 5% · <span class="badge sm A">A</span> 10% · <span class="badge sm B">B</span> 20% · <span class="badge sm C">C</span> 30% · <span class="badge sm D">D</span> 35%</div>
+    <div class="hint">Quay 10 lần: S 7% · A 14% · B 21% · C 28% · D 30%</div>
     <div class="row slotbtns">
       <button class="btn slotgo" id="btnSpin">QUAY <small>100 Vàng</small></button>
-      <button class="btn gold x10btn" id="btnSpin10">🎰 Quay 10 lần (1.000 Vàng)</button>
+      <button class="btn gold x10btn" id="btnSpin10">🎰 Quay 10 lần (1.000 Vàng) <small>· S 7% · A 14%</small></button>
       <button class="btn" id="wheelClose">Đóng</button>
     </div>
     <div id="wheelResult" class="wres"></div>
@@ -6016,6 +6017,8 @@ function showVictory() {
 //   Tỉ lệ trúng theo cấp: S 5% · A 10% · B 20% · C 30% · D 35% (chọn cấp → chọn bóng trong cấp → kim dừng đúng ô).
 // ---------------------------------------------------------------------
 const TIER_ODDS = { S: 0.05, A: 0.1, B: 0.2, C: 0.3, D: 0.35 };
+/** Quay 10 lần: tỉ lệ bậc A trở lên cao hơn một chút (A+ 15% → 21%). */
+const TIER_ODDS_X10 = { S: 0.07, A: 0.14, B: 0.21, C: 0.28, D: 0.3 };
 const WHEEL_COLORS = { S: ['#ff3b3b', '#ffd54a'], A: ['#6d28d9', '#c084fc'], B: ['#1d4ed8', '#60a5fa'], C: ['#15803d', '#4ade80'], D: ['#4b5563', '#cbd5e1'] };
 const Wheel = { rot: 0, spinning: false, from: 0, to: 0, t0: 0, dur: 4800, seg: -1, lastTick: -1, raf: 0, list: [] };
 
@@ -6054,9 +6057,9 @@ function spinWheel() {
 }
 
 /** Chọn cấp theo tỉ lệ, rồi chọn ngẫu nhiên một ô (quả bóng) trong cấp đó. */
-function rollSlot() {
+function rollSlot(odds = TIER_ODDS) {
   let r = Math.random(), tier = 'D';
-  for (const t of ['S', 'A', 'B', 'C', 'D']) { if (r < TIER_ODDS[t]) { tier = t; break; } r -= TIER_ODDS[t]; }
+  for (const t of ['S', 'A', 'B', 'C', 'D']) { if (r < odds[t]) { tier = t; break; } r -= odds[t]; }
   const cands = Wheel.list.map((x, i) => (x.tier === tier ? i : -1)).filter((i) => i >= 0);
   return cands[Math.floor(Math.random() * cands.length)];
 }
@@ -6338,7 +6341,7 @@ function spinWheel10() {
   if (!Wheel.list.length) buildWheelList();
   addGold(-cost);
   questProgress('spins', SPIN10);
-  const rolls = [...Array(SPIN10)].map(() => rollSlot());
+  const rolls = [...Array(SPIN10)].map(() => rollSlot(TIER_ODDS_X10));
   const rank = (i) => TIER_ORDER.indexOf(Wheel.list[i].tier);
   const best = rolls.reduce((a, b) => (rank(b) < rank(a) ? b : a), rolls[0]);
   spinTo(best, () => finishSpin10(rolls), 3600);
@@ -8339,6 +8342,7 @@ function renderShop() {
       <div><h3 style="margin:0">Vòng Quay May Mắn</h3>
         <div class="hint" style="text-align:left">Mỗi lượt <b>${SPIN_COST} Vàng</b> (quay 10 lần: ${(SPIN_COST * 10).toLocaleString('vi-VN')}) · nhận ngẫu nhiên 1 trong ${ROSTER.length} quả cầu · trùng quả đã có → hoàn <b>+${DUP_REFUND} Vàng</b>.</div>
         <div class="odds" style="margin-top:6px"><span class="badge sm S">S</span> 5% · <span class="badge sm A">A</span> 10% · <span class="badge sm B">B</span> 20% · <span class="badge sm C">C</span> 30% · <span class="badge sm D">D</span> 35%</div>
+        <div class="hint" style="text-align:left;margin-top:4px">🎰 <b>Quay 10 lần</b> tỉ lệ cao hơn: S 7% · A 14% · B 21% · C 28% · D 30%</div>
       </div>
       <div class="row" style="flex-direction:column;align-items:stretch"><button class="btn gold big" id="btnShopSpin">🎰 Quay ngay</button><button class="btn gold x10btn" id="btnShopSpin10">🎰 Quay 10 lần · ${(SPIN_COST * 10).toLocaleString('vi-VN')} Vàng</button></div>
     </div>
