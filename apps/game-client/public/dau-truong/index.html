@@ -1021,11 +1021,11 @@ const ROSTER = [
   {
     id: 'gojo', tier: 'S', name: 'Lục Nhãn Vô Hạ Hạn', inspire: 'Gojo', glyph: '∞', color: '#7dd3fc', color2: '#a78bfa',
     hp: 335, atk: 15, spd: 262, cd: 8, ult: 'Hư Thức: Tử',
-    skill: 'Bật khiên <b>Vô Hạ Hạn</b> giảm 60% sát thương nhận vào trong 3 giây và phóng cầu tím <b>Hư Thức: Tử</b> <b>tự truy đuổi kẻ địch</b>: xuyên thấu 35 sát thương, xoá đạn địch trên đường bay. Hồi chiêu 8 giây.',
+    skill: 'Bật khiên <b>Vô Hạ Hạn</b> giảm 60% sát thương nhận vào trong 3 giây và phóng cầu tím <b>Hư Thức: Tử</b> <b>tự truy đuổi kẻ địch</b>: xuyên thấu 38 sát thương, xoá đạn địch trên đường bay. Hồi chiêu 8 giây.',
     cast(o) {
       setShield(o, 0.4, 3, 'infinity');
       const t = nearestEnemy(o);
-      if (t) fireProjectile(o, t, { kind: 'purple', r: 30, speed: 380, dmg: 35, pierce: true, color: '#a855f7', eatsProj: true, life: 3.2, homing: 0.8 });
+      if (t) fireProjectile(o, t, { kind: 'purple', r: 30, speed: 380, dmg: 38, pierce: true, color: '#a855f7', eatsProj: true, life: 3.2, homing: 0.8 });
       announce(o, 'Hư Thức: Tử'); Sound.play('purple'); shake(8);
     },
   },
@@ -1730,7 +1730,7 @@ const ROSTER = [
   {
     id: 'hook', tier: 'S', mech: true, power: true, name: 'Móc Câu Nảy Tường', inspire: 'Ricochet Hook', glyph: '⚓', color: '#94a3b8', color2: '#0f172a',
     hp: 340, atk: 15, spd: 252, cd: 5.5, ult: 'Móc Câu Phản Xạ',
-    skill: '<b>GĐ1</b>: đứng yên hoàn toàn, bắn đầu móc có dây. <b>GĐ2</b>: móc bay thẳng, chạm tường thì <b>bật phản xạ & ghi nhớ điểm chạm</b> (<b>không giới hạn số lần</b>) – Móc Câu <b>đứng yên cho tới khi móc trúng địch</b>. <b>GĐ3</b>: trúng địch → khoá chặt và <b>kéo địch ngược lại qua từng điểm nảy</b> về đập vào Móc Câu: 26 sát thương + choáng 0,8 giây.',
+    skill: '<b>GĐ1</b>: đứng yên hoàn toàn, bắn đầu móc có dây. <b>GĐ2</b>: móc bay thẳng, chạm tường thì <b>bật phản xạ & ghi nhớ điểm chạm</b> (<b>không giới hạn số lần</b>) – Móc Câu <b>đứng yên cho tới khi móc trúng địch</b>. <b>GĐ3</b>: trúng địch → khoá chặt và <b>kéo địch ngược lại qua từng điểm nảy</b> – <b>mỗi điểm nảy địch bị đập vào tường</b> (5 sát thương/lần), cuối cùng đập vào Móc Câu: 16 sát thương <b>+ thêm theo quãng đường kéo</b> (kéo càng xa càng đau) + choáng 0,8 giây.',
     cast(o) {
       if (o.data.hook) return; // móc cũ chưa về
       const t = nearestEnemy(o); if (!t) return;
@@ -1772,15 +1772,27 @@ const ROSTER = [
         if (!h.sp) { let len = 0, px = h.x, py = h.y; for (const q of [...h.path, { x: o.x, y: o.y }]) { len += Math.hypot(q.x - px, q.y - py); px = q.x; py = q.y; } h.sp = Math.max(h.state === 'pull' ? 1050 : 1400, len / 2.5); }
         const sp = h.sp;
         const dx = target.x - h.x, dy = target.y - h.y, d = Math.hypot(dx, dy);
-        if (d < sp * dt) { h.x = target.x; h.y = target.y; if (h.path.length) h.path.shift(); }
-        else { h.x += (dx / d) * sp * dt; h.y += (dy / d) * sp * dt; }
+        const step = Math.min(d, sp * dt);
+        if (e) h.dist = (h.dist || 0) + step; // quãng đường đã kéo địch
+        if (d < sp * dt) {
+          h.x = target.x; h.y = target.y;
+          if (h.path.length) {
+            h.path.shift();
+            // địch bị đập vào tường tại mỗi điểm nảy
+            if (e && e.alive) {
+              dealDamage(e, HOOK_WALL_DMG, o, 'skill'); burst(target.x, target.y, '#e2e8f0', 16, 240); ringFx(target.x, target.y, e.r + 14, '#f1f5f9', 0.3, 5);
+              floatText(target.x, target.y - e.r - 16, 'ĐẬP TƯỜNG!', '#e2e8f0', 15); shake(4); Sound.play('wall');
+              if (!e.alive) { end(); return; }
+            }
+          }
+        } else { h.x += (dx / d) * sp * dt; h.y += (dy / d) * sp * dt; }
         if (e) {
           e.x = clamp(h.x, PAD + e.r, W - PAD - e.r); e.y = clamp(h.y, PAD + e.r, H - PAD - e.r);
           e.vx = d ? (dx / d) * 200 : 0; e.vy = d ? (dy / d) * 200 : 0;
         }
         if (!h.path.length && Math.hypot(o.x - h.x, o.y - h.y) < o.r + (e ? e.r : 0) + 6) {
           if (e) {
-            dealDamage(e, 26, o, 'skill');
+            dealDamage(e, HOOK_SLAM_DMG + (h.dist || 0) * HOOK_DIST_DMG, o, 'skill'); // kéo càng xa đập càng đau
             if (e.alive) { e.frozenUntil = Math.max(e.frozenUntil, G.time + 0.8); floatText(e.x, e.y - e.r - 20, 'CHOÁNG!', '#fef08a', 20); knock(e, o.x, o.y, 300); }
             ringFx(o.x, o.y, 110, '#e2e8f0', 0.4, 8); burst(e.x, e.y, '#ffffff', 30, 320); shake(10); Sound.play('crit');
           }
@@ -3298,6 +3310,7 @@ function envForces(o, dt) {
   }
 }
 /** Đảo Nghịch: mỗi pha va chạm / nảy tường của chủ nhân → tăng tốc + hồi máu. */
+const HOOK_WALL_DMG = 5, HOOK_SLAM_DMG = 16, HOOK_DIST_DMG = 0.008; // Móc Câu: mỗi lần đập tường · cú đập cuối · thêm theo mỗi px kéo
 function invertPerk(o) {
   if (G.time >= (o.data.invUntil || 0) || G.time < (o.data.perkCd || 0)) return;
   o.data.perkCd = G.time + 0.3;

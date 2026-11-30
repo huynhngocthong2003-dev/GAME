@@ -1,5 +1,9 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Móc Câu đập tường · Gojo 38 sát thương] – 2026-11-30
+- **Móc Câu Nảy Tường**: khi kéo địch về theo đường nảy, **mỗi điểm nảy địch bị đập vào tường** (5 sát thương/lần); cú đập cuối vào Móc Câu 16 sát thương **+ thêm theo quãng đường kéo** (thay cho 26 cố định). Mô phỏng: không nảy ~17 máu, 4 lần nảy ~28, 8 lần nảy ~55; ~57–60% trong bậc S.
+- **Gojo**: Hư Thức: Tử 35 → **38 sát thương** (mô phỏng: trúng ~86% số lần bắn; ~65% trong bậc S).
+
 ## [Đấu Trường Quả Cầu Anime – Nút Tiếp tục ghép] – 2026-11-30
 - Màn kết quả trận Xếp Hạng: thêm nút **⚔ Tiếp tục ghép** và **🏠 Sảnh** ngay dưới ô RP (trước đây nút ghép trận mới nằm cuối khung, bị khuất trên điện thoại).
 
