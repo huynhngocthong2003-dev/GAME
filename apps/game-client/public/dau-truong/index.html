@@ -5590,7 +5590,8 @@ function showVictory() {
   const el = $('victory');
   el.innerHTML = `<div class="victory">
     <div class="crown">${title}</div>
-    ${ranked ? `<div class="rkres" id="rkRes">${rankResHtml()}</div>` : ''}
+    ${ranked ? `<div class="rkres" id="rkRes">${rankResHtml()}</div>
+    <div class="row" style="justify-content:center;margin:4px 0 10px"><button class="btn gold" data-rk="again">⚔ Tiếp tục ghép</button><button class="btn" data-rk="home">🏠 Sảnh</button></div>` : ''}
     <div class="hero">${orbIconHtml(d, true)}</div>
     <h2 style="color:${rgba(d.color, 1, 1.3)}">${m.teams ? '⭐ ' : ''}${d.name}</h2>
     <div class="meta"><span class="badge sm ${d.tier}">${d.tier}</span> ${m.teams ? 'Người hùng trận đấu · ' : ''}Cấp ${d.tier} – ${t.label} · Tuyệt kỹ: ${d.ult} · Thời gian trận: ${G.time.toFixed(1)} giây</div>
@@ -5600,7 +5601,7 @@ function showVictory() {
       <tbody>${rows}</tbody>
     </table>
     <div class="row">
-      ${ranked ? '<button class="btn gold" data-rk="again">🏆 Trận xếp hạng mới</button>' : isClient ? '<span class="hint">Chờ chủ phòng bắt đầu ván mới…</span>' : `<button class="btn primary" id="vAgain">↺ ${NET.role === 'host' ? 'Ván Mới' : 'Chơi Lại'}</button>`}
+      ${ranked ? '<button class="btn gold" data-rk="again">⚔ Tiếp tục ghép</button>' : isClient ? '<span class="hint">Chờ chủ phòng bắt đầu ván mới…</span>' : `<button class="btn primary" id="vAgain">↺ ${NET.role === 'host' ? 'Ván Mới' : 'Chơi Lại'}</button>`}
       ${ranked ? '' : '<button class="btn purple" id="vLobby">🏟 Về Phòng Chờ</button>'}
       ${NET.role === 'client' && !ranked ? '' : '<button class="btn" id="vHall">🏠 Sảnh</button>'}
       <button class="btn gold" id="vWheel">🎡 Vòng Quay</button>
@@ -8248,6 +8249,7 @@ document.addEventListener('click', (e) => {
   else if (k === 'board') openRankBoard(arg);
   else if (k === 'hist') openRankHistory();
   else if (k === 'again') { $('victory').classList.remove('show'); leaveRoom('hall'); goPage('battle'); startRanked(); }
+  else if (k === 'home') { $('victory').classList.remove('show'); leaveRoom('hall'); goPage('home'); }
 });
 {
   const st = document.createElement('style');

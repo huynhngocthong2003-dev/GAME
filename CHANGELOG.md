@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Nút Tiếp tục ghép] – 2026-11-30
+- Màn kết quả trận Xếp Hạng: thêm nút **⚔ Tiếp tục ghép** và **🏠 Sảnh** ngay dưới ô RP (trước đây nút ghép trận mới nằm cuối khung, bị khuất trên điện thoại).
+
 ## [Đấu Trường Quả Cầu Anime – Sửa Móc Câu kéo về] – 2026-11-30
 - Sửa lỗi **Móc Câu Nảy Tường** không kéo địch về theo đường đã nảy: giới hạn an toàn cũ (5 giây tính từ lúc bắn) huỷ pha kéo khi móc bay lâu mới trúng. Nay tính từ lúc bắt đầu kéo; tốc độ kéo tự tăng theo độ dài đường nảy để về trong ~2,5 giây (kể cả 10+ lần nảy), rồi đập 26 sát thương + choáng như cũ.
 
