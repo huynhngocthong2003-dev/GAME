@@ -482,6 +482,13 @@
   .rvinfo small { color: #7ee7da; font-size: 11px; }
   .rvpod.done .rvinfo { animation: rvin .4s ease-out; }
   .btn.rvgo { margin-top: 18px; padding: 12px 40px; font-size: 18px; font-weight: 800; letter-spacing: .08em; color: #ccfbf1; background: rgba(13,148,136,.18); border: 2px solid #5eead4; box-shadow: 0 0 16px rgba(45,212,191,.5), inset 0 0 12px rgba(45,212,191,.25); border-radius: 6px; }
+.btn.playnow { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 14px; padding: 16px 12px; font-size: clamp(22px, 6vw, 28px); font-weight: 900; letter-spacing: .05em; box-shadow: 0 0 26px rgba(255,107,59,.5); animation: glowp 2.4s ease-in-out infinite; }
+  .btn.playnow small { font-size: 12px; font-weight: 600; letter-spacing: 0; opacity: .9; margin-top: 2px; }
+  .btn.sec2 { width: 100%; margin-top: 8px; padding: 10px; font-weight: 700; background: rgba(255,255,255,.05); }
+  @media (max-width: 560px) { .hero .showcase { zoom: .72; min-height: 0; padding-top: 8px; } .hero .brand { font-size: 18px; } }
+  .nextstep { display: flex; align-items: center; gap: 10px; text-align: left; border-color: rgba(255,213,74,.45); background: linear-gradient(135deg, rgba(255,213,74,.12), rgba(22,18,38,.9)); }
+  .nextstep .nsic { font-size: 26px; }
+  .nextstep .nstxt { flex: 1; font-size: 14px; line-height: 1.45; }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -911,6 +918,31 @@ function distToSeg(px, py, ax, ay, bx, by) {
   return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 }
 
+// Bảng "chất âm" chiêu thức + "chất liệu" va chạm của từng quả bóng
+const SFX_KIND = {
+  void: ['gojo', 'nebula', 'singularity', 'gravity', 'shrinkdomain', 'invert', 'portal'],
+  dark: ['sukuna', 'itachi', 'ichigo', 'phantom', 'eclipse', 'karma', 'puppet'],
+  ki: ['goku', 'saitama', 'lee', 'gomu', 'wukong'],
+  blade: ['tanjiro', 'zoro', 'boomerang'],
+  fire: ['ace', 'solar', 'meteor', 'starfall'],
+  thunder: ['naruto', 'zenitsu', 'chain', 'thunder', 'magnetron', 'station', 'magnet'],
+  ice: ['esdeath', 'icewall'],
+  rubber: ['luffy', 'rubber', 'kicker', 'chase'],
+  magic: ['frieren', 'pulse', 'prism', 'gadget', 'starpull'],
+  metal: ['naofumi', 'ironclad', 'anchor', 'hook', 'turret', 'mine'],
+  slime: ['slimeking', 'slimekid', 'parasite', 'venom', 'web'],
+  wind: ['sonic', 'storm', 'swap'],
+  time: ['chrono'],
+  nature: ['vitality'],
+  toon: ['shin', 'nobita', 'pencil'],
+  holy: ['purifier'],
+};
+const SFX_MAT_OF = { void: 'energy', dark: 'dark', ki: 'punch', blade: 'blade', fire: 'stone', thunder: 'zap', ice: 'glass', rubber: 'rubber', magic: 'glass', metal: 'metal', slime: 'squish', wind: 'energy', time: 'metal', nature: 'wood', toon: 'wood', holy: 'glass' };
+const SFX_BY_ID = {};
+for (const [k, ids] of Object.entries(SFX_KIND)) for (const id of ids) SFX_BY_ID[id] = k;
+const sfxKind = (def) => (def && SFX_BY_ID[def.id]) || 'magic';
+const sfxMat = (def) => SFX_MAT_OF[sfxKind(def)] || 'wood';
+
 // ---------------------------------------------------------------------
 // 2. ÂM THANH TỔNG HỢP (Web Audio API – không cần file ngoài)
 // ---------------------------------------------------------------------
@@ -962,6 +994,62 @@ const Sound = {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     s.connect(f); f.connect(g); g.connect(this.master);
     s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.05);
+  },
+
+  /** Chiêu thức riêng: mỗi quả bóng thuộc một "chất âm" (lửa, sét, băng, hư không…). */
+  skill(def) {
+    if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
+    const k = sfxKind(def), now = performance.now();
+    if (now - (this.last['sk_' + k] || 0) < 160) return;
+    this.last['sk_' + k] = now;
+    const T = (f, d, o) => this.tone(f, d, o), N = (d, o) => this.noise(d, o);
+    switch (k) {
+      case 'void': T(880, 0.5, { type: 'sine', vol: 0.09, to: 110 }); T(55, 0.7, { type: 'sine', vol: 0.2, to: 35, attack: 0.08 }); N(0.6, { vol: 0.12, freq: 300, q: 3, to: 2400 }); break;
+      case 'dark': T(98, 0.6, { type: 'sawtooth', vol: 0.12, to: 49, attack: 0.04 }); T(104, 0.6, { type: 'sawtooth', vol: 0.09, to: 52, attack: 0.04 }); N(0.4, { vol: 0.1, freq: 500, q: 4, to: 180 }); break;
+      case 'ki': T(160, 0.45, { type: 'square', vol: 0.06, to: 640, attack: 0.15 }); N(0.5, { vol: 0.12, freq: 700, q: 0.7, to: 2600 }); T(70, 0.2, { type: 'sine', vol: 0.25, to: 40, delay: 0.42 }); break;
+      case 'blade': N(0.18, { vol: 0.2, freq: 6000, q: 1.5, type: 'highpass' }); T(2400, 0.35, { type: 'triangle', vol: 0.05, to: 2200 }); T(3600, 0.25, { type: 'sine', vol: 0.03, delay: 0.02 }); break;
+      case 'fire': N(0.55, { vol: 0.22, freq: 400, q: 0.6, type: 'lowpass', to: 1800 }); T(90, 0.4, { type: 'sawtooth', vol: 0.06, to: 160 }); break;
+      case 'thunder': for (let i = 0; i < 4; i++) T(rand(700, 2400), 0.05, { type: 'square', vol: 0.05, to: rand(200, 600), delay: i * 0.04 }); N(0.3, { vol: 0.2, freq: 3500, q: 0.8, to: 600 }); break;
+      case 'ice': [1568, 2093, 2637, 3136].forEach((f, i) => T(f, 0.45, { type: 'sine', vol: 0.06, delay: i * 0.05 })); N(0.25, { vol: 0.06, freq: 7000, type: 'highpass' }); break;
+      case 'rubber': T(180, 0.22, { type: 'sine', vol: 0.18, to: 620 }); T(620, 0.18, { type: 'sine', vol: 0.1, to: 240, delay: 0.2 }); break;
+      case 'magic': [988, 1319, 1568, 1976].forEach((f, i) => T(f, 0.3, { type: 'triangle', vol: 0.05, delay: i * 0.06 })); break;
+      case 'metal': T(520, 0.4, { type: 'triangle', vol: 0.1, to: 500 }); T(1310, 0.3, { type: 'square', vol: 0.03, to: 1250 }); N(0.08, { vol: 0.12, freq: 4000, q: 2 }); break;
+      case 'slime': N(0.3, { vol: 0.18, freq: 260, q: 6, to: 1100 }); T(240, 0.25, { type: 'sine', vol: 0.12, to: 90 }); T(130, 0.18, { type: 'sine', vol: 0.1, to: 260, delay: 0.16 }); break;
+      case 'wind': N(0.6, { vol: 0.2, freq: 500, q: 1.5, to: 3000 }); N(0.4, { vol: 0.1, freq: 2500, q: 2, to: 600, delay: 0.25 }); break;
+      case 'time': [0, 0.18, 0.36].forEach((d, i) => { T(i % 2 ? 1700 : 2300, 0.05, { type: 'square', vol: 0.06, delay: d }); }); T(440, 0.5, { type: 'sine', vol: 0.06, to: 220, delay: 0.1 }); break;
+      case 'nature': [523, 659, 784].forEach((f, i) => T(f, 0.4, { type: 'sine', vol: 0.07, delay: i * 0.07 })); N(0.3, { vol: 0.05, freq: 1500, q: 1 }); break;
+      case 'toon': T(400, 0.3, { type: 'sine', vol: 0.12, to: 1400 }); T(1400, 0.15, { type: 'triangle', vol: 0.06, to: 900, delay: 0.28 }); break;
+      case 'holy': [523, 784, 1047].forEach((f) => T(f, 0.7, { type: 'sine', vol: 0.07, attack: 0.08 })); N(0.6, { vol: 0.06, freq: 5000, q: 0.5, type: 'highpass' }); break;
+      default: T(300, 0.3, { type: 'sawtooth', vol: 0.06, to: 900 });
+    }
+  },
+  /** Va chạm theo "chất liệu" của hai quả bóng (kim loại kêu keng, slime kêu bẹp, băng kêu leng keng…). */
+  impact(a, b, power, crit) {
+    if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
+    const now = performance.now();
+    if (now - (this.last.impact || 0) < 45) return;
+    this.last.impact = now;
+    const p = clamp(power, 0.3, 2);
+    this.tone(70 + 50 * p, 0.12, { type: 'sine', vol: 0.18 * p, to: 40 });
+    for (const def of [a, b]) this.material(sfxMat(def), p * 0.75);
+    if (crit) { this.noise(0.14, { vol: 0.22, freq: 3200, q: 1.2, to: 600 }); this.tone(620, 0.16, { type: 'square', vol: 0.08, to: 200 }); }
+  },
+  material(m, p) {
+    const T = (f, d, o) => this.tone(f, d, o), N = (d, o) => this.noise(d, o);
+    switch (m) {
+      case 'metal': T(rand(560, 680), 0.22, { type: 'triangle', vol: 0.09 * p, to: 540 }); T(1480, 0.16, { type: 'square', vol: 0.025 * p }); N(0.05, { vol: 0.1 * p, freq: 4200, q: 3 }); break;
+      case 'glass': T(rand(1900, 2300), 0.25, { type: 'sine', vol: 0.06 * p }); T(2900, 0.18, { type: 'sine', vol: 0.04 * p, delay: 0.015 }); break;
+      case 'squish': N(0.14, { vol: 0.16 * p, freq: 300, q: 5, to: 900 }); T(200, 0.12, { type: 'sine', vol: 0.1 * p, to: 80 }); break;
+      case 'rubber': T(160, 0.14, { type: 'sine', vol: 0.14 * p, to: 420 }); break;
+      case 'punch': T(95, 0.14, { type: 'sine', vol: 0.2 * p, to: 45 }); N(0.07, { vol: 0.12 * p, freq: 900, type: 'lowpass' }); break;
+      case 'blade': N(0.09, { vol: 0.12 * p, freq: 6500, type: 'highpass' }); T(2600, 0.12, { type: 'triangle', vol: 0.04 * p }); break;
+      case 'zap': T(rand(900, 1500), 0.06, { type: 'square', vol: 0.05 * p, to: 300 }); N(0.06, { vol: 0.1 * p, freq: 5000, q: 1 }); break;
+      case 'energy': T(420, 0.14, { type: 'sine', vol: 0.08 * p, to: 140 }); N(0.12, { vol: 0.08 * p, freq: 1400, q: 2, to: 400 }); break;
+      case 'dark': T(120, 0.16, { type: 'sawtooth', vol: 0.06 * p, to: 60 }); N(0.1, { vol: 0.08 * p, freq: 400, q: 3 }); break;
+      case 'stone': N(0.12, { vol: 0.16 * p, freq: 700, type: 'lowpass' }); T(75, 0.12, { type: 'sine', vol: 0.12 * p, to: 45 }); break;
+      case 'wood': T(330, 0.08, { type: 'triangle', vol: 0.1 * p, to: 210 }); N(0.04, { vol: 0.08 * p, freq: 2200, q: 2 }); break;
+      default: N(0.08, { vol: 0.14 * p, freq: 1800, q: 0.8 });
+    }
   },
 
   /** Phát hiệu ứng theo tên (có giới hạn tần suất để tránh rè). */
@@ -1602,7 +1690,7 @@ const ROSTER = [
       if (p > 0.75) { ctx.globalAlpha = (p - 0.75) * 2; ctx.fillStyle = '#6ee7b7'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 6 + Math.sin(G.time * 30) * 3, 0, TAU); ctx.fill(); }
       ctx.restore();
     },
-    skill: '<b>Phân Tách Vô Tận</b>: mỗi lần nhận sát thương, slime <b>tách làm đôi</b> – mỗi nửa mang <b>một nửa số máu</b> hiện có, nhỏ lại và văng ra hai phía; mỗi slime con bị đánh lại tách đôi tiếp… liên tục <b>không giới hạn số đời</b>, cho tới khi không thể tách nữa (slime còn dưới 8 máu). Trong <b>Hỗn Chiến</b>: máu ban đầu ×1,1 và slime con chỉ cần 2 giây để lớn lại. Slime con nào <b>sống sót 4 giây</b> (Hỗn Chiến: <b>2 giây</b>) không bị giết sẽ <b>lớn lại thành Vua Slime ban đầu</b> (đủ máu, đủ cỡ) – <b>không giới hạn số lần</b> (tối đa 12 slime cùng lúc trên sân). Mỗi slime con <b>giữ nguyên sát thương</b> của bản thể → mỗi lần tách, <b>tổng sát thương cả bầy nhân đôi</b>.',
+    skill: '<b>Phân Tách Vô Tận</b>: mỗi lần nhận sát thương, slime <b>tách làm đôi</b> – mỗi nửa mang <b>một nửa số máu</b> hiện có, nhỏ lại và văng ra hai phía; mỗi slime con bị đánh lại tách đôi tiếp… liên tục <b>không giới hạn số đời</b>, cho tới khi không thể tách nữa (slime còn dưới 8 máu). Trong <b>Hỗn Chiến</b>: máu ban đầu ×1,1 và slime con chỉ cần 2 giây để lớn lại. Slime con nào <b>sống sót 4 giây</b> (Hỗn Chiến: <b>2 giây</b>) không bị giết sẽ <b>lớn lên 1 bậc</b> (lùi 1 lần tách: máu tối đa ×2, hồi đầy máu của bậc đó, to hơn 1 nấc); sống sót tiếp qua từng bậc mới <b>trở lại thành Vua Slime</b> – <b>không giới hạn số lần</b> (tối đa 12 slime cùng lúc trên sân). Mỗi slime con <b>giữ nguyên sát thương</b> của bản thể → mỗi lần tách, <b>tổng sát thương cả bầy nhân đôi</b>.',
     cast() { /* không còn chiêu bắn từ xa – sức mạnh nằm ở tách đôi & lớn lại */ },
   },
   // ===== CẤP A =====
@@ -3086,6 +3174,23 @@ function burst(x, y, color, n, speed) {
     G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.3, 0.8), max: 0.8, size: rand(2, 5), color, kind: 'dot' });
   }
 }
+/** Va chạm: sóng xung kích + vệt tia lửa bắn vuông góc hướng va chạm + chớp sáng hình sao. */
+function impactFx(x, y, nx, ny, impact, c1, c2) {
+  const k = clamp(impact / 600, 0.25, 1.6);
+  ringFx(x, y, 34 + 40 * k, '#ffffff', 0.22, 5 * k + 2);
+  G.particles.push({ x, y, life: 0.16, max: 0.16, color: '#ffffff', kind: 'flashstar', size: 26 + 26 * k, ang: Math.atan2(ny, nx) });
+  const n = Math.round(4 + 5 * k);
+  for (let i = 0; i < n && G.particles.length < 600; i++) {
+    const side = i % 2 ? 1 : -1, a = Math.atan2(ny, nx) + side * Math.PI / 2 + rand(-0.9, 0.9), sp = rand(220, 520) * k;
+    G.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.18, 0.4), max: 0.4, color: i % 3 ? (i % 2 ? c1 : c2) : '#fff7d6', kind: 'streak', size: rand(1.5, 3) });
+  }
+}
+/** Tung chiêu: vòng sáng màu riêng + vầng hào quang bung ra. */
+function castFx(o) {
+  ringFx(o.x, o.y, o.r * 2.6, o.def.color, 0.45, 6);
+  ringFx(o.x, o.y, o.r * 1.8, '#ffffff', 0.3, 3);
+  G.particles.push({ x: o.x, y: o.y, life: 0.35, max: 0.35, color: o.def.color, kind: 'castglow', size: o.r * 2.4 });
+}
 function ringFx(x, y, r, color, life, width) { G.particles.push({ x, y, r0: 6, r1: r, life, max: life, color, kind: 'ring', width }); }
 function boltFx(x1, y1, x2, y2, color) { G.bolts.push({ x1, y1, x2, y2, color, life: 0.3, max: 0.3 }); }
 /** Hồ quang điện nảy giữa các mục tiêu gần nhau. */
@@ -3151,16 +3256,22 @@ const SLIME_CAP = 12, SLIME_REGROW_MAX = Infinity; // giây sống sót để l�
 const slimeFamily = (t) => G.orbs.filter((x) => x.alive && (x.family || x) === (t.family || t));
 const canSplitSlime = (t) => t.hp >= (t.def.splitMinHp || SLIME_MIN_HP) && G.time >= (t.splitReady || 0)
   && (!t.def.regrow || slimeFamily(t).length < SLIME_CAP);
-/** Slime con sống sót đủ SLIME_REGROW giây kể từ lần tách gần nhất → lớn lại thành slime ban đầu (đủ máu, đủ cỡ). */
+/** Slime con sống sót đủ thời gian lớn lại → lớn lên 1 bậc (lùi 1 đời tách); hết bậc mới thành Vua Slime ban đầu. */
 function regrowSlime(o, dt = 0) {
   if (o.def.regrow && o.gen && o.growAt && G.time < (o.purgeUntil || 0)) { o.growAt += dt; return; } // bị Ấn Thanh Tẩy: tạm dừng đồng hồ lớn lại
   if (!o.def.regrow || !o.gen || !o.growAt || G.time < o.growAt || NET.role === 'client') return;
   const root = o.family || o;
   if ((root.regrows || 0) >= SLIME_REGROW_MAX) { o.growAt = 0; return; }
   root.regrows = (root.regrows || 0) + 1;
-  o.gen = 0; o.growAt = 0; o.maxHp = baseHpOf(o.def); o.hp = o.maxHp; o.baseR = o.r0 || o.baseR;
-  burst(o.x, o.y, '#34d399', 30, 260); ringFx(o.x, o.y, o.baseR + 30, '#6ee7b7', 0.5, 6);
-  floatText(o.x, o.y - o.baseR - 18, 'LỚN LẠI!', '#6ee7b7', 20); Sound.play('grow');
+  // lớn lại TỪNG BẬC: mỗi lần chỉ lùi 1 đời tách (gấp đôi máu tối đa, to lên 1 nấc) – muốn thành Vua Slime phải sống sót qua đủ các bậc
+  const full = baseHpOf(o.def) * (o.powMul || 1);
+  o.gen = Math.max(0, o.gen - 1);
+  o.maxHp = o.gen ? Math.min(full, o.maxHp * 2) : full;
+  o.hp = o.maxHp;
+  o.baseR = o.gen ? Math.max(SLIME_MIN_R, (o.r0 || o.baseR) * Math.pow(0.8, o.gen)) : (o.r0 || o.baseR);
+  o.growAt = o.gen ? G.time + slimeRegrow() : 0;
+  burst(o.x, o.y, '#34d399', o.gen ? 16 : 30, 260); ringFx(o.x, o.y, o.baseR + 30, '#6ee7b7', 0.5, o.gen ? 4 : 6);
+  floatText(o.x, o.y - o.baseR - 18, o.gen ? `LỚN LÊN · còn ${o.gen} bậc` : 'TRỞ LẠI VUA SLIME!', '#6ee7b7', o.gen ? 16 : 20); Sound.play('grow');
 }
 function splitSlime(t) {
   if (!canSplitSlime(t)) return;
@@ -3600,7 +3711,7 @@ function stepOrb(o, dt) {
   // --- hồi chiêu & nội tại ---
   if (!frozen) {
     o.cd -= dt;
-    if (o.cd <= 0 && !charging && enemiesOf(o).length) { o.cd = o.def.cd * srand(0.9, 1.1); o.stats.skills++; o.def.cast(o); }
+    if (o.cd <= 0 && !charging && enemiesOf(o).length) { o.cd = o.def.cd * srand(0.9, 1.1); o.stats.skills++; Sound.skill(o.def); castFx(o); o.def.cast(o); }
   }
   if (o.def.update) o.def.update(o, dt);
   if (o.def.regrow) regrowSlime(o, dt);
@@ -3636,6 +3747,7 @@ function collide(a, b) {
   const cx = a.x + nx * a.r, cy = a.y + ny * a.r;
   burst(cx, cy, '#ffffff', 10 + Math.min(20, impact / 40), 200 + impact * 0.3);
   burst(cx, cy, a.def.color, 6, 180); burst(cx, cy, b.def.color, 6, 180);
+  impactFx(cx, cy, nx, ny, impact, a.def.color, b.def.color);
   shake(Math.min(10, 2 + impact / 120));
   hitOnCollision(a, b, impact);
   hitOnCollision(b, a, impact);
@@ -3665,7 +3777,7 @@ function hitOnCollision(src, t, impact) {
   const crit = srnd() < 0.12;
   if (crit) dmg *= 1.8;
   dealDamage(t, dmg, src, crit ? 'crit' : 'normal');
-  Sound.play(crit ? 'crit' : 'hit', impact / 400);
+  Sound.impact(src.def, t.def, impact / 400, crit);
   if (src.def.onCollide && src.alive && t.alive) src.def.onCollide(src, t);
 }
 
@@ -3908,7 +4020,7 @@ function step(dt) {
 function stepFx(dt) {
   for (const p of G.particles) {
     p.life -= dt;
-    if (p.kind === 'dot' || p.kind === 'flame') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 3; p.vy *= 1 - dt * 3; }
+    if (p.kind === 'dot' || p.kind === 'flame' || p.kind === 'streak') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 3; p.vy *= 1 - dt * 3; }
   }
   G.particles = G.particles.filter((p) => p.life > 0);
   for (const s of G.slashes) s.life -= dt;
@@ -4509,11 +4621,22 @@ function drawProjectiles() {
 function drawOrb(o) {
   const t = TIERS[o.def.tier];
   const d = o.def;
-  // vệt sáng chuyển động
-  for (let i = 0; i < o.trail.length; i++) {
-    const p = o.trail[i], k = i / o.trail.length;
-    ctx.fillStyle = rgba(d.color, 0.16 * k);
-    ctx.beginPath(); ctx.arc(p.x, p.y, o.r * (0.35 + 0.6 * k), 0, TAU); ctx.fill();
+  // vũng sáng màu riêng trên sàn + bóng đổ
+  const pool = ctx.createRadialGradient(o.x, o.y + o.r * 0.4, o.r * 0.3, o.x, o.y + o.r * 0.4, o.r * 2.6);
+  pool.addColorStop(0, rgba(d.color, 0.22)); pool.addColorStop(1, rgba(d.color, 0));
+  ctx.fillStyle = pool; ctx.beginPath(); ctx.arc(o.x, o.y + o.r * 0.4, o.r * 2.6, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.beginPath(); ctx.ellipse(o.x + o.r * 0.18, o.y + o.r * 0.92, o.r * 0.95, o.r * 0.34, 0, 0, TAU); ctx.fill();
+  // vệt chuyển động dạng dải lụa (mảnh dần về cuối)
+  if (o.trail.length > 2) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (let i = 3; i < o.trail.length; i += 3) {
+      const p0 = o.trail[i - 3], p1 = o.trail[i], k = i / o.trail.length;
+      if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > o.r * 3) continue; // dịch chuyển tức thời: bỏ đoạn nối
+      ctx.strokeStyle = rgba(d.color, 0.32 * k); ctx.lineWidth = o.r * 1.5 * k;
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    }
+    ctx.restore();
   }
   // hào quang theo cấp
   const glow = ctx.createRadialGradient(o.x, o.y, o.r * 0.6, o.x, o.y, o.r * 1.9);
@@ -4573,9 +4696,30 @@ function drawOrb(o) {
     ctx.save(); ctx.strokeStyle = t.ring2; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -G.time * 40;
     ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 5, 0, TAU); ctx.stroke(); ctx.restore();
   }
-  // ánh bóng nhẹ
-  ctx.fillStyle = 'rgba(255,255,255,0.14)';
-  ctx.beginPath(); ctx.ellipse(o.x - o.r * 0.4, o.y - o.r * 0.1, o.r * 0.18, o.r * 0.1, -0.5, 0, TAU); ctx.fill();
+  // đổ bóng khối cầu 3D: tối dần ở mép dưới-phải, ánh viền màu riêng, đốm phản chiếu kính
+  const shade = ctx.createRadialGradient(o.x - o.r * 0.35, o.y - o.r * 0.4, o.r * 0.2, o.x, o.y, o.r);
+  shade.addColorStop(0, 'rgba(255,255,255,0)'); shade.addColorStop(0.7, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,0.38)');
+  ctx.fillStyle = shade; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, TAU); ctx.fill();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = rgba(d.color, 0.55); ctx.lineWidth = Math.max(2, o.r * 0.09);
+  ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.94, Math.PI * 0.05, Math.PI * 0.7); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath(); ctx.ellipse(o.x - o.r * 0.42, o.y - o.r * 0.5, o.r * 0.26, o.r * 0.12, -0.6, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.beginPath(); ctx.arc(o.x - o.r * 0.55, o.y - o.r * 0.42, o.r * 0.05, 0, TAU); ctx.fill();
+  // S / A: các đốm năng lượng bay quanh
+  if (d.tier === 'S' || d.tier === 'A') {
+    const n = d.tier === 'S' ? 4 : 2, tt = performance.now() / 1000;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) {
+      const a = tt * (1.6 + i * 0.25) + (i * TAU) / n, rr = o.r * (1.35 + 0.12 * Math.sin(tt * 3 + i));
+      const mx = o.x + Math.cos(a) * rr, my = o.y + Math.sin(a) * rr * 0.9;
+      ctx.fillStyle = rgba(i % 2 ? t.ring : d.color, 0.45); ctx.beginPath(); ctx.arc(mx, my, 6, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(mx, my, 2.4, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
   // HP hiện tại trên thân (phía dưới khuôn mặt)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `900 ${Math.round(o.r * 0.55)}px "Segoe UI", system-ui, sans-serif`;
@@ -4670,6 +4814,20 @@ function drawFx() {
       const r = lerp(p.r1, p.r0, k);
       ctx.strokeStyle = rgba(p.color.startsWith('#') ? p.color : '#ffffff', k * 0.9); ctx.lineWidth = p.width * k + 1;
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
+    } else if (p.kind === 'streak') {
+      ctx.strokeStyle = rgba(p.color, k); ctx.lineWidth = p.size * (0.5 + k); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke();
+    } else if (p.kind === 'flashstar') {
+      const r = p.size * (1.4 - k * 0.4);
+      ctx.fillStyle = rgba('#ffffff', k * 0.9);
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const a = p.ang + (i * Math.PI) / 4, rr = i % 2 ? r * 0.22 : r; ctx.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill();
+    } else if (p.kind === 'castglow') {
+      const r = p.size * (1.3 - k * 0.5);
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      g.addColorStop(0, rgba(p.color, 0.55 * k)); g.addColorStop(1, rgba(p.color, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
     } else if (p.kind === 'after') {
       ctx.fillStyle = rgba(p.color, 0.45 * k); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.kind === 'spark') {
@@ -7604,6 +7762,17 @@ function questListHtml(p = UI.qtab || 'daily') {
 function fishGameUrl() {
   return /github\.io$/.test(location.hostname) ? '../' : 'https://huynhngocthong2003-dev.github.io/dai-chien-cau-ca/';
 }
+/** Một gợi ý "làm gì tiếp theo" duy nhất, theo tiến độ của người chơi. */
+function nextStepHtml() {
+  const ready = Object.keys(PERIODS).reduce((n, k) => n + questsReadyIn(k), 0);
+  let ic, txt, btn;
+  if (!Save.matches) { ic = '👆'; txt = '<b>Bước 1:</b> bấm <b>▶ CHƠI NGAY</b>. Trong 5 giây đầu kéo từ quả bóng có chữ <b>BẠN</b> để chọn hướng – sau đó bóng tự va chạm và tung chiêu.'; btn = ''; }
+  else if (ready) { ic = '🎁'; txt = `Có <b>${ready}</b> nhiệm vụ đã xong – nhận thưởng Vàng ở mục Nhiệm vụ bên dưới.`; btn = '<button class="btn sm gold" data-scroll="quests">Nhận</button>'; }
+  else if (Save.gold >= SPIN_COST && ownedCount() < 10) { ic = '🎰'; txt = `Bạn có <b>${Save.gold.toLocaleString('vi-VN')} Vàng</b> – quay <b>Vòng Quay Định Mệnh</b> để mở quả bóng mới.`; btn = '<button class="btn sm gold" data-go="shop">Quay</button>'; }
+  else if (Save.matches < 3) { ic = '⚔'; txt = `Đánh thêm <b>${3 - Save.matches}</b> trận nữa để kiếm Vàng và làm nhiệm vụ.`; btn = '<button class="btn sm primary" data-quick="v1">Chơi</button>'; }
+  else { ic = '🏆'; txt = 'Sẵn sàng thử sức? Vào <b>Đấu Xếp Hạng</b> – loạt 3 ván, bóng ngẫu nhiên cùng bậc.'; btn = '<button class="btn sm primary" data-go="battle">Xếp Hạng</button>'; }
+  return `<div class="box nextstep"><span class="nsic">${ic}</span><div class="nstxt">${txt}</div>${btn}</div>`;
+}
 function renderHome() {
   const sc = showcaseList();
   const nFriendsOn = Save.friends.filter((x) => hallPeer(x.f)).length;
@@ -7611,13 +7780,11 @@ function renderHome() {
     <div class="hero box">
       <div class="brandrow">${EMBLEM_SVG}<div class="brand">ĐẤU TRƯỜNG QUẢ CẦU ANIME</div></div>
       <div class="showcase">${orbShowcaseHtml(sc.ids)}</div>
-      <div class="hint">${sc.auto ? 'Tự trưng bày 3 quả mạnh nhất · chọn ❤ Yêu thích trong Bộ sưu tập để thay' : `Bóng yêu thích (${sc.ids.length}/3)`}</div>
-      <div class="herobtns">
-        <button class="btn primary big" data-go="battle">⚔ VÀO PHÒNG ĐẤU</button>
-        <button class="btn purple big" data-quick="v1">🤖 ĐẤU VỚI MÁY</button>
-      </div>
+      <button class="btn primary playnow" data-quick="v1">▶ CHƠI NGAY<small>Đấu 1 vs 1 với máy · khoảng 1 phút</small></button>
+      <button class="btn sec2" data-go="battle">⚔ Phòng đấu: Xếp Hạng · chơi với bạn</button>
       ${NET.room ? `<div class="roomline">🟢 Bạn đang ở <b>${roomLabel()}</b> <button class="btn sm" data-go="lobby">🏟 Về Phòng Chờ</button></div>` : ''}
     </div>
+    ${nextStepHtml()}
     ${ACC.state !== 'off' && !ACC.user ? '<div class="box accnote"><span>☁ Đang chơi <b>Khách</b> – đăng nhập để lưu tiến độ trên mọi thiết bị.</span><button class="btn sm primary" data-auth="login">Đăng nhập</button></div>' : ''}
     <div class="tiles">
       <button class="tile shop" data-go="shop"><span class="ic">🛒</span><b>Cửa hàng</b><small>Vòng Quay May Mắn</small></button>
@@ -7625,18 +7792,12 @@ function renderHome() {
       <button class="tile" data-go="friends"><span class="ic">👥</span><b>Bạn bè</b><small>${HALL.room ? `${nFriendsOn} đang online` : 'Chưa kết nối'}</small></button>
       <a class="tile fish" href="${fishGameUrl()}" ${/github\.io$/.test(location.hostname) ? '' : 'target="_blank" rel="noopener"'}><span class="ic">🎣</span><b>Đại Chiến Câu Cá</b><small>Chuyển sang game câu cá</small></a>
     </div>
-    <div class="box">
+    <div class="box" id="questBox">
       <div class="sechead"><h3>📜 Nhiệm vụ</h3><span class="hint">Làm mới sau <b id="resetIn">${resetCountdown(UI.qtab || 'daily')}</b></span></div>
       <div class="tabs qtabs">${Object.entries(PERIODS).map(([k, v]) => { const n = questsReadyIn(k); return `<button data-qtab="${k}" class="${(UI.qtab || 'daily') === k ? 'on' : ''}">${v.icon} ${v.label}${n ? `<span class="nbadge">${n}</span>` : ''}</button>`; }).join('')}</div>
       ${(UI.qtab || 'daily') === 'daily' ? newbieHint() : ''}
       ${questListHtml()}
     </div>
-    <div class="box">
-      <h3>🎪 Đang diễn ra</h3>
-      <div class="evrow"><span>🌐 Người chơi đang online</span><b>${HALL.room ? HALL.peers.length + 1 : '—'}</b></div>
-      <div class="evrow"><span>🎡 Vòng Quay: tỉ lệ S 5% · A 10% · B 20% · C 30% · D 35%</span><button class="btn sm" data-go="shop">Quay</button></div>
-      ${HALL.room ? '' : '<div class="warn">⚠ Chưa kết nối máy chủ trực tuyến – vẫn đấu với máy, sưu tập & làm nhiệm vụ bình thường.</div>'}
-      <div class="hint" style="text-align:left">Chưa có sự kiện giới hạn thời gian.</div>
     </div>`;
 }
 
@@ -8037,6 +8198,8 @@ document.addEventListener('click', (e) => {
   if (c) $(c.dataset.close).classList.remove('show');
   const g = e.target.closest('[data-go]');
   if (g) { if (g.dataset.go === 'lobby') enterLobby(); else goPage(g.dataset.go); return; }
+  const sc = e.target.closest('[data-scroll]');
+  if (sc) { const el = $(sc.dataset.scroll === 'quests' ? 'questBox' : sc.dataset.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const qb = e.target.closest('[data-quick]');
   if (qb) { quickBot(qb.dataset.quick === 'sel' ? UI.bm.bot : qb.dataset.quick); return; }
   const ms = e.target.closest('[data-modesel] [data-m]');

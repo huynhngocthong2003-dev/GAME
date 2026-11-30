@@ -1,5 +1,11 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Âm thanh riêng từng bóng · đồ hoạ · Sảnh gọn · Slime lớn từng bậc] – 2026-11-30
+- **Âm thanh**: mỗi quả bóng thuộc một chất âm khi tung chiêu (hư không, nguyền, khí công, kiếm, lửa, sét, băng, cao su, phép, kim loại, slime, gió, thời gian, thiên nhiên, hoạt hình, thánh hoả); va chạm phát tiếng theo chất liệu của cả hai quả (kim loại keng, băng leng keng, slime bẹp, cao su bật, nắm đấm thịch…).
+- **Đồ hoạ**: vũng sáng màu riêng + bóng đổ dưới quả cầu, đổ bóng khối 3D + ánh viền + đốm phản chiếu, vệt chuyển động dạng dải, bậc S/A có đốm năng lượng bay quanh; va chạm có sóng xung kích, chớp sao và tia lửa vệt; tung chiêu có vòng sáng + hào quang màu riêng.
+- **Sảnh**: một nút chính **▶ CHƠI NGAY** (1 vs 1 với máy), nút phụ Phòng đấu, và một thẻ **gợi ý bước tiếp theo** theo tiến độ (trận đầu → nhận nhiệm vụ → quay mở bóng → Xếp Hạng). Bỏ khung "Đang diễn ra"; thu nhỏ khu trưng bày trên điện thoại.
+- **Vua Slime**: slime con sống sót đủ thời gian chỉ **lớn lên 1 bậc** (lùi 1 lần tách: máu tối đa ×2, hồi đầy bậc đó, to hơn 1 nấc); phải sống sót qua từng bậc mới trở lại Vua Slime.
+
 ## [Đấu Trường Quả Cầu Anime – Vòng Quay Định Mệnh · màn chọn bóng Xếp Hạng] – 2026-11-30
 - **Vòng Quay May Mắn → Vòng Quay Định Mệnh** (máy quay kiểu slot): 4 cuộn bậc S/A/B/C/D dừng lần lượt đúng bậc trúng, cuộn giữa trong khung ngôi sao vàng dừng cuối ở quả bóng trúng (pháo sáng theo màu bậc). Hiện Bộ sưu tập x/64 + Điểm Vàng, nút QUAY rực lửa. Tỉ lệ, giá và quay 10 lần giữ nguyên.
 - **Xếp Hạng**: đầu loạt Bo3 hiện màn **Chọn Bóng Ngẫu Nhiên** – 3 quả cầu pha lê trên bệ, lần lượt quay màu rồi dừng đúng màu bậc và hiện quả bóng của bạn cho từng ván (kèm bóng đối thủ). Bấm ⚔ Vào Trận hoặc tự đóng sau ~5,6 giây, rồi mới đếm ngược chọn hướng.
