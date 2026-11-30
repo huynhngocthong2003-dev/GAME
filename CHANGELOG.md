@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Móc Câu nảy không giới hạn] – 2026-11-30
+- **Móc Câu Nảy Tường**: đầu móc nảy tường **không giới hạn số lần** và quả bóng **đứng yên cho tới khi móc trúng địch** (bỏ giới hạn 5 lần nảy / 3 giây bay; an toàn: quá 12 giây hoặc hết địch thì thu dây). Không bắn móc mới khi móc cũ còn trên sân. Mô phỏng: móc trúng mọi lần, nảy tới 12 lần; ~48% trong bậc S.
+
 ## [Đấu Trường Quả Cầu Anime – Cân bằng Tân Binh Khiên Chắn] – 2026-11-28
 - **Tân Binh Khiên Chắn** (D): khiên giảm 50% sát thương nhưng **chặn tối đa 6 mỗi đòn**, phản lại **80%** (tối đa 7 mỗi đòn), hồi 8 HP/giây khi bật khiên. Mạnh với đòn nhẹ của bậc D, đòn nặng của bậc cao xuyên qua. Mô phỏng: D ~42% · C ~25% · B ~28% · A ~20% · S ~5%.
 

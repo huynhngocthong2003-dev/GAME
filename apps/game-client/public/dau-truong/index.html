@@ -1730,17 +1730,19 @@ const ROSTER = [
   {
     id: 'hook', tier: 'S', mech: true, power: true, name: 'Móc Câu Nảy Tường', inspire: 'Ricochet Hook', glyph: '⚓', color: '#94a3b8', color2: '#0f172a',
     hp: 340, atk: 15, spd: 252, cd: 5.5, ult: 'Móc Câu Phản Xạ',
-    skill: '<b>GĐ1</b>: đứng yên hoàn toàn, bắn đầu móc có dây. <b>GĐ2</b>: móc bay thẳng, chạm tường thì <b>bật phản xạ & ghi nhớ điểm chạm</b> (tối đa 5 lần; hết lượt mà trượt thì thu dây). <b>GĐ3</b>: trúng địch → khoá chặt và <b>kéo địch ngược lại qua từng điểm nảy</b> về đập vào Móc Câu: 26 sát thương + choáng 0,8 giây.',
+    skill: '<b>GĐ1</b>: đứng yên hoàn toàn, bắn đầu móc có dây. <b>GĐ2</b>: móc bay thẳng, chạm tường thì <b>bật phản xạ & ghi nhớ điểm chạm</b> (<b>không giới hạn số lần</b>) – Móc Câu <b>đứng yên cho tới khi móc trúng địch</b>. <b>GĐ3</b>: trúng địch → khoá chặt và <b>kéo địch ngược lại qua từng điểm nảy</b> về đập vào Móc Câu: 26 sát thương + choáng 0,8 giây.',
     cast(o) {
+      if (o.data.hook) return; // móc cũ chưa về
       const t = nearestEnemy(o); if (!t) return;
       const a = Math.atan2(t.y - o.y, t.x - o.x);
-      o.rootUntil = G.time + 4.5;
+      o.rootUntil = G.time + 0.2;
       o.data.hook = { x: o.x + Math.cos(a) * o.r, y: o.y + Math.sin(a) * o.r, vx: Math.cos(a) * 980, vy: Math.sin(a) * 980, pts: [], bounces: 0, state: 'fly', victim: null, path: null, t0: G.time };
       announce(o, 'Móc Câu Phản Xạ'); Sound.play('beam');
     },
     update(o, dt) {
       const h = o.data.hook; if (!h) return;
       const end = () => { o.data.hook = null; o.rootUntil = 0; };
+      o.rootUntil = G.time + 0.2; // đứng yên suốt lúc móc còn trên sân
       if (h.state === 'fly') {
         h.x += h.vx * dt; h.y += h.vy * dt;
         let wall = false;
@@ -1751,7 +1753,6 @@ const ROSTER = [
         if (wall) {
           h.bounces++; h.pts.push({ x: h.x, y: h.y });
           burst(h.x, h.y, '#cbd5e1', 10, 160); Sound.play('wall');
-          if (h.bounces > 5) { h.state = 'back'; h.path = [...h.pts].reverse(); }
         }
         for (const e of enemiesOf(o)) if (Math.hypot(e.x - h.x, e.y - h.y) < e.r + 10) {
           // GĐ3: khoá mục tiêu, kéo ngược theo các điểm nảy về Móc Câu
@@ -1760,7 +1761,8 @@ const ROSTER = [
           floatText(e.x, e.y - e.r - 18, 'BỊ MÓC!', '#e2e8f0', 18); Sound.play('hit');
           break;
         }
-        if (G.time - h.t0 > 3) { h.state = 'back'; h.path = [...h.pts].reverse(); }
+        // bay tới khi móc trúng; an toàn: hết địch hoặc quá 12 giây (đường nảy lặp mãi) thì thu dây
+        if (!enemiesOf(o).length || G.time - h.t0 > 12) { h.state = 'back'; h.path = [...h.pts].reverse(); }
       } else {
         // kéo về: đầu móc (và địch nếu có) đi lần lượt qua các điểm đã lưu, rồi về thân Móc Câu
         const e = h.victim;
