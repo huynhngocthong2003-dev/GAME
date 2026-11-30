@@ -431,6 +431,13 @@
   .tile { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .tile .ic { font-size: 26px; }
   .tile small { color: var(--muted); font-size: 11px; }
+  .boscore { margin: 4px auto 8px; text-align: center; }
+  .botitle { font-size: 15px; margin-bottom: 6px; }
+  .bocells { display: flex; gap: 8px; justify-content: center; }
+  .bocell { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.04); font-weight: 700; }
+  .bocell.won { border-color: #22c55e; background: rgba(34,197,94,.18); color: #86efac; }
+  .bocell.lost { border-color: #ef4444; background: rgba(239,68,68,.16); color: #fca5a5; }
+  .bocell.cur { border-color: #fbbf24; }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -5240,7 +5247,7 @@ function clearWorld() {
   Object.assign(G, {
     projectiles: [], fields: [], beams: [], particles: [], texts: [], slashes: [], bolts: [], timers: [], walls: [], env: {},
     time: 0, over: false, koDone: false, koReal: 0, koFocus: null, shakeAmt: 0, flash: 0, winner: null, winTeam: null, lastKiller: null,
-    paused: false, rewarded: false,
+    paused: false, rewarded: false, seriesCounted: false,
   });
   G.pairCd = new Map();
   acc = 0;
@@ -5279,9 +5286,9 @@ function previewOrbs() {
 }
 
 /** Chơi với máy: dàn trận và cho người chơi chọn hướng. */
-function startLocal() {
+function startLocal(anyBall = false) {
   Sound.ensure();
-  const bad = localMine().filter((i) => !isUnlocked(UI.slots[i]));
+  const bad = anyBall ? [] : localMine().filter((i) => !isUnlocked(UI.slots[i]));
   if (bad.length) { toast('🔒 Quả bóng của bạn chưa mở khóa.'); return; }
   // ô thật sự vào trận (Hỗn Chiến bỏ qua ô trống)
   const seats = UI.kinds.map((k, i) => (k === 'empty' && MODES[G.mode].minStart ? -1 : i)).filter((i) => i >= 0);
@@ -5569,9 +5576,58 @@ function computeReward() {
   return { gold: gold + (underdog ? UNDERDOG_BONUS : 0), base: gold, label, underdog, won };
 }
 
+/** Tỉ số loạt Bo3: 3 ô bậc, ô đã đấu tô màu người thắng ván. */
+function seriesScoreHtml(b) {
+  const me = G.mine.length ? (G.mine[0] === 0 ? 0 : 1) : 0;
+  const cells = b.tiers.map((t, k) => {
+    const res = b.res && b.res[k] != null ? (b.res[k] === me ? 'won' : 'lost') : k === b.r ? 'cur' : '';
+    return `<span class="bocell ${res}"><span class="badge sm ${t}">${t}</span>${res === 'won' ? '✔' : res === 'lost' ? '✖' : ''}</span>`;
+  }).join('');
+  return `<div class="botitle">Loạt Bo3 · Tỉ số <b>${b.w[me]} – ${b.w[1 - me]}</b></div><div class="bocells">${cells}</div>`;
+}
+/** Hết một ván (loạt chưa phân thắng thua): báo kết quả rồi tự sang ván tiếp. */
+function showRoundResult(b, w) {
+  const me = G.mine.length ? (G.mine[0] === 0 ? 0 : 1) : 0;
+  const won = b.res[b.r] === me;
+  const done = b.r;
+  b.r++;
+  const el = $('victory');
+  el.innerHTML = `<div class="victory">
+    <div class="crown">${won ? '✅ BẠN THẮNG VÁN ' + (done + 1) : '❌ BẠN THUA VÁN ' + (done + 1)}</div>
+    <div class="boscore">${seriesScoreHtml(b)}</div>
+    <div class="hero">${orbIconHtml(w.def, true)}</div>
+    <div class="meta">Ván ${done + 1}: ${escapeHtml(w.def.name)} thắng · ${G.time.toFixed(1)} giây</div>
+    <div class="hint" id="boNext">Ván ${b.r + 1} – Bậc <b>${b.tiers[b.r]}</b> bắt đầu sau <b>5</b> giây…</div>
+  </div>`;
+  el.classList.add('show');
+  Sound.play(won ? 'win' : 'tick');
+  syncButtons();
+  const sid = b.sid;
+  let left = 5;
+  const tm = setInterval(() => {
+    left--;
+    const n = $('boNext');
+    if (n) n.innerHTML = `Ván ${b.r + 1} – Bậc <b>${b.tiers[b.r]}</b> bắt đầu sau <b>${Math.max(0, left)}</b> giây…`;
+    if (left > 0) return;
+    clearInterval(tm);
+    if (!RANK.series || RANK.series.sid !== sid || !isRankedMatch()) return;
+    el.classList.remove('show');
+    if (RANK.cur.bot) rankedBotRound();
+    else if (NET.role === 'host' && NET.lob && NET.lob.ranked) { NET.series = { ...b, w: [...b.w], res: [...(b.res || [])] }; hostStartMatch(true); }
+    // người vào phòng: chờ chủ phòng gửi ván mới
+  }, 1000);
+}
 function showVictory() {
   const w = G.winner;
   if (!w) return;
+  if (isRankedMatch() && RANK.series && !G.seriesCounted) {
+    const b = RANK.series;
+    G.seriesCounted = true;
+    const wi = (w.family || w).idx === 0 ? 0 : 1;
+    b.w[wi]++;
+    b.res = [...(b.res || [])]; b.res[b.r] = wi;
+    if (!seriesDone(b) && b.r < 2) { showRoundResult(b, w); return; }
+  }
   const d = w.def, t = TIERS[d.tier], m = MODES[G.mode];
   // thưởng vàng (một lần mỗi trận)
   let rw = null;
@@ -5589,7 +5645,9 @@ function showVictory() {
       Sound.play('coin');
     }
   }
-  const title = m.teams ? `🏆 ${TEAM[G.winTeam].name.toUpperCase()} CHIẾN THẮNG 🏆` : '👑 Vinh Danh Người Chiến Thắng 👑';
+  let title = m.teams ? `🏆 ${TEAM[G.winTeam].name.toUpperCase()} CHIẾN THẮNG 🏆` : '👑 Vinh Danh Người Chiến Thắng 👑';
+  const bo = isRankedMatch() && RANK.series ? RANK.series : null;
+  if (bo) { const me = G.mine.length && G.mine[0] !== 0 ? 1 : 0; title = bo.w[me] > bo.w[1 - me] ? '🏆 BẠN THẮNG LOẠT XẾP HẠNG 🏆' : '💔 BẠN THUA LOẠT XẾP HẠNG'; }
   const rows = [...G.orbs].sort((a, b) => (b === w) - (a === w) || (b.team === G.winTeam) - (a.team === G.winTeam) || b.stats.dmg - a.stats.dmg).map((o) => `
     <tr class="${o === w ? 'win' : ''}">
       <td>${m.teams ? `<i class="dot" style="background:${TEAM[o.team].color}"></i>` : ''}<span class="badge sm ${o.def.tier}">${o.def.tier}</span> ${o.def.name}${o.owner ? ` <small style="color:var(--muted)">(${escapeHtml(o.owner)})</small>` : ''}</td>
@@ -5605,6 +5663,7 @@ function showVictory() {
   const el = $('victory');
   el.innerHTML = `<div class="victory">
     <div class="crown">${title}</div>
+    ${bo ? `<div class="boscore">${seriesScoreHtml(bo)}</div>` : ''}
     ${ranked ? `<div class="rkres" id="rkRes">${rankResHtml()}</div>
     <div class="row" style="justify-content:center;margin:4px 0 10px"><button class="btn gold" data-rk="again">⚔ Tiếp tục ghép</button><button class="btn" data-rk="home">🏠 Sảnh</button></div>` : ''}
     <div class="hero">${orbIconHtml(d, true)}</div>
@@ -6413,6 +6472,11 @@ function hostStartCount() {
   const lob = NET.lob;
   // ô vào trận: Hỗn Chiến bỏ qua ô trống; các chế độ đội thì đủ ô (đã kiểm tra ở startBlocker)
   const seats = lob.seats.map((s, i) => (!s.p && s.e && MODES[lob.mode].minStart ? -1 : i)).filter((i) => i >= 0);
+  let bo = null;
+  if (lob.ranked) {
+    if (!NET.series || seriesDone(NET.series)) NET.series = rankSeriesNew();
+    bo = { ...NET.series, w: [...NET.series.w] };
+  }
   const pos = spawnPositions(lob.mode, seats.length);
   const dirs = pos.map(([x, y]) => {
     const a = Math.atan2(H / 2 - y, W / 2 - x) + (Math.random() - 0.5) * 1.2;
@@ -6420,8 +6484,8 @@ function hostStartCount() {
   });
   NET.spec = {
     mode: lob.mode, arena: lob.arena, seed: (Math.random() * 2 ** 31) | 0, seats,
-    balls: seats.map((i) => lob.seats[i].b), owners: seats.map((i) => lob.seats[i].n || ''), dirs,
-    rk: lob.ranked ? 1 : 0, fids: seats.map((i) => lob.seats[i].f || ''),
+    balls: bo ? [...bo.balls[bo.r]] : seats.map((i) => lob.seats[i].b), owners: seats.map((i) => lob.seats[i].n || ''), dirs,
+    rk: lob.ranked ? 1 : 0, fids: seats.map((i) => lob.seats[i].f || ''), bo,
   };
   NET.ph = 'count'; NET.sq++;
   enterCountFromSpec(NET.spec);
@@ -6537,8 +6601,9 @@ function enterCountFromSpec(spec) {
   // chỉ số quả bóng trong trận ↔ chỉ số ô trong phòng
   const mine = Array.isArray(spec.seats) ? spec.seats.map((si, oi) => (my.includes(si) ? oi : -1)).filter((oi) => oi >= 0) : my;
   setupMatch({ ...spec, mine });
-  if (spec.rk) rankedBegin(spec);
+  if (spec.rk) { RANK.series = spec.bo ? { ...spec.bo, w: [...spec.bo.w], res: [...(spec.bo.res || [])] } : null; rankedBegin(spec); }
   startCount();
+  if (spec.rk && spec.bo) toast('🏆 ' + seriesLabel(spec.bo));
 }
 
 function renderOnline() {
@@ -6552,7 +6617,7 @@ function renderOnline() {
     return;
   }
   $('roomRole').innerHTML = NET.role === 'host' ? '🟢 Phòng trực tuyến đang mở · <b>Bạn là chủ phòng</b>' : '🟢 Đã vào phòng trực tuyến';
-  if (NET.lob && NET.lob.ranked) $('roomRole').innerHTML = '🏆 <b>PHÒNG XẾP HẠNG</b> · 1 đấu 1 · chọn bóng rồi bấm ✅ Sẵn sàng';
+  if (NET.lob && NET.lob.ranked) $('roomRole').innerHTML = '🏆 <b>PHÒNG XẾP HẠNG</b> · 1 đấu 1 · loạt 3 ván, bóng ngẫu nhiên cùng bậc (S/A/B/C/D)';
   const lob = NET.lob;
   if (!lob) { $('netStatus').textContent = 'Đang nhận thông tin phòng…'; return; }
   const m = MODES[lob.mode];
@@ -7949,6 +8014,19 @@ function renderRankCard() {
   if (UI.page === 'battle') renderBattle();
   else if (UI.page === 'profile') renderProfile();
 }
+/** Xếp Hạng = loạt Bo3: chọn ngẫu nhiên 3 bậc khác nhau (S/A/B/C/D), mỗi ván 2 bên nhận bóng ngẫu nhiên CÙNG BẬC.
+ *  Thắng 2 ván trước là thắng loạt → được cộng RP; thua loạt → bị trừ RP (máy chủ tính). */
+const RANK_BO_WIN = 2;
+function rankSeriesNew() {
+  const tiers = [...TIER_ORDER].sort(() => Math.random() - 0.5).slice(0, 3);
+  const balls = tiers.map((t) => {
+    const pool = ROSTER.filter((d) => d.tier === t).map((d) => d.id).sort(() => Math.random() - 0.5);
+    return [pool[0], pool[1] || pool[0]];
+  });
+  return { sid: (Math.random() * 2 ** 31) | 0, tiers, balls, r: 0, w: [0, 0] };
+}
+const seriesDone = (b) => !!b && Math.max(b.w[0], b.w[1]) >= RANK_BO_WIN;
+const seriesLabel = (b) => `Ván ${b.r + 1}/3 · Bậc ${b.tiers[b.r]} đấu bậc ${b.tiers[b.r]} · Tỉ số ${b.w[0]}–${b.w[1]}`;
 const RANK_BOT_AFTER = 10000; // tìm người 10 giây, không có → đấu máy cùng hạng
 const rankWindow = () => Math.min(1000, 100 + Math.floor((Date.now() - RANK.t0) / 1000) * 20);
 function lastMatchLine() {
@@ -8036,7 +8114,7 @@ function rankTick() {
 function joinRanked(p) {
   RANK.searching = false; RANK.joinAt = Date.now();
   setMode('v1');
-  joinRoom(p.pub.c).then(() => toast('⚔ Đã tìm thấy đối thủ xếp hạng – chọn bóng rồi bấm Sẵn sàng!'));
+  joinRoom(p.pub.c).then(() => toast('⚔ Đã tìm thấy đối thủ xếp hạng – loạt 3 ván sắp bắt đầu!'));
 }
 async function hostRankedRoom() {
   setMode('v1');
@@ -8045,17 +8123,20 @@ async function hostRankedRoom() {
   try { await createRoom(); } finally { RANK.hosting = false; }
   if (!NET.room) { stopRanked(); return; }
   NET.lob.ranked = 1;
+  NET.series = null;
+  UI.mePicked = true; UI.meReady = true;
   for (const s of NET.lob.seats) if (!s.p) s.e = 1;
   MM.public = true;
   hostPublish(); HALL.lastPres = ''; hallPresence();
   renderOnline(); renderSlots();
-  toast('🏆 Đang chờ đối thủ xếp hạng vào phòng – chọn bóng trước nhé!');
+  toast('🏆 Đang chờ đối thủ xếp hạng – loạt 3 ván, bóng ngẫu nhiên cùng bậc!');
 }
 /** Người chơi vào nhầm phòng xếp hạng mà chưa đủ điều kiện → rời phòng. */
 function checkRankedLobby() {
   if (!NET.lob || !NET.lob.ranked || NET.role !== 'client') return;
   const why = rankedWhyNot() || (RANK.st && RANK.st.block);
-  if (why) { toast('🔒 Đây là phòng Xếp Hạng: ' + escapeHtml(why)); leaveRoom('hall'); }
+  if (why) { toast('🔒 Đây là phòng Xếp Hạng: ' + escapeHtml(why)); leaveRoom('hall'); return; }
+  if (!UI.meReady) { UI.mePicked = true; UI.meReady = true; sendMyPresence(); }
 }
 
 // ----- đấu xếp hạng với máy cùng hạng (máy mạnh dần theo bậc) -----
@@ -8086,33 +8167,40 @@ async function startRankedBot() {
   if (!r || !r.ok) { toast('🔒 ' + escapeHtml((r && r.reason) || 'Chưa đấu với máy được')); return; }
   const s = RANK.st;
   const ri = rankInfo(r.rp, s && s.challenger);
-  const [tier, mul] = RANK_BOT_POWER[ri.tier] || RANK_BOT_POWER[0];
-  const pool = ROSTER.filter((d) => d.tier === tier);
-  const bot = pool[Math.floor(Math.random() * pool.length)] || ROSTER[0];
+  const mul = (RANK_BOT_POWER[ri.tier] || RANK_BOT_POWER[0])[1];
+  RANK.series = rankSeriesNew();
+  RANK.botMul = mul;
+  RANK.cur = { id: r.id, bot: true, oppName: r.bot_name || fakeName, opp: '', fids: [], ok: true, reported: false, res: null,
+    before: s ? { rp: s.rp, ch: !!s.challenger, plc: s.placement < s.placement_games } : null };
+  toast(`⚔ Đã tìm thấy đối thủ: <b>${escapeHtml(r.bot_name || fakeName)}</b> – loạt 3 ván, thắng 2 ván là thắng!`);
+  rankedBotRound();
+}
+/** Một ván trong loạt Bo3 với máy: 2 bên nhận bóng ngẫu nhiên cùng bậc của ván đó. */
+function rankedBotRound() {
+  const b = RANK.series, c = RANK.cur;
+  if (!b || !c || !c.bot) return;
   Sound.ensure();
   setMode('v1');
   UI.kinds = ['me', 'bot'];
-  UI.slots = [isUnlocked(UI.myBall) ? UI.myBall : unlockedIds()[0], bot.id];
+  UI.slots = [...b.balls[b.r]];
   UI.mePicked = true; UI.meReady = true;
   $('victory').classList.remove('show');
   showView('arena');
-  startLocal();
-  const o = G.orbs[1];
+  startLocal(true);
+  const o = G.orbs[1], mul = RANK.botMul || 1;
   if (o) {
     o.powMul = mul; o.maxHp = Math.round(o.maxHp * mul); o.hp = o.maxHp;
-    o.owner = r.bot_name || fakeName;
+    o.owner = c.oppName;
     const me = G.orbs[0]; // máy nhắm thẳng vào bạn khi xuất phát
     if (me) G.dirs[1] = [me.x - o.x, me.y - o.y];
   }
-  G.rankedId = r.id;
-  RANK.cur = { id: r.id, bot: true, oppName: r.bot_name || fakeName, opp: '', fids: [], ok: true, reported: false, res: null,
-    before: s ? { rp: s.rp, ch: !!s.challenger, plc: s.placement < s.placement_games } : null };
-  toast(`⚔ Đã tìm thấy đối thủ: <b>${escapeHtml(r.bot_name || fakeName)}</b> – chọn hướng xuất phát!`);
+  G.rankedId = c.id;
+  toast('🏆 ' + seriesLabel(b));
 }
 
 // ----- trong trận -----
 async function rankedBegin(spec) {
-  const id = `R${NET.code}-${spec.seed}`;
+  const id = `R${NET.code}-${spec.bo ? 'S' + spec.bo.sid : spec.seed}`;
   G.rankedId = id;
   if (RANK.cur && RANK.cur.id === id) return;
   stopRanked();
@@ -8138,12 +8226,14 @@ async function rankedReport(winFid) {
   const c = RANK.cur;
   if (!c || c.reported) return;
   c.reported = true;
-  c.win = winFid || rankedWinnerFid();
+  const b = RANK.series;
+  c.win = winFid || (b && seriesDone(b) ? c.fids[b.w[0] > b.w[1] ? 0 : 1] || '' : rankedWinnerFid());
   for (let i = 0; i < 40 && c.ok === null; i++) await new Promise((r) => setTimeout(r, 250));
   if (c.ok === false) { c.res = { err: 'Trận không tính điểm: ' + (c.err || '') }; renderRankRes(); return; }
   if (c.bot) {
     try {
-      const won = G.mine.some((i) => G.orbs[i] && G.orbs[i].team === G.winTeam);
+      const b = RANK.series;
+      const won = b ? b.w[0] > b.w[1] : G.mine.some((i) => G.orbs[i] && G.orbs[i].team === G.winTeam);
       const r = await rankRpc('orb_ranked_bot_report', { p_match: c.id, p_won: won });
       if (r && r.status) { RANK.st = r.status; RANK.at = Date.now(); }
       c.res = r && r.ok ? { delta: r.delta, won: r.won, reason: r.reason } : { err: (r && r.reason) || 'Không gửi được kết quả' };

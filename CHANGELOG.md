@@ -1,5 +1,9 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Xếp Hạng loạt Bo3 theo bậc] – 2026-11-30
+- **Đấu Xếp Hạng** đổi thành loạt **3 ván (Bo3)**: chọn ngẫu nhiên 3 bậc khác nhau trong S/A/B/C/D; mỗi ván hai bên nhận **bóng ngẫu nhiên cùng bậc** (S đấu S, A đấu A…). Thắng 2 ván trước là thắng loạt → **cộng RP**; thua loạt → **trừ RP** (trận phân hạng thua vẫn không trừ như cũ). Điểm chỉ gửi máy chủ 1 lần khi xong loạt.
+- Không cần chọn bóng ở phòng xếp hạng (tự sẵn sàng). Giữa các ván hiện tỉ số + ô bậc ✔/✖, tự sang ván sau 5 giây. Áp dụng cả khi đấu với máy cùng hạng.
+
 ## [Đấu Trường Quả Cầu Anime – Nút sang game Câu Cá] – 2026-11-30
 - Sảnh: thêm ô **🎣 Đại Chiến Câu Cá** dưới Cửa hàng / Bộ sưu tập / Bạn bè. Trên GitHub Pages mở `/GAME/` ngay trong tab; bản Claude mở link GitHub ở tab mới.
 
