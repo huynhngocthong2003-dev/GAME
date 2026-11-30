@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Đấu máy Xếp Hạng không giới hạn trận có điểm] – 2026-11-30
+- Máy chủ: bỏ giới hạn 10 trận đấu máy có điểm / 24 giờ (thắng máy luôn được cộng RP); khi một trận không được tính điểm, màn kết quả ghi rõ lý do thay vì chỉ "+0 RP". Chạy 1 lần `supabase/dau-truong-bo-gioi-han-may.sql` (hoặc chạy lại cả `supabase/dau-truong-xep-hang.sql`) trong Supabase → SQL Editor.
+
 ## [Đấu Trường Quả Cầu Anime – Cửa hàng mới] – 2026-11-30
 - **Cửa hàng**: giữ nguyên khung Vòng Quay cũ (chỉ sửa lỗi chữ bị dồn thành cột hẹp trên điện thoại); thêm bảng **Tỉ lệ & hoàn Vàng** theo bậc (quay lẻ / ×10 / hoàn khi trùng) và thẻ **Cách kiếm Vàng** dạng ô biểu tượng.
 

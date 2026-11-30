@@ -368,7 +368,9 @@ begin
          placement = least(placement + 1, 999), peak_rp = greatest(peak_rp, rp + d), updated_at = now(),
          shield = case when public.orb_rank_tier(rp + d) > public.orb_rank_tier(rp) then cfg.tier_shield else a.shield end
    where user_id = m.user_id and season = m.season;
-  update public.orb_ranked_bot_matches set settled = true, won = p_won, delta = d, reason = p_reason, settled_at = now() where id = m.id;
+  update public.orb_ranked_bot_matches set settled = true, won = p_won, delta = d,
+         reason = p_reason || case when mul = 0 then ' · không tính điểm: đã đủ ' || cfg.bot_daily_max || ' trận đấu máy có điểm trong 24 giờ' else '' end,
+         settled_at = now() where id = m.id;
 end $$;
 revoke all on function public.orb_ranked_bot_apply(public.orb_ranked_bot_matches, boolean, text) from public, anon, authenticated;
 
@@ -443,3 +445,7 @@ end $$;
 revoke all on function public.orb_ranked_bot_begin(text), public.orb_ranked_bot_report(text, boolean) from public, anon;
 grant execute on function public.orb_ranked_bot_begin(text), public.orb_ranked_bot_report(text, boolean) to authenticated;
 grant execute on function public.orb_rank_tier_name(int) to authenticated;
+
+-- Bỏ giới hạn số trận đấu máy có điểm trong 24 giờ (theo yêu cầu chủ game).
+alter table public.orb_ranked_config alter column bot_daily_max set default 1000000;
+update public.orb_ranked_config set bot_daily_max = 1000000 where id = 1;
