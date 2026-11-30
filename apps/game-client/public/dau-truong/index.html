@@ -1756,19 +1756,21 @@ const ROSTER = [
         }
         for (const e of enemiesOf(o)) if (Math.hypot(e.x - h.x, e.y - h.y) < e.r + 10) {
           // GĐ3: khoá mục tiêu, kéo ngược theo các điểm nảy về Móc Câu
-          h.state = 'pull'; h.victim = e; h.path = [...h.pts].reverse();
+          h.state = 'pull'; h.victim = e; h.path = [...h.pts].reverse(); h.tPull = G.time;
           dealDamage(e, 6, o, 'skill'); ringFx(e.x, e.y, e.r + 16, '#e2e8f0', 0.3, 4);
           floatText(e.x, e.y - e.r - 18, 'BỊ MÓC!', '#e2e8f0', 18); Sound.play('hit');
           break;
         }
         // bay tới khi móc trúng; an toàn: hết địch hoặc quá 12 giây (đường nảy lặp mãi) thì thu dây
-        if (!enemiesOf(o).length || G.time - h.t0 > 12) { h.state = 'back'; h.path = [...h.pts].reverse(); }
+        if (!enemiesOf(o).length || G.time - h.t0 > 12) { h.state = 'back'; h.path = [...h.pts].reverse(); h.tPull = G.time; }
       } else {
         // kéo về: đầu móc (và địch nếu có) đi lần lượt qua các điểm đã lưu, rồi về thân Móc Câu
         const e = h.victim;
         if (e && !e.alive) { end(); return; }
         const target = h.path.length ? h.path[0] : { x: o.x, y: o.y };
-        const sp = h.state === 'pull' ? 1050 : 1400;
+        // tốc độ kéo tự tăng theo độ dài đường nảy (đường dài vẫn về trong ~2,5 giây)
+        if (!h.sp) { let len = 0, px = h.x, py = h.y; for (const q of [...h.path, { x: o.x, y: o.y }]) { len += Math.hypot(q.x - px, q.y - py); px = q.x; py = q.y; } h.sp = Math.max(h.state === 'pull' ? 1050 : 1400, len / 2.5); }
+        const sp = h.sp;
         const dx = target.x - h.x, dy = target.y - h.y, d = Math.hypot(dx, dy);
         if (d < sp * dt) { h.x = target.x; h.y = target.y; if (h.path.length) h.path.shift(); }
         else { h.x += (dx / d) * sp * dt; h.y += (dy / d) * sp * dt; }
@@ -1784,7 +1786,8 @@ const ROSTER = [
           }
           end();
         }
-        if (G.time - h.t0 > 5) end();
+        // an toàn: kéo về quá lâu (đường rất dài) thì kết thúc – tính từ lúc bắt đầu kéo, đủ cho cả chục lần nảy
+        if (G.time - (h.tPull || h.t0) > 8) end();
       }
     },
     drawFx(o) {

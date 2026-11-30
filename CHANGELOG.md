@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Sửa Móc Câu kéo về] – 2026-11-30
+- Sửa lỗi **Móc Câu Nảy Tường** không kéo địch về theo đường đã nảy: giới hạn an toàn cũ (5 giây tính từ lúc bắn) huỷ pha kéo khi móc bay lâu mới trúng. Nay tính từ lúc bắt đầu kéo; tốc độ kéo tự tăng theo độ dài đường nảy để về trong ~2,5 giây (kể cả 10+ lần nảy), rồi đập 26 sát thương + choáng như cũ.
+
 ## [Đấu Trường Quả Cầu Anime – Gojo mạnh hơn] – 2026-11-30
 - **Lục Nhãn Vô Hạ Hạn (Gojo)**: Hư Thức: Tử 30 → **35 sát thương** mỗi lần trúng. Mô phỏng trong bậc S: 44% → 57% (40 sát thương đã lên 72% nên chọn 35).
 
