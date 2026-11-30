@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Gỡ chế độ Càn Quét Vô Tận] – 2026-11-30
+- Gỡ bỏ hoàn toàn chế độ 🌌 Càn Quét Vô Tận (nút ở Sảnh, lựa chọn ở Phòng Chờ và toàn bộ mã) theo yêu cầu chủ game. Các thay đổi khác giữ nguyên.
+
 ## [Đấu Trường Quả Cầu Anime – Càn Quét Vô Tận: bắt đầu từ Bóng Khởi Nguyên, kỹ năng theo giai đoạn] – 2026-11-30
 - Vào ván mọi người là **Bóng Khởi Nguyên** đơn sắc, chưa có sức mạnh (chỉ húc quái); không cần chọn bóng ở Phòng Chờ.
 - Farm XP lên cấp → **chọn 1 trong 3 kỹ năng** theo **giai đoạn**: Khởi Đầu (cấp 1–4: Tia Năng Lượng, Vòng Lửa, Mìn, Tốc độ, Nam châm, Sinh lực) → Bứt Phá (cấp 5–9: thêm Sét Chuỗi, Móc Câu, Giếng Trọng Lực, Va chạm, Hồi phục) → Bá Chủ (cấp 10+: thêm Cổng Hư Không, Hồi chiêu, Thăng Bậc). Kỹ năng đã có luôn được đưa ra để nâng cấp. Lần lên cấp đầu chỉ đưa vũ khí.
