@@ -1,5 +1,9 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Đấu với máy: chọn bóng → máy cùng bậc] – 2026-11-30
+- **▶ CHƠI NGAY / Đấu với máy**: mở bảng chọn bóng của bạn → bấm **✅ Sẵn sàng – Vào trận**. Người chơi **không chọn bóng cho đối thủ**: máy luôn nhận bóng **ngẫu nhiên cùng bậc** với bóng bạn chọn.
+- Phòng Chờ (chơi với máy & chủ phòng trực tuyến): bấm ô máy không còn mở bảng chọn; khi bạn đổi bóng, mọi máy tự đổi sang bóng ngẫu nhiên cùng bậc mới.
+
 ## [Đấu Trường Quả Cầu Anime – Âm thanh riêng từng bóng · đồ hoạ · Sảnh gọn · Slime lớn từng bậc] – 2026-11-30
 - **Âm thanh**: mỗi quả bóng thuộc một chất âm khi tung chiêu (hư không, nguyền, khí công, kiếm, lửa, sét, băng, cao su, phép, kim loại, slime, gió, thời gian, thiên nhiên, hoạt hình, thánh hoả); va chạm phát tiếng theo chất liệu của cả hai quả (kim loại keng, băng leng keng, slime bẹp, cao su bật, nắm đấm thịch…).
 - **Đồ hoạ**: vũng sáng màu riêng + bóng đổ dưới quả cầu, đổ bóng khối 3D + ánh viền + đốm phản chiếu, vệt chuyển động dạng dải, bậc S/A có đốm năng lượng bay quanh; va chạm có sóng xung kích, chớp sao và tia lửa vệt; tung chiêu có vòng sáng + hào quang màu riêng.

@@ -489,6 +489,7 @@
   .nextstep { display: flex; align-items: center; gap: 10px; text-align: left; border-color: rgba(255,213,74,.45); background: linear-gradient(135deg, rgba(255,213,74,.12), rgba(22,18,38,.9)); }
   .nextstep .nsic { font-size: 26px; }
   .nextstep .nstxt { flex: 1; font-size: 14px; line-height: 1.45; }
+.pickready { position: sticky; bottom: 0; width: 100%; margin-top: 10px; box-shadow: 0 -8px 20px rgba(0,0,0,.5), 0 0 20px rgba(255,107,59,.4); }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -824,6 +825,7 @@
     <div class="hint" id="pickHint" style="text-align:left;margin:4px 0 8px"></div>
     <div class="filters" id="filters"></div>
     <div class="roster" id="roster"></div>
+    <button class="btn primary bigbtn pickready" id="pickReady" hidden>✅ Sẵn sàng – Vào trận</button>
   </div>
 </div>
 <!-- ===== Khôi phục dữ liệu ===== -->
@@ -5110,6 +5112,27 @@ function toast(msg) {
 const UI = { collFilter: 'all', slots: [], kinds: [], active: 0, mePicked: false, meReady: false, filter: 'all', myBall: 'lee', roomNo: 100 + Math.floor(Math.random() * 900), inviteSlot: -1, view: 'lobby' };
 const roomLabel = () => `PHÒNG-${NET.code || UI.roomNo}`;
 const randomBall = () => ROSTER[Math.floor(Math.random() * ROSTER.length)].id;
+/** Bậc bóng của người chơi hiện tại (ô của mình ở Phòng Chờ / phòng trực tuyến). */
+function myTierNow() {
+  let id = UI.myBall;
+  if (NET.room && NET.lob) { const i = mySeats()[0]; if (i >= 0 && NET.lob.seats[i]) id = NET.lob.seats[i].b || id; }
+  else { const i = UI.kinds.indexOf('me'); if (i >= 0) id = UI.slots[i] || id; }
+  return (DEF_BY_ID[id] || ROSTER[0]).tier;
+}
+/** Bóng cho máy: ngẫu nhiên CÙNG BẬC với bóng người chơi chọn (người chơi không tự chọn đối thủ). */
+function botBall(tier = myTierNow()) {
+  const pool = ROSTER.filter((d) => d.tier === tier && d.id !== UI.myBall);
+  return (pool[Math.floor(Math.random() * pool.length)] || ROSTER.find((d) => d.tier === tier) || ROSTER[0]).id;
+}
+/** Đổi bóng của mọi máy cho cùng bậc với bóng người chơi. */
+function rerollBots() {
+  if (NET.room) {
+    if (NET.role !== 'host' || !NET.lob || NET.lob.ranked) return;
+    NET.lob.seats.forEach((st) => { if (!st.p && !st.e) st.b = botBall(); });
+    hostPublish(); return;
+  }
+  UI.slots = UI.slots.map((b, i) => (UI.kinds[i] === 'bot' ? botBall() : b));
+}
 const $ = (id) => document.getElementById(id);
 
 function orbIconHtml(d, big = false) {
@@ -5193,12 +5216,12 @@ function setSeatBot(i, on) {
     if (NET.lob.ranked && on) { toast('Đấu Xếp Hạng không có máy – chờ đối thủ là người thật.'); return; }
     const st = NET.lob.seats[i];
     if (!st || st.p) return;
-    st.e = on ? 0 : 1; if (on) st.b = randomBall();
+    st.e = on ? 0 : 1; if (on) st.b = botBall();
     hostPublish(); renderSlots(); renderOnline();
   } else {
     if (UI.kinds[i] === 'me') return;
     UI.kinds[i] = on ? 'bot' : 'empty';
-    if (on) UI.slots[i] = randomBall();
+    if (on) UI.slots[i] = botBall();
     if (UI.active === i && !on) UI.active = Math.max(0, UI.kinds.indexOf('me'));
     renderSlots();
   }
@@ -5225,6 +5248,7 @@ function onSlotClick(i) {
       return;
     }
   }
+  if (s.kind === 'bot') { toast(`🤖 Máy tự chọn bóng <b>ngẫu nhiên cùng bậc ${myTierNow()}</b> với bóng của bạn.`); return; }
   openPicker(i);
 }
 
@@ -5233,14 +5257,21 @@ function openPicker(i) {
   const s = lobbySeats()[i];
   if (!s) return;
   UI.active = i;
-  $('pickTitle').textContent = s.kind === 'me' ? '⚔ Chọn quả bóng của bạn' : `🤖 Chọn bóng cho máy (ô ${i + 1})`;
-  $('pickHint').textContent = s.kind === 'me' ? 'Bóng đã sở hữu ở trên cùng · bóng 🔒 mở bằng Vòng May Mắn' : 'Máy được dùng mọi quả bóng, kể cả bóng bạn chưa mở khóa';
+  $('pickTitle').textContent = '⚔ Chọn quả bóng của bạn';
+  pickHint();
+  $('pickReady').hidden = !UI.quick;
   renderSlots();
   $('pickModal').classList.add('show');
   $('roster').scrollTop = 0;
 }
-function closePicker() { $('pickModal').classList.remove('show'); }
-$('pickModal').addEventListener('click', (e) => { if (e.target === $('pickModal') || e.target.id === 'pickClose') closePicker(); });
+function pickHint() {
+  const d = DEF_BY_ID[UI.myBall];
+  $('pickHint').innerHTML = UI.quick
+    ? `Chọn 1 quả bóng bạn sở hữu rồi bấm <b>✅ Sẵn sàng</b>. Đối thủ máy: <b>ngẫu nhiên cùng bậc ${d ? d.tier : ''}</b>${d ? ` · đang chọn <b>${escapeHtml(d.name)}</b>` : ''}.`
+    : `Bóng đã sở hữu ở trên cùng · máy đối thủ tự chọn ngẫu nhiên cùng bậc với bóng của bạn.`;
+}
+function closePicker() { $('pickModal').classList.remove('show'); UI.quick = null; }
+$('pickModal').addEventListener('click', (e) => { if (e.target === $('pickModal') || e.target.id === 'pickClose') closePicker(); if (e.target.id === 'pickReady') quickReady(); });
 
 function renderFilters() {
   const el = $('filters');
@@ -5263,7 +5294,7 @@ function renderRoster() {
     const t = TIERS[d.tier];
     const locked = !isUnlocked(d.id);
     const sep = k === 0 && !locked ? `<div class="rsep">🔓 Bóng bạn sở hữu (${nOwn})</div>` : (locked && (k === 0 || isUnlocked(list[k - 1].id))) ? `<div class="rsep lock">🔒 Chưa mở khóa (${list.length - nOwn}) – quay Vòng May Mắn để nhận</div>` : '';
-    const idx = NET.room ? (mySeatBalls.includes(d.id) ? 0 : -1) : UI.slots.indexOf(d.id);
+    const idx = NET.room ? (mySeatBalls.includes(d.id) ? 0 : -1) : (UI.slots[UI.kinds.indexOf('me')] === d.id ? 0 : -1);
     const tag = locked ? '<span class="tag lock">🔒 Chưa mở khóa</span>' : idx >= 0 ? `<span class="tag">${NET.room ? 'Bóng của bạn' : 'Đã chọn'}</span>` : '';
     return `${sep}<button class="card${idx >= 0 ? ' picked' : ''}${locked ? ' locked' : ''}" data-id="${d.id}">
       ${tag}
@@ -5287,9 +5318,7 @@ function onPickCard(id) {
   if (G.phase !== 'idle' && !G.koDone && UI.view === 'arena') { toast('Đang trong trận – về Phòng Chờ để đổi đội hình.'); return; }
   const seats = lobbySeats();
   // trực tuyến: thẻ bóng luôn áp vào ô của chính mình, trừ khi chủ phòng đang chọn một ô Bot
-  let idx = seats[UI.active] ? UI.active : -1;
-  if (NET.room && !(NET.role === 'host' && seats[idx] && seats[idx].kind === 'bot')) idx = seats.findIndex((x) => x.kind === 'me');
-  if (!NET.room && (idx < 0 || seats[idx].kind === 'empty')) idx = seats.findIndex((x) => x.kind === 'me');
+  const idx = seats.findIndex((x) => x.kind === 'me');
   const s = seats[idx];
   if (!s) return;
   if (s.kind === 'me' && !isUnlocked(id)) { toast('🔒 Quả bóng này chưa mở khóa – quay <b>Vòng May Mắn</b> để nhận! (Bot đối thủ thì chọn thoải mái.)'); return; }
@@ -5299,6 +5328,7 @@ function onPickCard(id) {
       UI.myBall = id;
       NET.myWant = [idx, id];
       sendMyPresence();
+      if (NET.role === 'host') { NET.lob.seats[idx].b = id; rerollBots(); renderSlots(); }
       closePicker();
       toast(`Đã chọn <b>${DEF_BY_ID[id].name}</b> – bấm ✅ Sẵn sàng`);
     } else if (s.kind === 'bot' && NET.role === 'host') {
@@ -5307,7 +5337,9 @@ function onPickCard(id) {
     return;
   }
   UI.slots[idx] = id;
-  if (s.kind === 'me') UI.myBall = id;
+  UI.myBall = id;
+  rerollBots();
+  if (UI.quick) { pickHint(); renderRoster(); return; } // Chơi Ngay: giữ bảng mở, chờ bấm Sẵn sàng
   renderSlots();
   syncButtons();
   closePicker();
@@ -5317,10 +5349,10 @@ function onPickCard(id) {
 function randomTeam() {
   if (NET.room) {
     if (NET.role !== 'host') return;
-    NET.lob.seats.forEach((s) => { if (!s.p && !s.e) s.b = randomBall(); });
+    NET.lob.seats.forEach((s) => { if (!s.p && !s.e) s.b = botBall(); });
     hostPublish(); renderSlots(); return;
   }
-  UI.slots = UI.slots.map((b, i) => (UI.kinds[i] === 'bot' ? randomBall() : b));
+  UI.slots = UI.slots.map((b, i) => (UI.kinds[i] === 'bot' ? botBall() : b));
   UI.active = 0;
   renderSlots();
 }
@@ -5416,8 +5448,8 @@ function addBotsFromInvite() {
     : seats.map((x, i) => (x.kind === 'empty' ? i : -1)).filter((i) => i >= 0);
   if (!targets.length) { toast('Không còn ô trống.'); return; }
   for (const i of targets) {
-    if (NET.room) { const st = NET.lob.seats[i]; st.e = 0; st.b = randomBall(); }
-    else { UI.kinds[i] = 'bot'; UI.slots[i] = randomBall(); }
+    if (NET.room) { const st = NET.lob.seats[i]; st.e = 0; st.b = botBall(); }
+    else { UI.kinds[i] = 'bot'; UI.slots[i] = botBall(); }
   }
   if (NET.room) { hostPublish(); renderOnline(); }
   $('inviteModal').classList.remove('show');
@@ -7766,7 +7798,7 @@ function fishGameUrl() {
 function nextStepHtml() {
   const ready = Object.keys(PERIODS).reduce((n, k) => n + questsReadyIn(k), 0);
   let ic, txt, btn;
-  if (!Save.matches) { ic = '👆'; txt = '<b>Bước 1:</b> bấm <b>▶ CHƠI NGAY</b>. Trong 5 giây đầu kéo từ quả bóng có chữ <b>BẠN</b> để chọn hướng – sau đó bóng tự va chạm và tung chiêu.'; btn = ''; }
+  if (!Save.matches) { ic = '👆'; txt = '<b>Bước 1:</b> bấm <b>▶ CHƠI NGAY</b> → chọn quả bóng → <b>✅ Sẵn sàng</b> (máy đối thủ ngẫu nhiên cùng bậc). Trong 5 giây đầu kéo từ bóng có chữ <b>BẠN</b> để chọn hướng.'; btn = ''; }
   else if (ready) { ic = '🎁'; txt = `Có <b>${ready}</b> nhiệm vụ đã xong – nhận thưởng Vàng ở mục Nhiệm vụ bên dưới.`; btn = '<button class="btn sm gold" data-scroll="quests">Nhận</button>'; }
   else if (Save.gold >= SPIN_COST && ownedCount() < 10) { ic = '🎰'; txt = `Bạn có <b>${Save.gold.toLocaleString('vi-VN')} Vàng</b> – quay <b>Vòng Quay Định Mệnh</b> để mở quả bóng mới.`; btn = '<button class="btn sm gold" data-go="shop">Quay</button>'; }
   else if (Save.matches < 3) { ic = '⚔'; txt = `Đánh thêm <b>${3 - Save.matches}</b> trận nữa để kiếm Vàng và làm nhiệm vụ.`; btn = '<button class="btn sm primary" data-quick="v1">Chơi</button>'; }
@@ -7780,7 +7812,7 @@ function renderHome() {
     <div class="hero box">
       <div class="brandrow">${EMBLEM_SVG}<div class="brand">ĐẤU TRƯỜNG QUẢ CẦU ANIME</div></div>
       <div class="showcase">${orbShowcaseHtml(sc.ids)}</div>
-      <button class="btn primary playnow" data-quick="v1">▶ CHƠI NGAY<small>Đấu 1 vs 1 với máy · khoảng 1 phút</small></button>
+      <button class="btn primary playnow" data-quick="v1">▶ CHƠI NGAY<small>Chọn bóng → đấu 1 vs 1 với máy cùng bậc</small></button>
       <button class="btn sec2" data-go="battle">⚔ Phòng đấu: Xếp Hạng · chơi với bạn</button>
       ${NET.room ? `<div class="roomline">🟢 Bạn đang ở <b>${roomLabel()}</b> <button class="btn sm" data-go="lobby">🏟 Về Phòng Chờ</button></div>` : ''}
     </div>
@@ -7840,8 +7872,22 @@ function quickBot(mode) {
   Sound.ensure();
   setMode(mode);
   const me = UI.kinds.indexOf('me');
-  UI.slots[me] = isUnlocked(UI.myBall) ? UI.myBall : unlockedIds()[0];
-  UI.kinds.forEach((k, i) => { if (k === 'empty') { UI.kinds[i] = 'bot'; UI.slots[i] = randomBall(); } });
+  if (!isUnlocked(UI.myBall)) UI.myBall = unlockedIds()[0];
+  UI.slots[me] = UI.myBall;
+  UI.kinds.forEach((k, i) => { if (k === 'empty') UI.kinds[i] = 'bot'; });
+  rerollBots();
+  UI.mePicked = false; UI.meReady = false;
+  UI.filter = 'all';
+  openPicker(me);
+  UI.quick = mode;
+  $('pickReady').hidden = false; pickHint();
+}
+/** Bấm Sẵn sàng ở bảng chọn bóng (Chơi Ngay) → vào trận với máy cùng bậc. */
+function quickReady() {
+  if (!UI.quick) return;
+  if (!isUnlocked(UI.myBall)) { toast('🔒 Hãy chọn một quả bóng bạn đã sở hữu.'); return; }
+  closePicker();
+  rerollBots();
   UI.mePicked = true; UI.meReady = true;
   $('victory').classList.remove('show');
   showView('arena');
