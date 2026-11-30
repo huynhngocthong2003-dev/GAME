@@ -431,6 +431,8 @@
   .tile { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .tile .ic { font-size: 26px; }
   .tile small { color: var(--muted); font-size: 11px; }
+  .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
+  .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
   .sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .evrow { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -7313,6 +7315,10 @@ function questListHtml(p = UI.qtab || 'daily') {
       ${got ? '<span class="st ok">✔ Đã nhận</span>' : `<button class="btn sm ${done ? 'gold' : ''}" data-q="${q.id}" ${done ? '' : 'disabled'}>💰 +${q.reward}</button>`}</div>`;
   }).join('');
 }
+/** Link sang game Đại Chiến Câu Cá (cùng kho GitHub: /GAME/). */
+function fishGameUrl() {
+  return /github\.io$/.test(location.hostname) ? '../' : 'https://huynhngocthong2003-dev.github.io/GAME/';
+}
 function renderHome() {
   const sc = showcaseList();
   const nFriendsOn = Save.friends.filter((x) => hallPeer(x.f)).length;
@@ -7332,6 +7338,7 @@ function renderHome() {
       <button class="tile shop" data-go="shop"><span class="ic">🛒</span><b>Cửa hàng</b><small>Vòng Quay May Mắn</small></button>
       <button class="tile" data-go="collection"><span class="ic">📚</span><b>Bộ sưu tập</b><small>${ownedCount()}/${ROSTER.length} quả cầu</small></button>
       <button class="tile" data-go="friends"><span class="ic">👥</span><b>Bạn bè</b><small>${HALL.room ? `${nFriendsOn} đang online` : 'Chưa kết nối'}</small></button>
+      <a class="tile fish" href="${fishGameUrl()}" ${/github\.io$/.test(location.hostname) ? '' : 'target="_blank" rel="noopener"'}><span class="ic">🎣</span><b>Đại Chiến Câu Cá</b><small>Chuyển sang game câu cá</small></a>
     </div>
     <div class="box">
       <div class="sechead"><h3>📜 Nhiệm vụ</h3><span class="hint">Làm mới sau <b id="resetIn">${resetCountdown(UI.qtab || 'daily')}</b></span></div>
