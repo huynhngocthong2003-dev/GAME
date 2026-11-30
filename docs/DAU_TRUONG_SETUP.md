@@ -15,6 +15,7 @@ nên các migration của Đấu Trường cần chạy tay trong Supabase (gi�
 4. Kiểm tra: mở game `/dau-truong/`, đăng nhập → biểu tượng ☁ cạnh ID; mở `/dau-truong/admin.html` → đăng nhập bằng tài khoản admin.
 
 5. **Bật Đấu Xếp Hạng** (sau bước 2): New query → chép toàn bộ file **`supabase/dau-truong-xep-hang.sql`** → **Run**.
+6. **Bật cấp mật khẩu tạm (quên mật khẩu)**: New query → chép toàn bộ file **`supabase/dau-truong-mat-khau.sql`** → **Run**. Sau đó ở trang quản trị → chi tiết người chơi → **🔑 Cấp mật khẩu tạm**.
    (Giống file gốc `supabase/migrations/20261217000001_orb_ranked.sql`; tự chụp bản sao lưu tất cả người chơi trước khi chạy.)
    Tạo bảng hạng `orb_rank`, trận `orb_ranked_matches`, lịch sử `orb_rank_history`, cấu hình `orb_ranked_config` và các hàm tính điểm.
    File đã gồm cả phần đối thủ máy (`20261218000001_orb_ranked_bot.sql`); đã chạy bản cũ thì chỉ cần **chạy lại cả file** (an toàn khi chạy lại).

@@ -220,7 +220,8 @@
     const rate = p.matches ? Math.round((p.wins / p.matches) * 100) : 0;
     const hist = Array.isArray(p.history) ? p.history : [];
     el.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">#${esc(p.player_id)} · ${esc(p.name || 'Chưa đặt tên')}</h2>
-        <div class="row"><button class="btn sm gold" data-gift="${esc(p.player_id)}">🎁 Gửi quà cho người này</button><button class="btn sm" data-close-detail>✕</button></div></div>
+        <div class="row"><button class="btn sm gold" data-gift="${esc(p.player_id)}">🎁 Gửi quà cho người này</button><button class="btn sm" data-resetpw="${esc(p.player_id)}">🔑 Cấp mật khẩu tạm</button><button class="btn sm" data-close-detail>✕</button></div></div>
+      <div id="pwBox" class="hidden"></div>
       <div class="detail" style="margin-top:10px">
         <div>${kv('Email', esc(p.email))}${kv('Đăng ký', dt(p.signed_up_at))}${kv('Đăng nhập gần nhất', dt(p.last_sign_in_at))}${kv('Lưu gần nhất', dt(p.updated_at))}${kv('Phiên bản lưu', p.version)}</div>
         <div>${kv('Vàng', num(p.gold))}${kv('Trận / Thắng', `${num(p.matches)} / ${num(p.wins)} (${rate}%)`)}${kv('Bóng sở hữu', `${(p.unlocked || []).length}`)}${kv('Bóng trang bị', esc(p.main || '—'))}${kv('Số lần đổi tên', p.renames ?? 0)}${kv('Bạn bè', (p.friends || []).length)}${kv('Bản sao lưu', p.backups)}</div>
@@ -235,9 +236,33 @@
   }
   $('pDetail').onclick = (e) => {
     if (e.target.closest('[data-close-detail]')) $('pDetail').classList.add('hidden');
+    const rp = e.target.closest('[data-resetpw]');
+    if (rp) resetPw(rp);
+    const cp = e.target.closest('[data-copypw]');
+    if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copypw).then(() => { cp.textContent = '✔ Đã sao chép'; }).catch(() => undefined); }
     const g = e.target.closest('[data-gift]');
     if (g) { $('toAll').checked = false; syncAll(); to.clear(); to.add(g.dataset.gift); renderTo(); document.querySelector('[data-tab=send]').click(); }
   };
+
+  // ----- Quên mật khẩu: cấp mật khẩu tạm (mật khẩu cũ không ai xem được) -----
+  async function resetPw(b) {
+    const id = b.dataset.resetpw, box = $('pwBox');
+    if (!b.dataset.armed) {
+      b.dataset.armed = '1'; b.textContent = `Xác nhận đặt mật khẩu tạm cho #${id}`;
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '🔑 Cấp mật khẩu tạm'; } }, 5000);
+      return;
+    }
+    delete b.dataset.armed; b.textContent = '🔑 Cấp mật khẩu tạm'; b.disabled = true;
+    const { data, error } = await sb.rpc('orb_admin_reset_password', { p_player_id: id });
+    b.disabled = false; box.classList.remove('hidden');
+    if (error) {
+      box.innerHTML = `<div class="msg bad">${esc(/orb_admin_reset_password|does not exist|PGRST202|schema cache/i.test(error.message || '') ? 'Máy chủ chưa có chức năng này – chạy file supabase/dau-truong-mat-khau.sql trong Supabase → SQL Editor.' : viErr(error))}</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="msg ok" style="margin-top:10px">Mật khẩu tạm của <b>#${esc(id)}</b>: <code style="font-size:18px;user-select:all">${esc(data)}</code>
+      <button class="btn sm" data-copypw="${esc(data)}">📋 Sao chép</button><br>
+      Gửi riêng cho đúng người chơi. Họ đăng nhập bằng email + mật khẩu tạm này, game sẽ nhắc đổi mật khẩu mới ngay. Mật khẩu cũ đã hết hiệu lực.</div>`;
+  }
 
   // ----- Gửi quà -----
   function renderTo() { $('toChips').innerHTML = [...to].map((id) => `<span class="chip">#${esc(id)}<button data-rm="${esc(id)}" title="Bỏ">✕</button></span>`).join('') || '<span class="muted">Chưa có người nhận</span>'; }

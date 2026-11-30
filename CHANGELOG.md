@@ -1,5 +1,11 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Quên mật khẩu · đổi mật khẩu] – 2026-11-30
+- Màn đăng nhập: nút **Quên mật khẩu?** hướng dẫn nhắn quản trị viên (kèm mã người chơi).
+- Trang quản trị (chi tiết người chơi): nút **🔑 Cấp mật khẩu tạm** – tạo mật khẩu ngẫu nhiên 10 ký tự, mật khẩu cũ hết hiệu lực, ghi nhật ký quản trị. Không ai xem được mật khẩu cũ (chỉ lưu dạng mã hoá một chiều).
+- Hồ sơ → Tài khoản: **🔒 Đổi mật khẩu**; đăng nhập bằng mật khẩu tạm sẽ tự mở mục này và nhắc đổi.
+- Máy chủ: chạy 1 lần `supabase/dau-truong-mat-khau.sql` trong Supabase → SQL Editor (hàm `orb_admin_reset_password`, chỉ quản trị viên gọi được).
+
 ## [Đấu Trường Quả Cầu Anime – Tân Binh Khiên Chắn: giáp & hồi máu nửa bậc D, cân bằng lại] – 2026-11-30
 - **Tân Binh Khiên Chắn**: vì có 2 chức năng nên giáp và hồi máu chỉ bằng **nửa bậc D**: Khiên Phản Đòn giảm **20%** sát thương (trước 50%; Giáp Thép cấp D 40%), hồi tổng **3,5 HP** mỗi lần bật (trước thực tế 24 HP; Hồi Phục Nhẹ cấp D 7).
 - Phản đòn 80% → **60%** (tối đa 7 → 12 mỗi đòn). Bù lại: HP 192 → **315**, công 9 → **14**. Mô phỏng 1 vs 1: thắng ~32% trong bậc D, ~44% với bậc C, ≤7% với B/A/S.

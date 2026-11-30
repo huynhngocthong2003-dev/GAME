@@ -490,6 +490,8 @@
   .nextstep .nsic { font-size: 26px; }
   .nextstep .nstxt { flex: 1; font-size: 14px; line-height: 1.45; }
 .pickready { position: sticky; bottom: 0; width: 100%; margin-top: 10px; box-shadow: 0 -8px 20px rgba(0,0,0,.5), 0 0 20px rgba(255,107,59,.4); }
+.pwform { display: grid; gap: 8px; margin-top: 10px; }
+  .pwform[hidden] { display: none; }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -857,6 +859,7 @@
     <div class="hint" id="authMsg" style="min-height:18px;margin:8px 0"></div>
     <div class="row" style="justify-content:center"><button class="btn primary" id="authGo">Đăng nhập</button><button class="btn" id="authClose">Đóng</button></div>
     <button class="linkbtn" id="authSwitch"></button>
+    <button class="linkbtn" data-auth="forgot">Quên mật khẩu?</button>
     <button class="btn ghost sm" id="authOffline" hidden style="margin-top:8px">Chơi tạm khi chưa có mạng (chưa sao lưu)</button>
   </div>
 </div>
@@ -6606,6 +6609,9 @@ async function signInAcc(email, password) {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) return viErr(error.message);
   await onSignedIn(data.user);
+  if (data.user && data.user.user_metadata && data.user.user_metadata.temp_pw) {
+    setTimeout(() => { goPage('profile'); toast('🔑 Bạn vừa đăng nhập bằng <b>mật khẩu tạm</b> – hãy đặt mật khẩu mới ở mục Tài khoản.'); }, 300);
+  }
   return '';
 }
 async function signUpAcc(email, password, name) {
@@ -6658,7 +6664,30 @@ function accountCardHtml() {
     : ACC.state === 'error' ? `<span class="st wait">⚠ Chưa lưu được: ${escapeHtml(ACC.err)} – tự thử lại</span>`
     : '<span class="st pick">⏳ Đang đồng bộ…</span>';
   return `<h3>☁ Tài khoản</h3><div style="text-align:left"><b>${escapeHtml(ACC.user.email)}</b><div style="margin-top:4px">${st}</div></div>
-    <div class="row" style="margin-top:8px">${ACC.state === 'error' ? '<button class="btn sm" data-auth="sync">↻ Lưu lại ngay</button>' : ''}<button class="btn sm ghost" data-auth="logout">🚪 Đăng xuất</button></div>`;
+    ${ACC.user.user_metadata && ACC.user.user_metadata.temp_pw ? '<div class="warn" style="margin-top:8px">🔑 Bạn đang dùng <b>mật khẩu tạm</b> do quản trị viên cấp – hãy đổi mật khẩu mới ngay.</div>' : ''}
+    <div class="row" style="margin-top:8px">${ACC.state === 'error' ? '<button class="btn sm" data-auth="sync">↻ Lưu lại ngay</button>' : ''}<button class="btn sm" data-auth="pw">🔒 Đổi mật khẩu</button><button class="btn sm ghost" data-auth="logout">🚪 Đăng xuất</button></div>
+    <div class="pwform" id="pwForm" ${UI.pwOpen || (ACC.user.user_metadata && ACC.user.user_metadata.temp_pw) ? '' : 'hidden'}>
+      <input class="text" id="pwNew" type="password" placeholder="Mật khẩu mới (ít nhất 6 ký tự)" autocomplete="new-password">
+      <input class="text" id="pwNew2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
+      <div class="row"><button class="btn sm primary" data-auth="pwsave">💾 Lưu mật khẩu mới</button></div>
+      <div class="hint" id="pwMsg" style="text-align:left"></div>
+    </div>`;
+}
+/** Đổi mật khẩu (đang đăng nhập) – dùng cả khi vừa đăng nhập bằng mật khẩu tạm. */
+async function changePassword() {
+  const a = $('pwNew').value, b = $('pwNew2').value, msg = $('pwMsg');
+  if (a.length < 6) { msg.textContent = 'Mật khẩu cần ít nhất 6 ký tự.'; return; }
+  if (a !== b) { msg.textContent = 'Hai lần nhập không khớp.'; return; }
+  msg.textContent = 'Đang lưu…';
+  try {
+    const sb = await getSb();
+    const { data, error } = await sb.auth.updateUser({ password: a, data: { temp_pw: null } });
+    if (error) { msg.textContent = viErr(error.message); return; }
+    if (data && data.user) ACC.user = data.user;
+    UI.pwOpen = false;
+    renderAccountBits();
+    toast('✅ Đã đổi mật khẩu mới.');
+  } catch (e) { msg.textContent = viErr(e && e.message); }
 }
 function openAuth(mode, required = UI.authRequired) {
   UI.authMode = mode;
@@ -6718,6 +6747,11 @@ document.addEventListener('click', (e) => {
   if (a === 'login' || a === 'register') openAuth(a);
   else if (a === 'logout') { if (b.dataset.armed) signOutAcc(); else { b.dataset.armed = '1'; b.textContent = 'Bấm lần nữa để đăng xuất'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '🚪 Đăng xuất'; } }, 3000); } }
   else if (a === 'sync') pushNow();
+  else if (a === 'pw') { UI.pwOpen = !UI.pwOpen; const f = $('pwForm'); if (f) f.hidden = !UI.pwOpen; }
+  else if (a === 'pwsave') changePassword();
+  else if (a === 'forgot') {
+    $('authMsg').innerHTML = `🔑 <b>Quên mật khẩu?</b> Nhắn <b>quản trị viên game</b> email đã đăng ký${Save.fid ? ` và mã người chơi <b>#${escapeHtml(Save.fid)}</b>` : ''}. Quản trị viên sẽ cấp <b>mật khẩu tạm</b> → bạn đăng nhập bằng mật khẩu tạm rồi vào <b>Hồ sơ → Tài khoản → 🔒 Đổi mật khẩu</b>. (Không ai xem được mật khẩu cũ của bạn.)`;
+  }
 });
 
 const cleanName = (s) => [...String(s || '')].filter((ch) => { const c = ch.codePointAt(0); return c >= 32 && c !== 127 && !(c >= 0x200b && c <= 0x200f) && !(c >= 0x202a && c <= 0x202e); }).join('').trim().slice(0, 16);
