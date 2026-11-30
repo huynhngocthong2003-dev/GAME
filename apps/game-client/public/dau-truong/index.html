@@ -492,6 +492,72 @@
 .pickready { position: sticky; bottom: 0; width: 100%; margin-top: 10px; box-shadow: 0 -8px 20px rgba(0,0,0,.5), 0 0 20px rgba(255,107,59,.4); }
 .pwform { display: grid; gap: 8px; margin-top: 10px; }
   .pwform[hidden] { display: none; }
+
+  /* ===================== SẢNH KIỂU MOBA ===================== */
+  .mstage { position: relative; margin: -4px -2px 0; min-height: min(96vw, 460px); border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,213,74,.28);
+    background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--c1) 28%, transparent), transparent 60%), radial-gradient(ellipse at 50% 0%, rgba(124,58,237,.45), transparent 55%), linear-gradient(180deg, #170d33, #0a0618 78%);
+    box-shadow: inset 0 0 60px rgba(0,0,0,.6), 0 10px 30px rgba(0,0,0,.45); }
+  .mbg { position: absolute; inset: 0; pointer-events: none; }
+  .mbg .beam { position: absolute; top: -10%; width: 28%; height: 90%; background: linear-gradient(180deg, rgba(255,236,170,.22), transparent 80%); filter: blur(6px); transform-origin: top center; animation: mbeam 6s ease-in-out infinite; }
+  .mbg .b1 { left: 22%; transform: rotate(14deg); } .mbg .b2 { right: 22%; transform: rotate(-14deg); animation-delay: -3s; }
+  @keyframes mbeam { 50% { opacity: .45; } }
+  .mbg .floor { position: absolute; left: -20%; right: -20%; bottom: 0; height: 38%; transform: perspective(300px) rotateX(58deg); transform-origin: bottom;
+    background: linear-gradient(rgba(255,213,74,.18) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, rgba(255,213,74,.18) 1px, transparent 1px) 0 0 / 40px 40px; mask-image: linear-gradient(transparent, #000 60%); -webkit-mask-image: linear-gradient(transparent, #000 60%); }
+  .mbrand { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-weight: 900; letter-spacing: .14em; font-size: 12px; color: transparent; background: linear-gradient(90deg, #fde68a, #f0abfc, #fde68a); -webkit-background-clip: text; background-clip: text; opacity: .9; }
+  .mrail { position: absolute; top: 36px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+  .mrail.left { left: 8px; } .mrail.right { right: 8px; }
+  .mrb { position: relative; width: 60px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px 6px; border-radius: 14px; text-decoration: none; color: #fff;
+    background: linear-gradient(180deg, rgba(49,32,94,.9), rgba(16,10,34,.9)); border: 1px solid rgba(255,213,74,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px rgba(0,0,0,.45); }
+  .mrb:active { transform: scale(.95); }
+  .mrb .mic { font-size: 20px; line-height: 1; filter: drop-shadow(0 0 6px rgba(255,213,74,.45)); }
+  .mrb .mlb { font-size: 10px; font-weight: 800; color: #fde68a; text-align: center; line-height: 1.15; max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mrb .nbadge { position: absolute; top: -5px; right: -5px; margin: 0; }
+  .mrb.rk svg, .mrb.rk img { width: 40px; height: 40px; }
+  .mhero { position: absolute; left: 74px; right: 74px; top: 30px; bottom: 12px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; z-index: 1; }
+  .sorb.mbig { position: relative; border: 0; background: none; padding: 0; width: min(44vw, 240px); aspect-ratio: 1; display: grid; place-items: center; animation: mfloat 3.2s ease-in-out infinite; }
+  @keyframes mfloat { 50% { transform: translateY(-8px); } }
+  .sorb.mbig img { width: 100%; height: 100%; filter: drop-shadow(0 0 24px var(--ring)) drop-shadow(0 12px 18px rgba(0,0,0,.6)); position: relative; z-index: 1; }
+  .mped { position: absolute; left: 50%; bottom: 2%; width: 96%; height: 22%; transform: translateX(-50%); }
+  .mped i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ring); box-shadow: 0 0 18px var(--ring), inset 0 0 18px color-mix(in srgb, var(--ring) 50%, transparent); }
+  .mped i:nth-child(2) { inset: 20% 16%; opacity: .7; border-style: dashed; animation: mpulse 2s ease-in-out infinite; }
+  @keyframes mpulse { 50% { opacity: .25; } }
+  .mped i:nth-child(3) { inset: 36% 30%; opacity: .9; background: radial-gradient(ellipse, color-mix(in srgb, var(--ring) 70%, transparent), transparent 70%); border: 0; }
+  @keyframes mspin { to { transform: rotate(360deg); } }
+  .mname { margin-top: 14px; font-size: clamp(17px, 5vw, 22px); font-weight: 900; text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,.8); display: flex; align-items: center; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .mult { font-size: 12px; color: #fde68a; margin-top: 2px; text-align: center; }
+  .mdots { display: flex; gap: 6px; margin-top: 8px; } .mdots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); } .mdots i.on { background: #fde68a; box-shadow: 0 0 8px #fde68a; }
+  .marr { position: absolute; top: 38%; z-index: 3; width: 34px; height: 46px; border-radius: 12px; border: 1px solid rgba(255,213,74,.5); background: rgba(16,10,34,.75); color: #fde68a; font-size: 28px; line-height: 1; font-weight: 900; }
+  .marr.l { left: -6px; } .marr.r { right: -6px; }
+  .mplay { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; margin-top: 10px; }
+  .mbtn { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 16px; color: #fff; overflow: hidden;
+    border: 2px solid rgba(255,236,170,.75); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.25), 0 8px 22px rgba(0,0,0,.45); }
+  .mbtn span { grid-row: 1 / 3; font-size: clamp(20px, 6vw, 28px); }
+  .mbtn b { white-space: nowrap; font-size: clamp(14px, 4.3vw, 21px); font-weight: 900; letter-spacing: .05em; line-height: 1.1; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  .mbtn small { font-size: 11px; opacity: .92; font-weight: 600; }
+  .mbtn.rank { background: linear-gradient(160deg, #6d28d9, #3b0764); }
+  .mbtn.play { background: linear-gradient(160deg, #fb923c, #ef4444 60%, #b91c1c); animation: glowp 2.4s ease-in-out infinite; }
+  .mbtn::after { content: ''; position: absolute; top: -60%; left: -40%; width: 30%; height: 220%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: rotate(20deg); animation: mshine 3.6s ease-in-out infinite; }
+  @keyframes mshine { 0%, 60% { left: -40%; } 100% { left: 130%; } }
+  .mbtn:active { transform: translateY(2px); }
+  @media (min-width: 760px) { .mstage { min-height: 520px; } .mhero { left: 100px; right: 100px; } .mrb { width: 78px; } .mrb .mlb { max-width: 74px; font-size: 11px; } }
+
+  /* ===================== GIAO DIỆN CHUNG: khung kính tối viền vàng ===================== */
+  .box { background: linear-gradient(180deg, rgba(34,24,64,.92), rgba(14,10,28,.94)); border: 1px solid rgba(255,213,74,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 24px rgba(0,0,0,.35); }
+  .box h3 { color: transparent; background: linear-gradient(90deg, #fde68a, #f5c542 60%, #fbbf24); -webkit-background-clip: text; background-clip: text; letter-spacing: .12em; padding-left: 10px; position: relative; display: inline-block; }
+  .box h3::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; border-radius: 2px; background: linear-gradient(#fde68a, #f97316); }
+  .pgtitle { color: transparent; background: linear-gradient(90deg, #fff7d6, #fde68a 40%, #f0abfc); -webkit-background-clip: text; background-clip: text; text-shadow: none; padding-bottom: 6px; border-bottom: 1px solid; border-image: linear-gradient(90deg, rgba(255,213,74,.6), transparent) 1; }
+  .btn { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 3px 10px rgba(0,0,0,.3); }
+  .btn.primary { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 18px rgba(239,68,68,.35); }
+  .tabs button.on { background: linear-gradient(180deg, rgba(245,197,66,.35), rgba(168,85,247,.3)); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,213,74,.5); }
+  .appbar { border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(255,213,74,.55), transparent) 1; }
+  .bottomnav { background: linear-gradient(180deg, rgba(26,16,52,.96), rgba(10,6,22,.98)); border-top: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(255,213,74,.6), transparent) 1; }
+  .bottomnav button.on { background: radial-gradient(ellipse at 50% 30%, rgba(245,197,66,.3), rgba(168,85,247,.14) 60%, transparent 75%); }
+  .quest { border-radius: 12px; }
+.lobbyback { position: sticky; top: calc(64px + env(safe-area-inset-top)); z-index: 12; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 10px; border-radius: 14px;
+    background: linear-gradient(90deg, rgba(34,197,94,.28), rgba(22,18,38,.95)); border: 1.5px solid rgba(74,222,128,.7); box-shadow: 0 0 18px rgba(74,222,128,.35); animation: lbpulse 2s ease-in-out infinite; }
+  @keyframes lbpulse { 50% { box-shadow: 0 0 4px rgba(74,222,128,.2); } }
+  .lobbyback .lbic { font-size: 22px; } .lobbyback .lbtx { flex: 1; font-size: 13px; line-height: 1.3; min-width: 0; }
+  .lobbyback .lbx { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 4px 6px; }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -541,6 +607,7 @@
   .gold { color: var(--gold); }
   /* SHOP */
   .shopwheel { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center; background: linear-gradient(135deg, rgba(245,158,11,.2), rgba(168,85,247,.15)), var(--panel); border-color: rgba(255,213,74,.35); }
+  .shopwheel h3 { display: block; }
   .swic { font-size: 46px; animation: spin2 8s linear infinite; }
   @keyframes spin2 { to { transform: rotate(360deg); } }
   @media (max-width: 560px) { .shopwheel { grid-template-columns: auto 1fr; } .shopwheel .btn { grid-column: 1 / -1; } .herobtns { grid-template-columns: 1fr; } }
@@ -5124,7 +5191,10 @@ function myTierNow() {
 }
 /** Bóng cho máy: ngẫu nhiên CÙNG BẬC với bóng người chơi chọn (người chơi không tự chọn đối thủ). */
 function botBall(tier = myTierNow()) {
-  const pool = ROSTER.filter((d) => d.tier === tier && d.id !== UI.myBall);
+  UI.faced = UI.faced || new Set();
+  let pool = ROSTER.filter((d) => d.tier === tier && d.id !== UI.myBall && !UI.faced.has(d.id));
+  // đã gặp hết bóng cùng bậc → bắt đầu lượt mới
+  if (!pool.length) { for (const d of ROSTER) if (d.tier === tier) UI.faced.delete(d.id); pool = ROSTER.filter((d) => d.tier === tier && d.id !== UI.myBall); }
   return (pool[Math.floor(Math.random() * pool.length)] || ROSTER.find((d) => d.tier === tier) || ROSTER[0]).id;
 }
 /** Đổi bóng của mọi máy cho cùng bậc với bóng người chơi. */
@@ -5394,7 +5464,7 @@ function showView(v) {
   if (v === 'arena') requestAnimationFrame(resize);
   window.scrollTo(0, 0);
 }
-function showLobby() { $('victory').classList.remove('show'); showView('lobby'); renderSlots(); renderOnline(); }
+function showLobby() { UI.lobbyOpen = true; $('victory').classList.remove('show'); showView('lobby'); renderSlots(); renderOnline(); }
 
 /** Nút "Bắt đầu trận" ở Phòng Chờ (chỉ khi mọi người chơi đã sẵn sàng). */
 function onEnter() {
@@ -5599,6 +5669,13 @@ function onStart() {
 function onRestart() {
   if (NET.role === 'client') { toast('Chỉ chủ phòng bắt đầu ván mới.'); return; }
   if (NET.role === 'host') { hostStartMatch(true); return; }
+  // đấu lại với máy: đổi sang máy khác cùng bậc, không lặp lại bóng đã gặp
+  if (!isRankedMatch()) {
+    UI.faced = UI.faced || new Set();
+    UI.kinds.forEach((k, i) => { if (k === 'bot') UI.faced.add(UI.slots[i]); });
+    rerollBots();
+    renderSlots();
+  }
   startLocal();
 }
 
@@ -6842,7 +6919,7 @@ function leaveRoom(toView = 'lobby') {
   UI.meReady = false;
   HALL.myInv = {}; MM.public = false; hallPresence();
   resetToIdle();
-  if (toView === 'hall') { $('victory').classList.remove('show'); showView('hall'); } else showLobby();
+  if (toView === 'hall') { UI.lobbyOpen = false; $('victory').classList.remove('show'); showView('hall'); } else showLobby();
 }
 
 /** Trạng thái của chính mình (người chơi thường) – gửi nguyên khối. */
@@ -7841,29 +7918,43 @@ function nextStepHtml() {
 }
 function renderHome() {
   const sc = showcaseList();
-  const nFriendsOn = Save.friends.filter((x) => hallPeer(x.f)).length;
+  const ids = sc.ids.length ? sc.ids : [UI.myBall];
+  UI.heroIdx = ((UI.heroIdx || 0) % ids.length + ids.length) % ids.length;
+  const d = DEF_BY_ID[ids[UI.heroIdx]] || ROSTER[0], t = TIERS[d.tier];
+  let rk = null;
+  try { rk = RANK.st ? rankInfo(RANK.st.rp, RANK.st.challenger) : null; } catch { rk = null; } // RANK khởi tạo sau lần vẽ Sảnh đầu tiên
+  const rail = (attrs, ic, label, badge = '') => `<button class="mrb" ${attrs}><span class="mic">${ic}</span><span class="mlb">${label}</span>${badge ? `<span class="nbadge">${badge}</span>` : ''}</button>`;
   $('pg-home').innerHTML = `
-    <div class="hero box">
-      <div class="brandrow">${EMBLEM_SVG}<div class="brand">ĐẤU TRƯỜNG QUẢ CẦU ANIME</div></div>
-      <div class="showcase">${orbShowcaseHtml(sc.ids)}</div>
-      <button class="btn primary playnow" data-quick="v1">▶ CHƠI NGAY<small>Chọn bóng → đấu 1 vs 1 với máy cùng bậc</small></button>
-      <button class="btn sec2" data-go="battle">⚔ Phòng đấu: Xếp Hạng · chơi với bạn</button>
-      ${NET.room ? `<div class="roomline">🟢 Bạn đang ở <b>${roomLabel()}</b> <button class="btn sm" data-go="lobby">🏟 Về Phòng Chờ</button></div>` : ''}
+    ${NET.room || UI.lobbyOpen ? `<div class="lobbyback"><span class="lbic">🏟</span><div class="lbtx">Bạn đang ở <b>${NET.room ? escapeHtml(roomLabel()) : 'Phòng Chờ'}</b>${NET.room ? ` · ${NET.role === 'host' ? 'chủ phòng' : 'người chơi'}` : ''}</div>
+      <button class="btn sm gold" data-go="lobby">↩ Quay lại</button>${NET.room ? '<button class="btn sm ghost" data-leave="1">Rời</button>' : '<button class="lbx" data-lobbyx="1" aria-label="Ẩn">✕</button>'}</div>` : ''}
+    <div class="mstage" style="--ring:${t.ring};--c1:${d.color}">
+      <div class="mbg"><i class="beam b1"></i><i class="beam b2"></i><i class="floor"></i></div>
+      <div class="mbrand">ĐẤU TRƯỜNG QUẢ CẦU ANIME</div>
+      <div class="mrail left">
+        ${rail('data-go="shop"', '🛒', 'Cửa hàng')}
+      </div>
+      <div class="mrail right">
+        <a class="mrb" href="${fishGameUrl()}" ${/github\.io$/.test(location.hostname) ? '' : 'target="_blank" rel="noopener"'}><span class="mic">🎣</span><span class="mlb">Câu Cá</span></a>
+      </div>
+      <div class="mhero">
+        ${ids.length > 1 ? '<button class="marr l" data-hero="-1" aria-label="Bóng trước">‹</button><button class="marr r" data-hero="1" aria-label="Bóng sau">›</button>' : ''}
+        <button class="sorb mbig" data-ball="${d.id}"><span class="mped"><i></i><i></i><i></i></span><img src="${portraitUrl(d, 320)}" alt="${escapeHtml(d.name)}"></button>
+        <div class="mname"><span class="badge ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)}</div>
+        <div class="mult">✦ ${escapeHtml(d.ult)} · ${TIERS[d.tier].label}${sc.auto ? '' : ' · ❤ Yêu thích'}</div>
+        ${ids.length > 1 ? `<div class="mdots">${ids.map((_, k) => `<i class="${k === UI.heroIdx ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+      </div>
+    </div>
+    <div class="mplay">
+      <button class="mbtn rank" data-rk="find"><span>${rk ? rankEmblem(rk.tier, 34) : '🏆'}</span><b>XẾP HẠNG</b><small>${rk ? escapeHtml(rk.name) : 'Loạt Bo3'}</small></button>
+      <button class="mbtn play" data-quick="v1"><span>▶</span><b>CHƠI NGAY</b><small>Chọn bóng · máy cùng bậc</small></button>
     </div>
     ${nextStepHtml()}
     ${ACC.state !== 'off' && !ACC.user ? '<div class="box accnote"><span>☁ Đang chơi <b>Khách</b> – đăng nhập để lưu tiến độ trên mọi thiết bị.</span><button class="btn sm primary" data-auth="login">Đăng nhập</button></div>' : ''}
-    <div class="tiles">
-      <button class="tile shop" data-go="shop"><span class="ic">🛒</span><b>Cửa hàng</b><small>Vòng Quay May Mắn</small></button>
-      <button class="tile" data-go="collection"><span class="ic">📚</span><b>Bộ sưu tập</b><small>${ownedCount()}/${ROSTER.length} quả cầu</small></button>
-      <button class="tile" data-go="friends"><span class="ic">👥</span><b>Bạn bè</b><small>${HALL.room ? `${nFriendsOn} đang online` : 'Chưa kết nối'}</small></button>
-      <a class="tile fish" href="${fishGameUrl()}" ${/github\.io$/.test(location.hostname) ? '' : 'target="_blank" rel="noopener"'}><span class="ic">🎣</span><b>Đại Chiến Câu Cá</b><small>Chuyển sang game câu cá</small></a>
-    </div>
     <div class="box" id="questBox">
       <div class="sechead"><h3>📜 Nhiệm vụ</h3><span class="hint">Làm mới sau <b id="resetIn">${resetCountdown(UI.qtab || 'daily')}</b></span></div>
       <div class="tabs qtabs">${Object.entries(PERIODS).map(([k, v]) => { const n = questsReadyIn(k); return `<button data-qtab="${k}" class="${(UI.qtab || 'daily') === k ? 'on' : ''}">${v.icon} ${v.label}${n ? `<span class="nbadge">${n}</span>` : ''}</button>`; }).join('')}</div>
       ${(UI.qtab || 'daily') === 'daily' ? newbieHint() : ''}
       ${questListHtml()}
-    </div>
     </div>`;
 }
 
@@ -8302,6 +8393,9 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-openrestore]')) { openRestore(); return; }
   const ti = e.target.closest('[data-title]');
   if (ti) { Save.title = ti.dataset.title; persist(); hallPresence(); renderPage(); toast('🎖 Danh hiệu: ' + titleName(myTitleId())); return; }
+  if (e.target.closest('[data-lobbyx]')) { UI.lobbyOpen = false; renderHome(); return; }
+  const hb = e.target.closest('[data-hero]');
+  if (hb) { UI.heroIdx = (UI.heroIdx || 0) + +hb.dataset.hero; renderHome(); return; }
   const sb = e.target.closest('.sorb[data-ball]');
   if (sb) openBall(sb.dataset.ball);
 });
@@ -8859,7 +8953,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rk]');
   if (!b) return;
   const [k, arg] = b.dataset.rk.split(':');
-  if (k === 'find') { startRanked(); renderBattle(); }
+  if (k === 'find') { if (UI.page !== 'battle') goPage('battle'); startRanked(); renderBattle(); }
   else if (k === 'cancel') { stopRanked(); renderBattle(); }
   else if (k === 'reload') loadRank(true);
   else if (k === 'board') openRankBoard(arg);

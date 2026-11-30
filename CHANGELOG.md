@@ -1,5 +1,11 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Sảnh kiểu MOBA · đấu lại gặp máy mới] – 2026-11-30
+- **Sảnh kiểu MOBA**: sân khấu lớn với quả bóng yêu thích nổi trên bệ phát sáng (‹ › đổi bóng, chấm trang), ánh đèn sân khấu, sàn lưới; nút cạnh: 🛒 Cửa hàng, 🎣 Câu Cá; hai nút lớn **🏆 XẾP HẠNG** (vào tìm trận luôn, hiện hạng hiện tại) và **▶ CHƠI NGAY** (có hiệu ứng ánh sáng chạy). Bỏ các nút trùng với thanh dưới (Bộ sưu tập, Bạn bè, Vòng Quay, Nhiệm vụ).
+- Giao diện chung: khung kính tối viền vàng, tiêu đề mục chữ vàng có vạch nhấn, tiêu đề trang ánh kim, nút có viền sáng, thanh trên/dưới viền vàng.
+- **Quay lại Phòng Chờ**: khi đang ở Phòng Chờ / phòng trực tuyến mà ra Sảnh, đầu Sảnh có thanh nhắc **↩ Quay lại** (phòng trực tuyến kèm nút Rời).
+- **Đấu lại với máy**: mỗi lần bấm Chơi lại, máy đổi sang bóng **khác** cùng bậc, không lặp lại bóng đã gặp (gặp hết thì bắt đầu vòng mới).
+
 ## [Đấu Trường Quả Cầu Anime – Quên mật khẩu · đổi mật khẩu] – 2026-11-30
 - Màn đăng nhập: nút **Quên mật khẩu?** hướng dẫn nhắn quản trị viên (kèm mã người chơi).
 - Trang quản trị (chi tiết người chơi): nút **🔑 Cấp mật khẩu tạm** – tạo mật khẩu ngẫu nhiên 10 ký tự, mật khẩu cũ hết hiệu lực, ghi nhật ký quản trị. Không ai xem được mật khẩu cũ (chỉ lưu dạng mã hoá một chiều).
