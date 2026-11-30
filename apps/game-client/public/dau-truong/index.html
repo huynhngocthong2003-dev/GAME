@@ -645,6 +645,7 @@
   .svend .svstats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0; }
   .svend .svstats div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 13px; }
   .svend .svstats b { color: #fde68a; }
+  .svstage { color: #fde68a; }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -6467,6 +6468,7 @@ function startBlocker() {
     if (waiting.length) return 'Chờ sẵn sàng: ' + waiting.map((s) => s.n || 'Người chơi').join(', ');
     return '';
   }
+  if (G.mode === 'surv') return ''; // mọi người vào là Bóng Khởi Nguyên – không cần chọn bóng
   const emp = UI.kinds.filter((k) => k === 'empty').length;
   const minS = MODES[G.mode].minStart;
   if (minS) { if (UI.kinds.length - emp < minS) return `Hỗn Chiến cần ít nhất ${minS} người chơi hoặc máy – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`; }
@@ -8785,7 +8787,7 @@ function renderHome() {
       <button class="mbtn rank" data-rk="find"><span>${rk ? rankEmblem(rk.tier, 34) : '🏆'}</span><b>XẾP HẠNG</b><small>${rk ? escapeHtml(rk.name) : 'Loạt Bo3'}</small></button>
       <button class="mbtn play" data-quick="v1"><span>▶</span><b>CHƠI NGAY</b><small>Chọn bóng · máy cùng bậc</small></button>
     </div>
-    <button class="mbtn survbtn" data-surv="1"><span>🌌</span><b>CÀN QUÉT VÔ TẬN</b><small>Sinh tồn co-op · bản đồ vô hạn · Boss mỗi 2 phút</small></button>
+    <button class="mbtn survbtn" data-surv="1"><span>🌌</span><b>CÀN QUÉT VÔ TẬN</b><small>Bắt đầu từ bóng trơn · farm XP chọn kỹ năng · Boss mỗi 2 phút</small></button>
     ${nextStepHtml()}
     ${ACC.state !== 'off' && !ACC.user ? '<div class="box accnote"><span>☁ Đang chơi <b>Khách</b> – đăng nhập để lưu tiến độ trên mọi thiết bị.</span><button class="btn sm primary" data-auth="login">Đăng nhập</button></div>' : ''}
     <div class="box" id="questBox">
@@ -9248,7 +9250,7 @@ document.addEventListener('click', (e) => {
   const ti = e.target.closest('[data-title]');
   if (ti) { Save.title = ti.dataset.title; persist(); hallPresence(); renderPage(); toast('🎖 Danh hiệu: ' + titleName(myTitleId())); return; }
   if (e.target.closest('[data-lobbyx]')) { UI.lobbyOpen = false; renderHome(); return; }
-  if (e.target.closest('[data-surv]')) { if (NET.room) { toast('🔒 Đang ở phòng trực tuyến – rời phòng để chơi Càn Quét Vô Tận với đồng đội máy.'); return; } setMode('surv'); enterLobby(); toast('🌌 Chọn bóng của bạn, thêm đồng đội máy (tuỳ chọn) rồi bấm Bắt đầu trận'); return; }
+  if (e.target.closest('[data-surv]')) { if (NET.room) { toast('🔒 Đang ở phòng trực tuyến – rời phòng để chơi Càn Quét Vô Tận với đồng đội máy.'); return; } setMode('surv'); enterLobby(); toast('🌌 Thêm đồng đội máy (tuỳ chọn) rồi bấm Bắt đầu trận – mọi người vào trận là Bóng Khởi Nguyên'); return; }
   const hb = e.target.closest('[data-hero]');
   if (hb) { UI.heroIdx = (UI.heroIdx || 0) + +hb.dataset.hero; renderHome(); return; }
   const sb = e.target.closest('.sorb[data-ball]');
@@ -9979,6 +9981,19 @@ const SV_STAT = {
   tier: { name: 'Thăng Bậc', ic: '⬆', desc: () => 'Nâng bậc bóng trong trận (D→C→B→A→S): mạnh hơn theo bậc, +10% máu' },
 };
 const SV_TIER_UP = ['D', 'C', 'B', 'A', 'S'];
+/** Bóng Khởi Nguyên: ai vào ván cũng bắt đầu là quả cầu đơn sắc, chưa có sức mạnh. */
+const SV_BASE_COLS = ['#e2e8f0', '#67e8f9', '#f9a8d4', '#bef264'];
+const svBaseDef = (k) => ({ id: 'svbase', name: 'Bóng Khởi Nguyên', tier: 'D', power: true, color: SV_BASE_COLS[k % 4], color2: '#334155', hp: 200, atk: 10, spd: 225, ult: '—' });
+/** Màu nguyên tố của kỹ năng – bóng đổi màu theo kỹ năng đầu tiên học được. */
+const SV_ELEM = { bolt: '#38bdf8', ring: '#f97316', chain: '#93c5fd', well: '#6366f1', portal: '#a78bfa', mine: '#ef4444', hook: '#94a3b8' };
+/** Giai đoạn của ván theo cấp đội → nhóm kỹ năng được đưa ra. */
+const svStage = (lvl) => (lvl < 5 ? 1 : lvl < 10 ? 2 : 3);
+const SV_STAGE_NAME = { 1: 'Giai đoạn 1 · Khởi Đầu', 2: 'Giai đoạn 2 · Bứt Phá', 3: 'Giai đoạn 3 · Bá Chủ' };
+const SV_STAGE_POOL = {
+  1: { w: ['bolt', 'ring', 'mine'], s: ['spd', 'magnet', 'maxhp'] },
+  2: { w: ['bolt', 'ring', 'mine', 'chain', 'hook', 'well'], s: ['spd', 'magnet', 'maxhp', 'impact', 'regen'] },
+  3: { w: ['bolt', 'ring', 'mine', 'chain', 'hook', 'well', 'portal'], s: ['spd', 'magnet', 'maxhp', 'impact', 'regen', 'cdr', 'tier'] },
+};
 const SV_TIER_MUL = { D: 1, C: 1.08, B: 1.16, A: 1.25, S: 1.35 };
 const svRnd = (a, b) => a + Math.random() * (b - a);
 const svPick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -9990,12 +10005,12 @@ function startSurvivor() {
   Sound.ensure();
   const seats = UI.kinds.map((k, i) => (k === 'me' || k === 'bot' ? i : -1)).filter((i) => i >= 0);
   const players = seats.map((i, k) => {
-    const def = DEF_BY_ID[UI.slots[i]] || ROSTER[0];
+    const def = svBaseDef(k);
     const maxHp = Math.round(100 + def.hp * 0.5);
     const a = (k / Math.max(1, seats.length)) * TAU;
     return { def, tier: def.tier, human: UI.kinds[i] === 'me', name: UI.kinds[i] === 'me' ? 'Bạn' : 'Máy ' + (k + 1),
       x: Math.cos(a) * 40, y: Math.sin(a) * 40, vx: 0, vy: 0, r: 24, hp: maxHp, maxHp, baseHp: maxHp, down: false, revive: 0, iframe: 1,
-      w: { bolt: 1 }, st: {}, cd: {}, kills: 0, mines: [], dmg: 0 };
+      w: {}, st: {}, cd: {}, kills: 0, mines: [], dmg: 0 };
   });
   Object.assign(SURV, {
     on: true, paused: false, t: 0, acc: 0, players, en: [], proj: [], shards: [], chests: [], fx: [], texts: [], tele: [], wells: [], portals: [],
@@ -10007,7 +10022,7 @@ function startSurvivor() {
   $('victory').classList.remove('show'); $('aimBar').hidden = true;
   $('hpbars').style.display = 'none';
   showView('arena');
-  svBanner('🌌 CÀN QUÉT VÔ TẬN', 'Kéo trên màn hình / WASD để di chuyển · húc quái, nhặt mảnh XP, lên cấp chọn thẻ');
+  svBanner('🌌 CÀN QUÉT VÔ TẬN', 'Bạn là Bóng Khởi Nguyên – húc quái, nhặt XP để chọn sức mạnh đầu tiên');
   Sound.play('start');
   syncButtons();
 }
@@ -10018,7 +10033,7 @@ function svStop() {
   $('hpbars').style.display = '';
   resetToIdle();
 }
-const svNeed = (l) => Math.round(6 + l * 6 + Math.pow(l, 1.4) * 1.5);
+const svNeed = (l) => (l === 1 ? 8 : Math.round(6 + l * 6 + Math.pow(l, 1.4) * 1.5));
 const svHuman = () => SURV.players.find((p) => p.human) || SURV.players[0];
 const svAlive = () => SURV.players.filter((p) => !p.down);
 const svMeters = (p) => Math.hypot(p.x, p.y) / SV_PX;
@@ -10405,7 +10420,7 @@ function svSeparate() {
 }
 function svLevelUps() {
   const S = SURV;
-  while (S.xp >= S.need) { S.xp -= S.need; S.lvl++; S.need = svNeed(S.lvl); S.pending++; svRing(svHuman().x, svHuman().y, 90, '#fde047', 0.6, 6); Sound.play('win'); for (const b of S.players) if (!b.human) svApplyCard(b, svPick(svCardOptions(b))); }
+  while (S.xp >= S.need) { S.xp -= S.need; S.lvl++; S.need = svNeed(S.lvl); S.pending++; svRing(svHuman().x, svHuman().y, 90, '#fde047', 0.6, 6); Sound.play('win'); for (const b of S.players) if (!b.human) { const o = svCardOptions(b); svApplyCard(b, Object.keys(b.w).length ? svPick(o) : svPick(o.filter((x) => x.kind === 'w'))); } }
   if (S.pending > 0 && !S.cards && !S.ended) svOpenCards();
 }
 function svStep(dt) {
@@ -10429,16 +10444,23 @@ function svStep(dt) {
 
 // ----- thẻ nâng cấp -----
 function svCardOptions(p) {
-  const opts = [];
-  for (const k of Object.keys(SV_WEAP)) { const l = p.w[k] || 0; if (l < 5) opts.push({ kind: 'w', k, l }); }
+  const pool = SV_STAGE_POOL[svStage(SURV.lvl)], opts = [];
+  for (const k of Object.keys(SV_WEAP)) { const l = p.w[k] || 0; if (l >= 5) continue; if (l || pool.w.includes(k)) opts.push({ kind: 'w', k, l }); }
   for (const k of Object.keys(SV_STAT)) {
-    if (k === 'tier') { if (p.tier !== 'S') opts.push({ kind: 's', k, l: 0 }); continue; }
-    const l = p.st[k] || 0; if (l < 5) opts.push({ kind: 's', k, l });
+    if (k === 'tier') { if (p.tier !== 'S' && pool.s.includes('tier')) opts.push({ kind: 's', k, l: 0 }); continue; }
+    const l = p.st[k] || 0; if (l < 5 && (l || pool.s.includes(k))) opts.push({ kind: 's', k, l });
   }
+  // chưa có vũ khí nào → luôn có ít nhất 2 thẻ vũ khí để bóng có sức mạnh đầu tiên
+  if (!Object.keys(p.w).length) { const ws = opts.filter((o) => o.kind === 'w'); return ws.concat(opts.filter((o) => o.kind !== 'w')); }
   return opts.length ? opts : [{ kind: 's', k: 'maxhp', l: 0 }];
 }
 function svApplyCard(p, c) {
-  if (c.kind === 'w') { p.w[c.k] = (p.w[c.k] || 0) + 1; return; }
+  if (c.kind === 'w') {
+    if (!Object.keys(p.w).length) { p.def = { ...p.def, color: SV_ELEM[c.k] || p.def.color, color2: rgba(SV_ELEM[c.k] || p.def.color, 1, 0.35).replace(/rgba\((\d+),(\d+),(\d+),1\)/, (m, r, g, b) => '#' + [r, g, b].map((v) => (+v).toString(16).padStart(2, '0')).join('')) }; }
+    p.w[c.k] = (p.w[c.k] || 0) + 1;
+    svRing(p.x, p.y, 70, SV_ELEM[c.k] || '#fff', 0.6, 6); svBurst(p.x, p.y, SV_ELEM[c.k] || '#fff', 24, 240);
+    return;
+  }
   if (c.k === 'tier') {
     const i = SV_TIER_UP.indexOf(p.tier); if (i < 4) p.tier = SV_TIER_UP[i + 1];
     p.maxHp = Math.round(p.maxHp * 1.1); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.1);
@@ -10449,11 +10471,14 @@ function svApplyCard(p, c) {
 }
 function svOpenCards() {
   const S = SURV, p = svHuman();
-  const opts = svCardOptions(p).sort(() => Math.random() - 0.5).slice(0, 3);
+  const all = svCardOptions(p);
+  let opts;
+  if (!Object.keys(p.w).length) { const ws = all.filter((o) => o.kind === 'w').sort(() => Math.random() - 0.5); opts = ws.slice(0, 3); }
+  else opts = all.sort(() => Math.random() - 0.5).slice(0, 3);
   S.cards = opts;
   let el = $('svCards');
   if (!el) { el = document.createElement('div'); el.id = 'svCards'; document.body.appendChild(el); el.addEventListener('click', (e) => { const b = e.target.closest('[data-svc]'); if (b) svPickCard(+b.dataset.svc); }); }
-  el.innerHTML = `<div class="svbox"><div class="svtitle">⬆ LÊN CẤP ${S.lvl - S.pending + 1}</div><div class="svsub">Chọn 1 thẻ nâng cấp${S.pending > 1 ? ` · còn ${S.pending} lượt` : ''}</div>
+  el.innerHTML = `<div class="svbox"><div class="svtitle">⬆ LÊN CẤP ${S.lvl - S.pending + 1}</div><div class="svsub"><b class="svstage">${SV_STAGE_NAME[svStage(S.lvl)]}</b> · ${Object.keys(p.w).length ? 'Chọn 1 trong 3 kỹ năng' : 'Chọn sức mạnh đầu tiên cho Bóng Khởi Nguyên'}${S.pending > 1 ? ` · còn ${S.pending} lượt` : ''}</div>
     <div class="svgrid">${opts.map((c, i) => {
       const D = c.kind === 'w' ? SV_WEAP[c.k] : SV_STAT[c.k];
       const tag = c.kind === 'w' ? (c.l ? `Vũ khí · Cấp ${c.l} → ${c.l + 1}` : 'Vũ khí mới') : c.k === 'tier' ? `Bậc ${p.tier} → ${SV_TIER_UP[SV_TIER_UP.indexOf(p.tier) + 1]}` : `Chỉ số · ${c.l} → ${c.l + 1}`;
@@ -10582,6 +10607,9 @@ function svDrawPlayer(p) {
   if (p.iframe > 0 && Math.floor(p.iframe * 20) % 2) ctx.globalAlpha = 0.5;
   paintBody(ctx, p.def, x, y, r);
   ctx.globalAlpha = 1; ctx.strokeStyle = t.ring; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  // mỗi kỹ năng học được thêm 1 vòng sáng màu nguyên tố
+  Object.keys(p.w).forEach((k, i) => { ctx.strokeStyle = rgba(SV_ELEM[k] || '#fff', 0.75); ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = (i % 2 ? 1 : -1) * SURV.t * 30; ctx.beginPath(); ctx.arc(x, y, r + 9 + i * 5, 0, TAU); ctx.stroke(); });
+  ctx.setLineDash([]);
   // vòng máu
   ctx.strokeStyle = p.hp / p.maxHp > 0.3 ? '#4ade80' : '#f87171'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * (p.hp / p.maxHp)); ctx.stroke();
   if (p.human) { ctx.fillStyle = '#ffd54a'; ctx.beginPath(); ctx.moveTo(x, y - r - 10); ctx.lineTo(x - 7, y - r - 20); ctx.lineTo(x + 7, y - r - 20); ctx.fill(); }

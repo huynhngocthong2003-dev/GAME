@@ -1,5 +1,10 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Càn Quét Vô Tận: bắt đầu từ Bóng Khởi Nguyên, kỹ năng theo giai đoạn] – 2026-11-30
+- Vào ván mọi người là **Bóng Khởi Nguyên** đơn sắc, chưa có sức mạnh (chỉ húc quái); không cần chọn bóng ở Phòng Chờ.
+- Farm XP lên cấp → **chọn 1 trong 3 kỹ năng** theo **giai đoạn**: Khởi Đầu (cấp 1–4: Tia Năng Lượng, Vòng Lửa, Mìn, Tốc độ, Nam châm, Sinh lực) → Bứt Phá (cấp 5–9: thêm Sét Chuỗi, Móc Câu, Giếng Trọng Lực, Va chạm, Hồi phục) → Bá Chủ (cấp 10+: thêm Cổng Hư Không, Hồi chiêu, Thăng Bậc). Kỹ năng đã có luôn được đưa ra để nâng cấp. Lần lên cấp đầu chỉ đưa vũ khí.
+- Bóng **đổi màu theo kỹ năng đầu tiên** và thêm vòng sáng nguyên tố cho mỗi kỹ năng học được.
+
 ## [Đấu Trường Quả Cầu Anime – Chế độ 🌌 Càn Quét Vô Tận (Đợt 1)] – 2026-11-30
 - **Chế độ mới Càn Quét Vô Tận** (sinh tồn co-op, bản đồ vô hạn): vào từ nút ở Sảnh hoặc chọn chế độ ở Phòng Chờ → chọn bóng, thêm tối đa 3 đồng đội máy → Bắt đầu. Kéo trên màn hình (cần điều khiển ảo) hoặc WASD để di chuyển; camera bám theo người chơi.
 - **3 vùng đất** theo khoảng cách: Lõi Khởi Nguyên (0–1.500m, lưới lục giác xanh, XP ×1) · Tinh Vân Bão Từ (1.500–3.000m, tím, gió đẩy, XP ×1,5) · Nhật Thực Cổ Đại (3.000m+, đỏ thẫm, thiên thạch rơi ngẫu nhiên, XP ×2); cột mốc mỗi 500m.
