@@ -1,5 +1,15 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Chế độ 🌌 Càn Quét Vô Tận (Đợt 1)] – 2026-11-30
+- **Chế độ mới Càn Quét Vô Tận** (sinh tồn co-op, bản đồ vô hạn): vào từ nút ở Sảnh hoặc chọn chế độ ở Phòng Chờ → chọn bóng, thêm tối đa 3 đồng đội máy → Bắt đầu. Kéo trên màn hình (cần điều khiển ảo) hoặc WASD để di chuyển; camera bám theo người chơi.
+- **3 vùng đất** theo khoảng cách: Lõi Khởi Nguyên (0–1.500m, lưới lục giác xanh, XP ×1) · Tinh Vân Bão Từ (1.500–3.000m, tím, gió đẩy, XP ×1,5) · Nhật Thực Cổ Đại (3.000m+, đỏ thẫm, thiên thạch rơi ngẫu nhiên, XP ×2); cột mốc mỗi 500m.
+- **8 loại quái**: Bóng Hạt Nhân Nhỏ (bầy 15–25 con), Gai Nảy Tường, Bọt Nước Tách Đôi (chết tách 3), Kho Báu Chạy Trốn (mưa vàng + rương), Nam Châm Hút Quái (hút quái nhỏ, chết thì nổ), Kén Ký Sinh (đẻ Hạt Nhân), Hộ Vệ Thiết Giáp (giáp trước giảm 75% – đánh sườn/sau), **Chúa Tể Lãnh Địa** mỗi 2 phút (thiên thạch · móc kéo · sóng chấn động có vạch cảnh báo); Mini-Boss Thủ Lĩnh Thiết Giáp ở phút lẻ. Đợt quái dày & mạnh dần theo thời gian.
+- **Mảnh XP** xanh / tím / vàng, lên cấp chọn **1 trong 3 thẻ**: 7 vũ khí (Tia Năng Lượng, Vòng Lửa, Sét Chuỗi, Giếng Trọng Lực, Cổng Hư Không, Mìn Bẫy, Móc Câu Nảy Liên Hoàn), chỉ số (tốc độ, va chạm, nam châm XP, hồi phục, hồi chiêu, sinh lực) và **Thăng Bậc** D→C→B→A→S trong trận. Đồng đội máy tự chọn thẻ.
+- **Điểm sự kiện & radar**: Đài Tế Năng Lượng (đứng 8 giây → hút hết mảnh XP), Cột Pha Lê Hồi Phục (đập vỡ → hồi máu cả đội); mũi tên mép màn hình chỉ Boss, Kho Báu, Đài Tế, Pha Lê và đồng đội ở xa / đang gục.
+- **Hồi sinh**: đồng đội gục tạo vòng hồi sinh – đứng vào 2 giây để cứu (máy cũng tự chạy tới cứu bạn). Cả đội gục là hết ván.
+- **Tổng kết**: thời gian sống sót, đợt, hạ gục, cấp đội, xa nhất, combo cao nhất, Boss/Mini-Boss; thưởng Vàng (cộng thêm 100 mỗi Boss). Giao diện trong trận tự phóng to theo cỡ màn hình điện thoại.
+- Co-op online với người thật: Đợt 2 (ô mời bạn hiện khoá "sắp có").
+
 ## [Đấu Trường Quả Cầu Anime – Vua Slime lớn lại 4 giây mọi chế độ] – 2026-11-30
 - **Vua Slime**: slime con cần sống sót **4 giây** để lớn lên 1 bậc ở mọi chế độ (Hỗn Chiến trước đây chỉ 2 giây).
 
