@@ -265,7 +265,23 @@
   .modal h2 { margin: 0 0 6px; }
   .odds { font-size: 12px; color: var(--muted); display: flex; gap: 4px; align-items: center; justify-content: center; flex-wrap: wrap; }
   .wheelwrap { display: flex; justify-content: center; margin: 10px 0; }
-  #wheel { width: min(90vw, 460px); aspect-ratio: 1/1; }
+  #wheel { width: min(92vw, 640px); aspect-ratio: 1 / 0.62; border-radius: 14px; }
+  #wheelModal .sheet.slotsheet { width: min(100%, 680px); background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,.35), transparent 60%), linear-gradient(170deg, #1a0f35, #0a0616); border: 1.5px solid rgba(245,197,66,.6); box-shadow: 0 0 40px rgba(245,197,66,.18), inset 0 0 30px rgba(124,58,237,.25); }
+  .slothead { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 2px 0 8px; }
+  .slottitle, .slotsub { padding: 7px 30px; border-top: 1.5px solid rgba(245,197,66,.8); border-bottom: 1.5px solid rgba(245,197,66,.8); background: linear-gradient(180deg, rgba(58,38,110,.95), rgba(20,12,44,.95)); clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+  .slottitle span, .slotsub span { font-weight: 900; letter-spacing: .04em; background: linear-gradient(180deg, #fff7d1, #f5c542 55%, #d18b1f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .slottitle span { font-size: clamp(17px, 4.6vw, 26px); }
+  .slotsub span { font-size: clamp(15px, 4vw, 22px); }
+  .slotinfo { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .slotchip { display: grid; grid-template-columns: auto auto; gap: 2px 8px; align-items: center; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(245,197,66,.45); background: rgba(16,10,34,.85); font-size: 13px; }
+  .slotchip b { color: #fde68a; font-size: 15px; }
+  .slotchip i { grid-column: 1 / -1; display: block; height: 4px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .slotchip em { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f59e0b, #fde68a); }
+  .slotbtns { justify-content: center; margin-top: 10px; }
+  .btn.slotgo { font-size: 22px; font-weight: 900; letter-spacing: .06em; padding: 12px 34px; color: #fff7e0; border: 2px solid #fde68a; background: radial-gradient(ellipse at 50% 120%, #fbbf24, #ea580c 55%, #9a3412); box-shadow: 0 0 18px rgba(249,115,22,.75), 0 0 40px rgba(251,191,36,.35); text-shadow: 0 2px 0 #7c2d12; animation: slotpulse 1.6s ease-in-out infinite; display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
+  .btn.slotgo small { font-size: 11px; letter-spacing: 0; font-weight: 700; opacity: .9; }
+  .btn.slotgo:disabled { animation: none; filter: grayscale(.5) brightness(.8); }
+  @keyframes slotpulse { 50% { box-shadow: 0 0 26px rgba(249,115,22,.95), 0 0 60px rgba(251,191,36,.5); } }
   .prizeskill { margin-top: 8px; font-size: 12px; line-height: 1.5; color: #d8cff5; text-align: left; background: rgba(0,0,0,0.25); border-radius: 10px; padding: 8px; }
   .prizeskill b { color: var(--gold); }
   .wres { min-height: 74px; }
@@ -438,6 +454,34 @@
   .bocell.won { border-color: #22c55e; background: rgba(34,197,94,.18); color: #86efac; }
   .bocell.lost { border-color: #ef4444; background: rgba(239,68,68,.16); color: #fca5a5; }
   .bocell.cur { border-color: #fbbf24; }
+#rkReveal { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; padding: 14px;
+    background: linear-gradient(rgba(45,212,191,.07) 1px, transparent 1px) 0 0 / 34px 34px, linear-gradient(90deg, rgba(45,212,191,.07) 1px, transparent 1px) 0 0 / 34px 34px, radial-gradient(ellipse at 50% 60%, #12343a, #071417 75%); }
+  #rkReveal.show { display: flex; animation: rvin .35s ease-out; }
+  @keyframes rvin { from { opacity: 0; } }
+  .rvbox { width: min(100%, 760px); text-align: center; }
+  .rvtitle { font-size: clamp(22px, 6vw, 34px); font-weight: 800; letter-spacing: .06em; color: #e6fffb; text-shadow: 0 0 16px rgba(45,212,191,.6); }
+  .rvsub { color: #7ee7da; font-size: 14px; margin: 4px 0 18px; }
+  .rvpods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start; }
+  .rvpod { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .rvround { font-size: 12px; font-weight: 800; color: #99f6e4; letter-spacing: .08em; margin-bottom: 6px; }
+  .rvorb { --c: #5eead4; position: relative; width: min(26vw, 150px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; z-index: 1; margin-bottom: -14%;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 6%, rgba(255,255,255,.25) 14%, transparent 30%), radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--c) 35%, transparent), color-mix(in srgb, var(--c) 65%, #04262a) 72%, var(--c) 100%);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 22px rgba(255,255,255,.35); border: 2px solid color-mix(in srgb, var(--c) 60%, white); transition: background .08s, box-shadow .08s; }
+  .rvorb.spin { animation: rvpulse .18s ease-in-out infinite alternate; }
+  @keyframes rvpulse { to { transform: scale(1.05); } }
+  .rvorb.done { animation: rvpop .5s cubic-bezier(.2,1.6,.4,1); box-shadow: 0 0 46px var(--c), 0 0 90px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 22px rgba(255,255,255,.4); }
+  @keyframes rvpop { from { transform: scale(.6); } }
+  .rvq { font-size: min(13vw, 72px); font-weight: 900; color: #d9fffa; text-shadow: 0 0 18px rgba(94,234,212,.9); }
+  .rvorb img { width: 92%; height: 92%; border-radius: 50%; object-fit: cover; }
+  .rvtier { position: absolute; right: -2px; top: -2px; transform: scale(1.25); }
+  .rvbase { width: min(30vw, 180px); height: min(9vw, 54px); border-radius: 50%; position: relative;
+    background: radial-gradient(ellipse at 50% 35%, #5eead4 0 18%, #134e4a 30%, #1f2933 55%, #0b1215 72%); box-shadow: 0 10px 22px rgba(0,0,0,.6), 0 0 0 2px #2d3b40, 0 0 18px rgba(45,212,191,.35); }
+  .rvbase i { position: absolute; left: 50%; bottom: 10%; width: 12%; height: 22%; transform: translateX(-50%); border-radius: 50%; background: #5eead4; box-shadow: 0 0 10px #5eead4; }
+  .rvinfo { min-height: 44px; margin-top: 10px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #e6fffb; }
+  .rvinfo b { font-size: clamp(12px, 3.4vw, 15px); }
+  .rvinfo small { color: #7ee7da; font-size: 11px; }
+  .rvpod.done .rvinfo { animation: rvin .4s ease-out; }
+  .btn.rvgo { margin-top: 18px; padding: 12px 40px; font-size: 18px; font-weight: 800; letter-spacing: .08em; color: #ccfbf1; background: rgba(13,148,136,.18); border: 2px solid #5eead4; box-shadow: 0 0 16px rgba(45,212,191,.5), inset 0 0 12px rgba(45,212,191,.25); border-radius: 6px; }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -713,18 +757,20 @@
 </main>
 <!-- ===== Vòng Quay May Mắn ===== -->
 <div class="modal" id="wheelModal">
-  <div class="sheet">
-    <h2>🎡 Vòng Quay May Mắn</h2>
-    <div class="odds"><span class="badge sm S">S</span> 5% · <span class="badge sm A">A</span> 10% · <span class="badge sm B">B</span> 20% · <span class="badge sm C">C</span> 30% · <span class="badge sm D">D</span> 35%</div>
-    <div class="hint">Đủ 55 quả bóng trên vòng quay · tỉ lệ trúng tính theo cấp bậc</div>
+  <div class="sheet slotsheet">
+    <div class="slothead"><div class="slottitle"><span>VÒNG QUAY ĐỊNH MỆNH</span></div><div class="slotsub"><span>CHỌN BÓNG NGẪU NHIÊN</span></div></div>
+    <div class="slotinfo">
+      <div class="slotchip"><span>📚 Bộ sưu tập</span><b id="slotOwn">0/0</b><i><em id="slotOwnBar"></em></i></div>
+      <div class="slotchip"><span>💰 Điểm Vàng</span><b id="slotGold">0</b></div>
+    </div>
     <div class="wheelwrap"><canvas id="wheel"></canvas></div>
-    <div id="wheelResult" class="wres"></div>
-    <div class="row" style="justify-content:center;margin-top:10px">
-      <button class="btn gold" id="btnSpin">🎰 Quay (100 Vàng)</button>
+    <div class="odds"><span class="badge sm S">S</span> 5% · <span class="badge sm A">A</span> 10% · <span class="badge sm B">B</span> 20% · <span class="badge sm C">C</span> 30% · <span class="badge sm D">D</span> 35%</div>
+    <div class="row slotbtns">
+      <button class="btn slotgo" id="btnSpin">QUAY <small>100 Vàng</small></button>
       <button class="btn gold x10btn" id="btnSpin10">🎰 Quay 10 lần (1.000 Vàng)</button>
-      <button class="btn" id="btnShuffle">🔀 Xáo vị trí ô</button>
       <button class="btn" id="wheelClose">Đóng</button>
     </div>
+    <div id="wheelResult" class="wres"></div>
   </div>
 </div>
 <!-- ===== Mời người chơi ===== -->
@@ -5719,82 +5765,12 @@ function openWheel() {
   $('wheelModal').classList.add('show');
   $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt quay ${SPIN_COST} Vàng · Trùng quả bóng đã sở hữu → quy đổi +${DUP_REFUND} Vàng.</span>`;
   renderGold();
+  SLOT.lastInfo = '';
   drawWheel();
+  slotStartLoop();
 }
 function closeWheel() { if (!Wheel.spinning) $('wheelModal').classList.remove('show'); }
-function shuffleWheel() {
-  if (Wheel.spinning) return;
-  buildWheelList(); drawWheel();
-  Sound.play('tick');
-  $('wheelResult').innerHTML = '<span class="hint">Đã đổi danh sách ô quay.</span>';
-}
 
-/** Rút gọn tên vừa với độ dài cho phép (giảm cỡ chữ trước, cắt "…" nếu vẫn dài). */
-function fitText(g, text, maxW, size, minSize) {
-  let s = size;
-  g.font = `900 ${s}px "Segoe UI", system-ui, sans-serif`;
-  while (g.measureText(text).width > maxW && s > minSize) { s -= 0.5; g.font = `900 ${s}px "Segoe UI", system-ui, sans-serif`; }
-  let t = text;
-  while (g.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2) + '…';
-  return t;
-}
-
-function drawWheel() {
-  const cv = $('wheel');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const size = cv.clientWidth || 340;
-  if (cv.width !== Math.round(size * dpr)) { cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr); }
-  const g = cv.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, size, size);
-  const cx = size / 2, cy = size / 2, R = size / 2 - 16;
-  // vành ngoài có bóng đèn nhấp nháy
-  g.fillStyle = '#2a1a05'; g.beginPath(); g.arc(cx, cy, R + 12, 0, TAU); g.fill();
-  for (let i = 0; i < 28; i++) {
-    const a = (i / 28) * TAU, on = (Math.floor(performance.now() / 160) + i) % 2;
-    g.fillStyle = on ? '#fff7c2' : '#b45309';
-    g.beginPath(); g.arc(cx + Math.cos(a) * (R + 6), cy + Math.sin(a) * (R + 6), 3, 0, TAU); g.fill();
-  }
-  g.save(); g.translate(cx, cy); g.rotate(Wheel.rot);
-  for (const s of Wheel.list) {
-    const a0 = -Math.PI / 2 + s.a0, a1 = a0 + s.w, mid = a0 + s.w / 2;
-    const [c1, c2] = WHEEL_COLORS[s.tier];
-    const grad = g.createRadialGradient(0, 0, R * 0.18, 0, 0, R);
-    grad.addColorStop(0, c2); grad.addColorStop(1, c1);
-    g.fillStyle = grad;
-    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 2; g.stroke();
-    // nhãn: chữ chạy dọc theo bán kính, từ tâm ra mép
-    g.save(); g.rotate(mid);
-    // nếu ô nằm nửa trái thì lật chữ để không bị ngược
-    const flip = Math.cos(mid + Wheel.rot) < -0.05;
-    const halfH = Math.sin(s.w / 2) * R * 0.6;          // nửa bề rộng ô tại vùng chữ
-    const fs = clamp(halfH * 1.1, 8, 13);
-    const name = fitText(g, s.d.name, R * 0.6, fs, 7.5);
-    g.textBaseline = 'middle';
-    g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.65)'; g.fillStyle = '#ffffff';
-    const tx = R * 0.5;
-    if (flip) { g.translate(tx, 0); g.rotate(Math.PI); g.textAlign = 'center'; g.strokeText(name, 0, 0); g.fillText(name, 0, 0); g.rotate(-Math.PI); g.translate(-tx, 0); }
-    else { g.textAlign = 'center'; g.strokeText(name, tx, 0); g.fillText(name, tx, 0); }
-    // huy hiệu cấp bậc ở sát mép
-    const bx = R * 0.89, br = clamp(halfH * 0.85, 7, 10);
-    g.fillStyle = '#0b0b14'; g.beginPath(); g.arc(bx, 0, br + 2, 0, TAU); g.fill();
-    g.fillStyle = s.tier === 'S' ? '#ffd54a' : c2; g.beginPath(); g.arc(bx, 0, br, 0, TAU); g.fill();
-    g.fillStyle = '#111'; g.textAlign = 'center'; g.font = `900 ${Math.round(br * 1.3)}px "Segoe UI", system-ui, sans-serif`;
-    g.save(); g.translate(bx, 0); g.rotate(-mid - Wheel.rot); g.fillText(s.tier, 0, 1); g.restore();
-    g.restore();
-  }
-  g.restore();
-  // trục giữa
-  const hub = g.createRadialGradient(cx - 6, cy - 6, 2, cx, cy, R * 0.2);
-  hub.addColorStop(0, '#fff7c2'); hub.addColorStop(1, '#b45309');
-  g.fillStyle = hub; g.beginPath(); g.arc(cx, cy, R * 0.2, 0, TAU); g.fill();
-  g.fillStyle = '#3b2105'; g.font = `900 ${Math.round(R * 0.09)}px "Segoe UI", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(Wheel.spinning ? '…' : 'QUAY', cx, cy);
-  // kim chỉ phía trên
-  g.fillStyle = '#ffffff'; g.strokeStyle = '#7f1d1d'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(cx, cy - R + 20); g.lineTo(cx - 15, cy - R - 16); g.lineTo(cx + 15, cy - R - 16); g.closePath(); g.fill(); g.stroke();
-}
 
 function spinWheel() {
   if (Wheel.spinning) return;
@@ -5814,28 +5790,269 @@ function rollSlot() {
   return cands[Math.floor(Math.random() * cands.length)];
 }
 
-/** Hiệu ứng quay tới ô idx (chậm dần rồi dừng), xong gọi done(). */
+// ----- Máy quay "Vòng Quay Định Mệnh": 4 cuộn bậc (S/A/B/C/D) + cuộn giữa chứa quả bóng trong khung ngôi sao -----
+const SLOT = { reels: [], img: {}, sparks: [], flash: 0, flashCol: '#ffd54a', loop: 0, lastInfo: '', lastT: 0 };
+const SLOT_TIERS = ['S', 'A', 'B', 'C', 'D'];
+const SLOT_STOP = [0, 1, 3, 4, 2]; // thứ tự dừng: trái → phải, cuộn giữa dừng cuối
+function slotImg(d) {
+  let im = SLOT.img[d.id];
+  if (!im) { im = new Image(); im.src = portraitUrl(d, 160); SLOT.img[d.id] = im; }
+  return im;
+}
+function slotInit() {
+  if (SLOT.reels.length === 5 && SLOT.reels[2].strip.length === Wheel.list.length) return;
+  SLOT.reels = [];
+  for (let i = 0; i < 5; i++) {
+    if (i === 2) { SLOT.reels.push({ kind: 'ball', strip: Wheel.list.map((_, k) => k), pos: 0, from: 0, to: 0, t0: 0, t1: 1, done: true, stopAt: 0 }); continue; }
+    const strip = [];
+    for (let k = 0; k < 20; k++) strip.push(SLOT_TIERS[k % 5]);
+    strip.sort(() => Math.random() - 0.5);
+    SLOT.reels.push({ kind: 'tier', strip, pos: 0, from: 0, to: 0, t0: 0, t1: 1, done: true, stopAt: 0 });
+  }
+  ['S', 'A', null, 'B', 'D'].forEach((t, i) => { if (t) SLOT.reels[i].pos = SLOT.reels[i].strip.indexOf(t); });
+  const s = Wheel.list.findIndex((x) => x.tier === 'S');
+  SLOT.reels[2].pos = Math.max(0, s);
+}
+function slotTierCol(t) { return WHEEL_COLORS[t] || WHEEL_COLORS.D; }
+/** Vị trí hiển thị của cuộn (kèm nảy nhẹ lúc vừa dừng). */
+function slotPos(r, now) {
+  if (!r.done || !r.stopAt) return r.pos;
+  const u = (now - r.stopAt) / 380;
+  return u >= 1 ? r.pos : r.pos - 0.16 * Math.sin(Math.PI * u) * (1 - u);
+}
+function slotOrb(g, t, x, y, rad, alpha) {
+  const [c1, c2] = slotTierCol(t);
+  g.save(); g.globalAlpha = alpha;
+  const halo = g.createRadialGradient(x, y, rad * 0.7, x, y, rad * 1.35);
+  halo.addColorStop(0, rgba(c2, 0.45)); halo.addColorStop(1, rgba(c2, 0));
+  g.fillStyle = halo; g.beginPath(); g.arc(x, y, rad * 1.35, 0, TAU); g.fill();
+  const body = g.createRadialGradient(x - rad * 0.35, y - rad * 0.4, rad * 0.1, x, y, rad);
+  body.addColorStop(0, '#ffffff'); body.addColorStop(0.25, c2); body.addColorStop(1, c1);
+  g.fillStyle = body; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
+  g.strokeStyle = rgba(c2, 0.9); g.lineWidth = Math.max(1.5, rad * 0.06); g.stroke();
+  g.font = `900 italic ${Math.round(rad * 1.15)}px "Segoe UI", system-ui, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = rad * 0.14; g.strokeStyle = rgba(c1, 1, 0.45); g.strokeText(t, x, y + rad * 0.06);
+  const tg = g.createLinearGradient(0, y - rad * 0.5, 0, y + rad * 0.5);
+  tg.addColorStop(0, '#fffbe6'); tg.addColorStop(1, t === 'S' ? '#fbbf24' : c2);
+  g.fillStyle = tg; g.fillText(t, x, y + rad * 0.06);
+  g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(x - rad * 0.3, y - rad * 0.5, rad * 0.32, rad * 0.16, -0.5, 0, TAU); g.fill();
+  g.restore();
+}
+function slotBall(g, d, x, y, rad, alpha) {
+  const im = slotImg(d);
+  g.save(); g.globalAlpha = alpha;
+  g.beginPath(); g.arc(x, y, rad, 0, TAU); g.clip();
+  const bg = g.createRadialGradient(x, y, rad * 0.2, x, y, rad);
+  bg.addColorStop(0, rgba(TIERS[d.tier].ring, 0.55)); bg.addColorStop(1, '#0b0718');
+  g.fillStyle = bg; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  if (im.complete && im.naturalWidth) g.drawImage(im, x - rad * 1.45, y - rad * 1.6, rad * 2.9, rad * 2.9);
+  g.restore();
+}
+function slotStarPath(g, x, y, R, r, n, rot) {
+  g.moveTo(x + Math.cos(rot) * R, y + Math.sin(rot) * R);
+  for (let i = 1; i < n * 2; i++) { const a = rot + (i * Math.PI) / n, rr = i % 2 ? r : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  g.closePath();
+}
+function slotRoundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function slotGold(g, y0, y1) {
+  const gr = g.createLinearGradient(0, y0, 0, y1);
+  gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.35, '#f5c542'); gr.addColorStop(0.65, '#a16207'); gr.addColorStop(1, '#fde68a');
+  return gr;
+}
+function drawWheel() {
+  if (!Wheel.list.length) buildWheelList();
+  slotInit();
+  const cv = $('wheel');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const Wd = cv.clientWidth || 340, Hd = Math.round(Wd * 0.62);
+  if (cv.width !== Math.round(Wd * dpr) || cv.height !== Math.round(Hd * dpr)) { cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); }
+  const g = cv.getContext('2d');
+  const now = performance.now(), t = now / 1000;
+  const dt = Math.min(0.05, (now - (SLOT.lastT || now)) / 1000); SLOT.lastT = now;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, Wd, Hd);
+  // nền vũ trụ + vòng phù văn xoay
+  const bg = g.createRadialGradient(Wd / 2, Hd / 2, 10, Wd / 2, Hd / 2, Wd * 0.7);
+  bg.addColorStop(0, '#2a1756'); bg.addColorStop(0.6, '#140b2e'); bg.addColorStop(1, '#07040f');
+  g.fillStyle = bg; g.fillRect(0, 0, Wd, Hd);
+  g.save(); g.translate(Wd / 2, Hd / 2);
+  for (let k = 0; k < 3; k++) {
+    g.rotate(t * (k % 2 ? -0.08 : 0.06));
+    g.strokeStyle = `rgba(245,197,66,${0.10 - k * 0.025})`; g.lineWidth = 1.2; g.setLineDash([6 + k * 4, 8]);
+    g.beginPath(); g.arc(0, 0, Wd * (0.28 + k * 0.1), 0, TAU); g.stroke();
+  }
+  g.setLineDash([]); g.restore();
+  // khung vàng
+  const fx = Wd * 0.035, fy = Hd * 0.1, fw = Wd * 0.93, fh = Hd * 0.8;
+  g.save(); g.shadowColor = 'rgba(245,197,66,0.45)'; g.shadowBlur = 18;
+  slotRoundRect(g, fx, fy, fw, fh, 16); g.fillStyle = '#120a24'; g.fill(); g.restore();
+  slotRoundRect(g, fx, fy, fw, fh, 16); g.lineWidth = 5; g.strokeStyle = slotGold(g, fy, fy + fh); g.stroke();
+  slotRoundRect(g, fx + 7, fy + 7, fw - 14, fh - 14, 11); g.lineWidth = 1.5; g.strokeStyle = 'rgba(253,230,138,0.55)'; g.stroke();
+  // đèn nhấp nháy trên khung
+  const nb = 22;
+  for (let i = 0; i < nb; i++) {
+    const on = (Math.floor(t * (Wheel.spinning ? 12 : 4)) + i) % 2;
+    const bx = fx + 14 + ((fw - 28) * i) / (nb - 1);
+    for (const by of [fy + 2.5, fy + fh - 2.5]) { g.fillStyle = on ? '#fff7c2' : '#92400e'; g.beginPath(); g.arc(bx, by, 2.2, 0, TAU); g.fill(); }
+  }
+  // các cuộn
+  const ax = Wd * 0.085, aw = Wd * 0.83;
+  const sw = aw * 0.165, cw = aw * 0.22, gap = (aw - sw * 4 - cw) / 4;
+  const ry = Hd * 0.2, rh = Hd * 0.6, cy = ry + rh / 2;
+  let x = ax;
+  const cols = [];
+  for (let i = 0; i < 5; i++) { const w = i === 2 ? cw : sw; cols.push([x, w]); x += w + gap; }
+  SLOT.reels.forEach((r, i) => {
+    const [rx, rw] = cols[i];
+    const pos = slotPos(r, now), len = r.strip.length;
+    const ih = i === 2 ? Math.min(rw * 0.44, rh * 0.62 * 0.44) * 2.12 : rh * 0.46;
+    const speed = r.done ? 0 : Math.abs(r.to - r.from) / Math.max(1, r.t1) * 1000 * (1 - Math.min(1, (now - r.t0) / r.t1));
+    g.save();
+    slotRoundRect(g, rx, ry, rw, rh, 10);
+    const wg = g.createLinearGradient(0, ry, 0, ry + rh);
+    wg.addColorStop(0, '#06030d'); wg.addColorStop(0.5, '#1d1438'); wg.addColorStop(1, '#06030d');
+    g.fillStyle = wg; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(245,197,66,0.6)'; g.stroke();
+    g.clip();
+    const base = Math.floor(pos), frac = pos - base;
+    for (let j = -2; j <= 2; j++) {
+      const k = (((base + j) % len) + len) % len;
+      const y = cy + (j - frac) * ih;
+      const fade = Math.max(0, 1 - Math.abs(y - cy) / (rh * 0.62));
+      const blur = speed > 8 ? 0.55 : 1;
+      if (r.kind === 'tier') {
+        const rad = Math.min(rw * 0.4, ih * 0.42);
+        slotOrb(g, r.strip[k], rx + rw / 2, y, rad, fade * blur);
+        if (speed > 8) slotOrb(g, r.strip[k], rx + rw / 2, y - ih * 0.18, rad, fade * 0.25);
+      } else {
+        const d = Wheel.list[r.strip[k]].d;
+        slotBall(g, d, rx + rw / 2, y, Math.min(rw * 0.44, rh * 0.62 * 0.44), Math.max(fade, 0.6) * blur);
+      }
+    }
+    const sh = g.createLinearGradient(0, ry, 0, ry + rh);
+    sh.addColorStop(0, 'rgba(6,3,13,0.92)'); sh.addColorStop(0.28, 'rgba(6,3,13,0)'); sh.addColorStop(0.72, 'rgba(6,3,13,0)'); sh.addColorStop(1, 'rgba(6,3,13,0.92)');
+    g.fillStyle = sh; g.fillRect(rx, ry, rw, rh);
+    g.restore();
+  });
+  // đường trúng + mũi tên kim cương hai bên
+  g.strokeStyle = 'rgba(253,230,138,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax - 4, cy); g.lineTo(ax + aw + 4, cy); g.stroke();
+  for (const [px, dir] of [[ax - 2, 1], [ax + aw + 2, -1]]) {
+    g.fillStyle = slotGold(g, cy - 12, cy + 12);
+    g.beginPath(); g.moveTo(px - dir * 10, cy - 11); g.lineTo(px + dir * 9, cy); g.lineTo(px - dir * 10, cy + 11); g.lineTo(px - dir * 4, cy); g.closePath(); g.fill();
+  }
+  // khung ngôi sao quanh cuộn giữa
+  const [mx, mw] = cols[2];
+  const scx = mx + mw / 2, hole = Math.min(mw * 0.44, rh * 0.62 * 0.44);
+  const SR = hole * 1.95, Sr = hole * 1.42;
+  const glowA = 0.35 + 0.15 * Math.sin(t * 3) + SLOT.flash * 0.6;
+  const gl = g.createRadialGradient(scx, cy, hole, scx, cy, SR * 1.5);
+  gl.addColorStop(0, rgba(SLOT.flash > 0.05 ? SLOT.flashCol : '#fbbf24', Math.min(1, glowA))); gl.addColorStop(1, 'rgba(251,191,36,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(scx, cy, SR * 1.5, 0, TAU); g.fill();
+  g.save();
+  g.beginPath(); slotStarPath(g, scx, cy, SR, Sr, 8, -Math.PI / 2 + t * 0.15); g.arc(scx, cy, hole + 3, 0, TAU, true);
+  g.fillStyle = slotGold(g, cy - SR, cy + SR); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 10; g.fill('evenodd');
+  g.restore();
+  g.beginPath(); slotStarPath(g, scx, cy, SR * 0.82, Sr * 0.92, 8, -Math.PI / 2 + Math.PI / 8 - t * 0.1); g.arc(scx, cy, hole + 3, 0, TAU, true);
+  g.fillStyle = 'rgba(120,53,15,0.55)'; g.fill('evenodd');
+  g.lineWidth = 3; g.strokeStyle = '#fde68a'; g.beginPath(); g.arc(scx, cy, hole + 2, 0, TAU); g.stroke();
+  // tia sáng xoay
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 4; k++) {
+    const a = t * 0.8 + (k * TAU) / 4;
+    g.fillStyle = 'rgba(253,230,138,0.14)';
+    g.beginPath(); g.moveTo(scx + Math.cos(a) * hole, cy + Math.sin(a) * hole);
+    g.lineTo(scx + Math.cos(a - 0.08) * SR * 1.3, cy + Math.sin(a - 0.08) * SR * 1.3); g.lineTo(scx + Math.cos(a + 0.08) * SR * 1.3, cy + Math.sin(a + 0.08) * SR * 1.3); g.closePath(); g.fill();
+  }
+  g.restore();
+  // tên quả bóng vừa trúng
+  if (!Wheel.spinning && Wheel.seg >= 0 && Wheel.list[Wheel.seg]) {
+    const d = Wheel.list[Wheel.seg].d;
+    const fs = Math.max(11, Math.round(Wd * 0.03));
+    g.font = `900 ${fs}px "Segoe UI", system-ui, sans-serif`;
+    const label = `${d.tier} · ${d.name}`;
+    const lw = g.measureText(label).width + 24;
+    const ly = fy + fh - fs * 0.9;
+    slotRoundRect(g, scx - lw / 2, ly - fs * 0.85, lw, fs * 1.7, fs * 0.85);
+    g.fillStyle = 'rgba(10,6,22,0.88)'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = TIERS[d.tier].ring; g.stroke();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, scx, ly);
+  }
+  // tia lấp lánh
+  if (Math.random() < 0.5) {
+    const a = Math.random() * TAU, rr = SR * (1 + Math.random() * 1.2);
+    SLOT.sparks.push({ x: scx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr * 0.7, vx: (Math.random() - 0.5) * 20, vy: -10 - Math.random() * 20, life: 1.2, max: 1.2, c: '#fde68a', s: 1 + Math.random() * 1.6 });
+  }
+  g.save(); g.globalCompositeOperation = 'lighter';
+  SLOT.sparks = SLOT.sparks.filter((p) => (p.life -= dt) > 0);
+  for (const p of SLOT.sparks) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.98; p.vy *= 0.98;
+    const a = p.life / p.max;
+    g.fillStyle = rgba(p.c, a); g.beginPath();
+    g.moveTo(p.x, p.y - p.s * 3); g.lineTo(p.x + p.s, p.y); g.lineTo(p.x, p.y + p.s * 3); g.lineTo(p.x - p.s, p.y); g.closePath(); g.fill();
+  }
+  g.restore();
+  SLOT.flash = Math.max(0, SLOT.flash - dt * 0.8);
+  SLOT.geom = { scx, cy, SR };
+}
+/** Vòng lặp vẽ khi cửa sổ vòng quay đang mở. */
+function slotLoop() {
+  if (!$('wheelModal').classList.contains('show')) { SLOT.loop = 0; return; }
+  drawWheel();
+  const info = `${ownedCount()}/${ROSTER.length}|${Save.gold}`;
+  if (info !== SLOT.lastInfo) {
+    SLOT.lastInfo = info;
+    $('slotOwn').textContent = `${ownedCount()}/${ROSTER.length}`;
+    $('slotGold').textContent = Save.gold.toLocaleString('vi-VN');
+    const n = ROSTER.length ? ownedCount() / ROSTER.length : 0;
+    $('slotOwnBar').style.width = Math.round(n * 100) + '%';
+  }
+  SLOT.loop = requestAnimationFrame(slotLoop);
+}
+function slotStartLoop() { if (!SLOT.loop) SLOT.loop = requestAnimationFrame(slotLoop); }
+
+/** Quay tới quả bóng idx: các cuộn bậc dừng lần lượt ở đúng bậc trúng, cuộn giữa dừng cuối ở quả bóng. */
 function spinTo(idx, done, dur = 4800) {
-  const s = Wheel.list[idx];
-  const jitter = (Math.random() - 0.5) * s.w * 0.6;
-  // tâm ô nằm dưới kim (góc -π/2) khi rot ≡ -(a0 + w/2)
-  const base = -(s.a0 + s.w / 2) + jitter;
-  const cur = ((Wheel.rot % TAU) + TAU) % TAU;
-  const delta = (((base - cur) % TAU) + TAU) % TAU;
-  Wheel.from = Wheel.rot; Wheel.to = Wheel.rot + delta + TAU * 6;
-  Wheel.t0 = performance.now(); Wheel.seg = idx; Wheel.spinning = true; Wheel.lastTick = -1; Wheel.dur = dur;
+  slotInit();
+  const tier = Wheel.list[idx].tier;
+  const now = performance.now();
+  SLOT.reels.forEach((r, i) => {
+    const len = r.strip.length, order = SLOT_STOP.indexOf(i);
+    let target;
+    if (r.kind === 'ball') target = idx;
+    else { const c = r.strip.map((tt, k) => (tt === tier ? k : -1)).filter((k) => k >= 0); target = c[Math.floor(Math.random() * c.length)]; }
+    const cur = ((Math.round(r.pos) % len) + len) % len;
+    const delta = (((target - cur) % len) + len) % len;
+    const loops = r.kind === 'ball' ? Math.max(1, Math.ceil(36 / len)) : 3 + order;
+    r.from = Math.round(r.pos); r.pos = r.from; r.to = r.from + delta + len * loops;
+    r.t0 = now; r.t1 = dur * (0.4 + 0.15 * order); r.done = false; r.stopAt = 0;
+  });
+  Wheel.seg = idx; Wheel.spinning = true; Wheel.lastTick = -1; Wheel.dur = dur;
   $('wheelResult').innerHTML = '<span class="hint">Đang quay…</span>';
-  $('btnShuffle').disabled = true; $('btnSpin').disabled = true; $('btnSpin10').disabled = true;
+  $('btnSpin').disabled = true; $('btnSpin10').disabled = true;
   renderGold();
-  const tick = (now) => {
-    const k = Math.min(1, (now - Wheel.t0) / Wheel.dur);
-    const e = 1 - Math.pow(1 - k, 4); // chậm dần rồi dừng
-    Wheel.rot = Wheel.from + (Wheel.to - Wheel.from) * e;
-    const tk = Math.floor(Wheel.rot / (TAU / Wheel.list.length));
-    if (tk !== Wheel.lastTick) { Wheel.lastTick = tk; Sound.play('tick'); }
-    drawWheel();
-    if (k < 1) Wheel.raf = requestAnimationFrame(tick);
-    else { Wheel.spinning = false; $('btnShuffle').disabled = false; $('btnSpin').disabled = false; $('btnSpin10').disabled = false; done(); }
+  slotStartLoop();
+  const tick = (tm) => {
+    let all = true;
+    for (const r of SLOT.reels) {
+      if (r.done) continue;
+      const k = Math.min(1, (tm - r.t0) / r.t1);
+      r.pos = r.from + (r.to - r.from) * (1 - Math.pow(1 - k, 3));
+      if (k < 1) { all = false; continue; }
+      r.pos = r.to; r.done = true; r.stopAt = tm; Sound.play('tick');
+    }
+    const c = SLOT.reels[2], tk = Math.floor(c.pos);
+    if (!c.done && tk !== Wheel.lastTick) { Wheel.lastTick = tk; if ((tk & 1) === 0) Sound.play('tick'); }
+    if (!all) { Wheel.raf = requestAnimationFrame(tick); return; }
+    Wheel.spinning = false;
+    $('btnSpin').disabled = Save.gold < SPIN_COST; $('btnSpin10').disabled = false;
+    SLOT.flash = 1; SLOT.flashCol = TIERS[tier].ring;
+    const gm = SLOT.geom;
+    if (gm) for (let n = 0; n < (tier === 'S' ? 110 : tier === 'A' ? 70 : 40); n++) {
+      const a = Math.random() * TAU, sp = 40 + Math.random() * 160;
+      SLOT.sparks.push({ x: gm.scx, y: gm.cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1 + Math.random() * 0.8, max: 1.8, c: Math.random() < 0.5 ? TIERS[tier].ring : '#fff7c2', s: 1.5 + Math.random() * 2 });
+    }
+    done();
   };
   Wheel.raf = requestAnimationFrame(tick);
 }
@@ -6603,7 +6820,10 @@ function enterCountFromSpec(spec) {
   setupMatch({ ...spec, mine });
   if (spec.rk) { RANK.series = spec.bo ? { ...spec.bo, w: [...spec.bo.w], res: [...(spec.bo.res || [])] } : null; rankedBegin(spec); }
   startCount();
-  if (spec.rk && spec.bo) toast('🏆 ' + seriesLabel(spec.bo));
+  if (spec.rk && spec.bo) {
+    if (spec.bo.r === 0) { G.countEnd += REVEAL_MS; rankReveal(spec.bo); }
+    else toast('🏆 ' + seriesLabel(spec.bo));
+  }
 }
 
 function renderOnline() {
@@ -7866,7 +8086,6 @@ $('speed').oninput = (e) => { G.speed = +e.target.value; $('speedVal').textConte
 $('btnWheel2').onclick = openWheel;
 $('btnSpin').onclick = spinWheel;
 $('btnSpin10').onclick = spinWheel10;
-$('btnShuffle').onclick = shuffleWheel;
 $('wheelClose').onclick = closeWheel;
 $('wheelModal').addEventListener('click', (e) => { if (e.target === $('wheelModal')) closeWheel(); });
 $('devTools').hidden = !DEV_MODE;
@@ -8027,6 +8246,49 @@ function rankSeriesNew() {
 }
 const seriesDone = (b) => !!b && Math.max(b.w[0], b.w[1]) >= RANK_BO_WIN;
 const seriesLabel = (b) => `Ván ${b.r + 1}/3 · Bậc ${b.tiers[b.r]} đấu bậc ${b.tiers[b.r]} · Tỉ số ${b.w[0]}–${b.w[1]}`;
+/** Màn "Chọn bóng ngẫu nhiên" đầu loạt Bo3: 3 quả cầu pha lê quay màu từng quả, dừng đúng màu bậc rồi hiện bóng của ván đó. */
+const REVEAL_MS = 5600;
+const REVEAL_COL = { S: '#ff9b3b', A: '#b46bff', B: '#3b8bff', C: '#2fd06b', D: '#a8b0bd' };
+function rankReveal(b) {
+  let el = $('rkReveal');
+  if (!el) { el = document.createElement('div'); el.id = 'rkReveal'; document.body.appendChild(el); }
+  const me = G.mine.length && G.mine[0] !== 0 ? 1 : 0;
+  el.innerHTML = `<div class="rvbox">
+    <div class="rvtitle">CHỌN BÓNG NGẪU NHIÊN</div>
+    <div class="rvsub">Loạt Bo3 Xếp Hạng · thắng 2 ván là thắng loạt</div>
+    <div class="rvpods">${b.tiers.map((t, k) => `<div class="rvpod" data-k="${k}">
+      <div class="rvround">Ván ${k + 1}</div>
+      <div class="rvorb"><span class="rvq">?</span></div>
+      <div class="rvbase"><i></i></div>
+      <div class="rvinfo"></div></div>`).join('')}</div>
+    <button class="btn rvgo" id="rvGo">⚔ VÀO TRẬN</button>
+  </div>`;
+  el.classList.add('show');
+  const timers = [];
+  const close = () => { timers.forEach(clearTimeout); el.classList.remove('show'); };
+  $('rvGo').onclick = close;
+  const pods = [...el.querySelectorAll('.rvpod')];
+  pods.forEach((pod, k) => {
+    const orb = pod.querySelector('.rvorb'), t = b.tiers[k];
+    let at = 350 + k * 1250, step = 0, delay = 70;
+    // quay màu: đổi màu nhanh rồi chậm dần
+    while (delay < 260) {
+      const tt = TIER_ORDER[(step + k * 2) % 5];
+      timers.push(setTimeout(() => { orb.style.setProperty('--c', REVEAL_COL[tt]); orb.classList.add('spin'); Sound.play('tick'); }, at));
+      at += delay; delay *= 1.22; step++;
+    }
+    timers.push(setTimeout(() => {
+      const d = DEF_BY_ID[b.balls[k][me]] || ROSTER[0], od = DEF_BY_ID[b.balls[k][1 - me]] || ROSTER[0];
+      orb.style.setProperty('--c', REVEAL_COL[t]);
+      orb.classList.remove('spin'); orb.classList.add('done');
+      orb.innerHTML = `<img src="${portraitUrl(d, 160)}" alt=""><span class="rvtier badge ${t}">${t}</span>`;
+      pod.querySelector('.rvinfo').innerHTML = `<b>${escapeHtml(d.name)}</b><small>Bậc ${t} · đấu với ${escapeHtml(od.name)}</small>`;
+      pod.classList.add('done');
+      Sound.play(t === 'S' ? 'jackpot' : 'coin');
+    }, at));
+  });
+  timers.push(setTimeout(close, REVEAL_MS));
+}
 const RANK_BOT_AFTER = 10000; // tìm người 10 giây, không có → đấu máy cùng hạng
 const rankWindow = () => Math.min(1000, 100 + Math.floor((Date.now() - RANK.t0) / 1000) * 20);
 function lastMatchLine() {
@@ -8195,7 +8457,8 @@ function rankedBotRound() {
     if (me) G.dirs[1] = [me.x - o.x, me.y - o.y];
   }
   G.rankedId = c.id;
-  toast('🏆 ' + seriesLabel(b));
+  if (b.r === 0) { G.countEnd += REVEAL_MS; rankReveal(b); }
+  else toast('🏆 ' + seriesLabel(b));
 }
 
 // ----- trong trận -----

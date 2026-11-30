@@ -1,5 +1,9 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Vòng Quay Định Mệnh · màn chọn bóng Xếp Hạng] – 2026-11-30
+- **Vòng Quay May Mắn → Vòng Quay Định Mệnh** (máy quay kiểu slot): 4 cuộn bậc S/A/B/C/D dừng lần lượt đúng bậc trúng, cuộn giữa trong khung ngôi sao vàng dừng cuối ở quả bóng trúng (pháo sáng theo màu bậc). Hiện Bộ sưu tập x/64 + Điểm Vàng, nút QUAY rực lửa. Tỉ lệ, giá và quay 10 lần giữ nguyên.
+- **Xếp Hạng**: đầu loạt Bo3 hiện màn **Chọn Bóng Ngẫu Nhiên** – 3 quả cầu pha lê trên bệ, lần lượt quay màu rồi dừng đúng màu bậc và hiện quả bóng của bạn cho từng ván (kèm bóng đối thủ). Bấm ⚔ Vào Trận hoặc tự đóng sau ~5,6 giây, rồi mới đếm ngược chọn hướng.
+
 ## [Đấu Trường Quả Cầu Anime – Xếp Hạng loạt Bo3 theo bậc] – 2026-11-30
 - **Đấu Xếp Hạng** đổi thành loạt **3 ván (Bo3)**: chọn ngẫu nhiên 3 bậc khác nhau trong S/A/B/C/D; mỗi ván hai bên nhận **bóng ngẫu nhiên cùng bậc** (S đấu S, A đấu A…). Thắng 2 ván trước là thắng loạt → **cộng RP**; thua loạt → **trừ RP** (trận phân hạng thua vẫn không trừ như cũ). Điểm chỉ gửi máy chủ 1 lần khi xong loạt.
 - Không cần chọn bóng ở phòng xếp hạng (tự sẵn sàng). Giữa các ván hiện tỉ số + ô bậc ✔/✖, tự sang ván sau 5 giây. Áp dụng cả khi đấu với máy cùng hạng.
