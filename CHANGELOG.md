@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Vua Slime lớn lại 4 giây mọi chế độ] – 2026-11-30
+- **Vua Slime**: slime con cần sống sót **4 giây** để lớn lên 1 bậc ở mọi chế độ (Hỗn Chiến trước đây chỉ 2 giây).
+
 ## [Đấu Trường Quả Cầu Anime – 10 bóng Thần thoại & Anh hùng] – 2026-11-30
 - Nhóm mới **🐉 Thần thoại & Anh hùng** (10 bóng, tên & hình vẽ riêng, cảm hứng thần thoại dân gian / kiểu anh hùng chung), mỗi bóng một cơ chế chưa có:
   - **S** Phượng Hoàng Bất Diệt – chết lần đầu hoá trứng lửa bất khả xâm phạm rồi **tái sinh** (25% máu + nổ lửa); Cửu Vĩ Hồ Tiên – 9 đuôi = 9 Hồ Hỏa tự đuổi khi va chạm, **Mê Hồn khoá chiêu** địch 2,2 giây.

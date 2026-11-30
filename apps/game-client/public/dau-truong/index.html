@@ -1835,7 +1835,7 @@ const ROSTER = [
       if (p > 0.75) { ctx.globalAlpha = (p - 0.75) * 2; ctx.fillStyle = '#6ee7b7'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 6 + Math.sin(G.time * 30) * 3, 0, TAU); ctx.fill(); }
       ctx.restore();
     },
-    skill: '<b>Phân Tách Vô Tận</b>: mỗi lần nhận sát thương, slime <b>tách làm đôi</b> – mỗi nửa mang <b>một nửa số máu</b> hiện có, nhỏ lại và văng ra hai phía; mỗi slime con bị đánh lại tách đôi tiếp… liên tục <b>không giới hạn số đời</b>, cho tới khi không thể tách nữa (slime còn dưới 8 máu). Trong <b>Hỗn Chiến</b>: máu ban đầu ×1,1 và slime con chỉ cần 2 giây để lớn lại. Slime con nào <b>sống sót 4 giây</b> (Hỗn Chiến: <b>2 giây</b>) không bị giết sẽ <b>lớn lên 1 bậc</b> (lùi 1 lần tách: máu tối đa ×2, hồi đầy máu của bậc đó, to hơn 1 nấc); sống sót tiếp qua từng bậc mới <b>trở lại thành Vua Slime</b> – <b>không giới hạn số lần</b> (tối đa 12 slime cùng lúc trên sân). Mỗi slime con <b>giữ nguyên sát thương</b> của bản thể → mỗi lần tách, <b>tổng sát thương cả bầy nhân đôi</b>.',
+    skill: '<b>Phân Tách Vô Tận</b>: mỗi lần nhận sát thương, slime <b>tách làm đôi</b> – mỗi nửa mang <b>một nửa số máu</b> hiện có, nhỏ lại và văng ra hai phía; mỗi slime con bị đánh lại tách đôi tiếp… liên tục <b>không giới hạn số đời</b>, cho tới khi không thể tách nữa (slime còn dưới 8 máu). Trong <b>Hỗn Chiến</b>: máu ban đầu ×1,1. Slime con nào <b>sống sót 4 giây</b> không bị giết sẽ <b>lớn lên 1 bậc</b> (lùi 1 lần tách: máu tối đa ×2, hồi đầy máu của bậc đó, to hơn 1 nấc); sống sót tiếp qua từng bậc mới <b>trở lại thành Vua Slime</b> – <b>không giới hạn số lần</b> (tối đa 12 slime cùng lúc trên sân). Mỗi slime con <b>giữ nguyên sát thương</b> của bản thể → mỗi lần tách, <b>tổng sát thương cả bầy nhân đôi</b>.',
     cast() { /* không còn chiêu bắn từ xa – sức mạnh nằm ở tách đôi & lớn lại */ },
   },
   // ===== CẤP A =====
@@ -4012,8 +4012,8 @@ function addField(f) { G.fields.push(f); }
 /** Vua Slime: tách làm đôi khi nhận sát thương – mỗi nửa mang nửa số máu hiện có. */
 // không giới hạn số đời: tách tới khi không thể tách (còn dưới SLIME_MIN_HP máu)
 const SLIME_MIN_HP = 8, SLIME_MIN_R = 9;
-/** Thời gian sống sót để lớn lại: Hỗn Chiến 2 giây, các chế độ khác 4 giây. */
-const slimeRegrow = () => (G.mode === 'ffa' ? 2 : 4);
+/** Thời gian sống sót để lớn lại: 4 giây ở mọi chế độ. */
+const slimeRegrow = () => 4;
 const SLIME_CAP = 12, SLIME_REGROW_MAX = Infinity; // giây sống sót để lớn lại · số slime tối đa cùng lúc (giới hạn kỹ thuật cho máy yếu) · lớn lại không giới hạn
 const slimeFamily = (t) => G.orbs.filter((x) => x.alive && (x.family || x) === (t.family || t));
 const canSplitSlime = (t) => t.hp >= (t.def.splitMinHp || SLIME_MIN_HP) && G.time >= (t.splitReady || 0)
