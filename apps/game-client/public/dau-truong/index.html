@@ -1021,11 +1021,11 @@ const ROSTER = [
   {
     id: 'gojo', tier: 'S', name: 'Lục Nhãn Vô Hạ Hạn', inspire: 'Gojo', glyph: '∞', color: '#7dd3fc', color2: '#a78bfa',
     hp: 335, atk: 15, spd: 262, cd: 8, ult: 'Hư Thức: Tử',
-    skill: 'Bật khiên <b>Vô Hạ Hạn</b> giảm 60% sát thương nhận vào trong 3 giây và phóng cầu tím <b>Hư Thức: Tử</b> <b>tự truy đuổi kẻ địch</b>: xuyên thấu 30 sát thương, xoá đạn địch trên đường bay. Hồi chiêu 8 giây.',
+    skill: 'Bật khiên <b>Vô Hạ Hạn</b> giảm 60% sát thương nhận vào trong 3 giây và phóng cầu tím <b>Hư Thức: Tử</b> <b>tự truy đuổi kẻ địch</b>: xuyên thấu 35 sát thương, xoá đạn địch trên đường bay. Hồi chiêu 8 giây.',
     cast(o) {
       setShield(o, 0.4, 3, 'infinity');
       const t = nearestEnemy(o);
-      if (t) fireProjectile(o, t, { kind: 'purple', r: 30, speed: 380, dmg: 30, pierce: true, color: '#a855f7', eatsProj: true, life: 3.2, homing: 0.8 });
+      if (t) fireProjectile(o, t, { kind: 'purple', r: 30, speed: 380, dmg: 35, pierce: true, color: '#a855f7', eatsProj: true, life: 3.2, homing: 0.8 });
       announce(o, 'Hư Thức: Tử'); Sound.play('purple'); shake(8);
     },
   },
