@@ -1,5 +1,14 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – 10 bóng Thần thoại & Anh hùng] – 2026-11-30
+- Nhóm mới **🐉 Thần thoại & Anh hùng** (10 bóng, tên & hình vẽ riêng, cảm hứng thần thoại dân gian / kiểu anh hùng chung), mỗi bóng một cơ chế chưa có:
+  - **S** Phượng Hoàng Bất Diệt – chết lần đầu hoá trứng lửa bất khả xâm phạm rồi **tái sinh** (25% máu + nổ lửa); Cửu Vĩ Hồ Tiên – 9 đuôi = 9 Hồ Hỏa tự đuổi khi va chạm, **Mê Hồn khoá chiêu** địch 2,2 giây.
+  - **A** Kỳ Lân Cầu Vồng – lao sừng để lại **vệt cầu vồng** (địch mất máu & chậm, bản thân hồi máu); Thủy Quái Kraken – **xúc tu quét chữ thập** có vạch cảnh báo, né được.
+  - **B** Búa Thần Sấm – trong lúc kích hoạt, **mỗi lần đập tường phóng sét**; Chiến Đội Ngũ Sắc – **đổi 5 màu** (Đỏ lao + công, Lam tốc + sao, Vàng giáp + sóng, Lục hồi máu, Hồng choáng).
+  - **C** Robot Biến Hình – **đổi dạng** Xe đua ⇄ Robot bắn tên lửa; Sư Tử Đầu Chim – **bay lên** không thể bị chạm rồi bổ nhào.
+  - **D** Rùa Huyền Vũ – mỗi **tấm mai chặn trọn 1 đòn** (tối đa 3); Bọ Hung Thánh Giáp – **gắn bom hẹn giờ** lên địch.
+- Cân bằng bằng mô phỏng vòng tròn: mỗi bóng mới thắng ~34–63% trước bóng cùng bậc. Bộ lọc Bộ sưu tập thêm "🐉 Thần thoại & Anh hùng". Tổng 74 quả cầu.
+
 ## [Đấu Trường Quả Cầu Anime – Đấu máy Xếp Hạng không giới hạn trận có điểm] – 2026-11-30
 - Máy chủ: bỏ giới hạn 10 trận đấu máy có điểm / 24 giờ (thắng máy luôn được cộng RP); khi một trận không được tính điểm, màn kết quả ghi rõ lý do thay vì chỉ "+0 RP". Chạy 1 lần `supabase/dau-truong-bo-gioi-han-may.sql` (hoặc chạy lại cả `supabase/dau-truong-xep-hang.sql`) trong Supabase → SQL Editor.
 
