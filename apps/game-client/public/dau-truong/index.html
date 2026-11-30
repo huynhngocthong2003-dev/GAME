@@ -559,6 +559,47 @@
   .lobbyback .lbic { font-size: 22px; } .lobbyback .lbtx { flex: 1; font-size: 13px; line-height: 1.3; min-width: 0; }
   .lobbyback .lbx { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 4px 6px; }
   .rvpods.one { grid-template-columns: 1fr; max-width: 240px; margin: 0 auto; }
+.rvbig { font-size: min(14vw, 78px); font-weight: 900; font-style: italic; color: #fff; text-shadow: 0 0 18px var(--c), 0 3px 0 rgba(0,0,0,.4); }
+  #rkDraft { position: fixed; inset: 0; z-index: 31; display: none; align-items: center; justify-content: center; padding: 12px; overflow: auto;
+    background: radial-gradient(ellipse at 50% 30%, rgba(124,58,237,.35), transparent 60%), linear-gradient(180deg, #120a26, #06030d); }
+  #rkDraft.show { display: flex; animation: rvin .3s ease-out; }
+  .dbox { width: min(100%, 760px); text-align: center; }
+  .dtitle { font-size: clamp(18px, 5.4vw, 28px); font-weight: 900; letter-spacing: .06em; color: transparent; background: linear-gradient(90deg, #fff7d6, #fde68a, #f0abfc); -webkit-background-clip: text; background-clip: text; }
+  .dpills { display: flex; gap: 6px; justify-content: center; margin: 8px 0 12px; flex-wrap: wrap; }
+  .dpill { display: inline-flex; gap: 4px; align-items: center; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.15); font-size: 12px; font-weight: 800; color: var(--muted); }
+  .dpill.cur { border-color: #fde68a; color: #fff; box-shadow: 0 0 10px rgba(253,230,138,.5); } .dpill.past { opacity: .55; }
+  .dcards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 600px) { .dcards { grid-template-columns: repeat(2, 1fr); } .dcard img { width: 84px; height: 84px; } }
+  .dcard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--ring) 55%, transparent);
+    background: linear-gradient(180deg, rgba(34,24,64,.95), rgba(12,8,26,.95)); box-shadow: 0 0 16px color-mix(in srgb, var(--ring) 35%, transparent); transition: transform .15s; min-width: 0; }
+  .dcard img { width: min(22vw, 110px); height: min(22vw, 110px); filter: drop-shadow(0 0 10px var(--ring)); }
+  .dcard:not(:disabled):active { transform: scale(.97); }
+  .dcard.on { border-color: #fde68a; box-shadow: 0 0 26px #fde68a; transform: translateY(-4px); }
+  .dcard:disabled:not(.on) { opacity: .45; }
+  .dnm { font-weight: 900; font-size: clamp(12px, 3.4vw, 15px); line-height: 1.2; }
+  .dult { font-size: 11px; color: #fde68a; font-weight: 700; }
+  .dsk { font-size: 10.5px; color: var(--muted); line-height: 1.35; text-align: left; }
+  .dst { display: flex; gap: 6px; font-size: 11px; font-weight: 800; color: #e9d5ff; flex-wrap: wrap; justify-content: center; }
+  .dbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); margin: 12px auto 6px; max-width: 420px; overflow: hidden; }
+  .dbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #f97316, #fde68a); transition: width .1s linear; }
+  .dhint { font-size: 13px; color: var(--muted); }
+  @media (max-width: 420px) { .dsk { display: none; } }
+#rkVs { position: fixed; inset: 0; z-index: 32; display: none; align-items: center; justify-content: center; padding: 12px; pointer-events: none;
+    background: linear-gradient(100deg, rgba(37,99,235,.55), rgba(10,6,22,.92) 45%, rgba(10,6,22,.92) 55%, rgba(220,38,38,.55)); }
+  #rkVs.show { display: flex; animation: rvin .25s ease-out; }
+  .vsbox { width: min(100%, 820px); text-align: center; }
+  .vshead { font-weight: 900; letter-spacing: .1em; color: #fde68a; font-size: clamp(14px, 4vw, 20px); margin-bottom: 10px; }
+  .vsrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .vsside { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .vsside.me { animation: vsl .45s cubic-bezier(.2,1.4,.4,1); } .vsside.them { animation: vsr .45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes vsl { from { transform: translateX(-60%); opacity: 0; } } @keyframes vsr { from { transform: translateX(60%); opacity: 0; } }
+  .vslb { font-weight: 900; letter-spacing: .12em; font-size: 12px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .vsorb { display: flex; flex-direction: column; align-items: center; }
+  .vsorb img { width: min(24vw, 120px); height: min(24vw, 120px); filter: drop-shadow(0 0 14px var(--ring)); }
+  .vsside:has(.vsorb:nth-child(4)) .vsorb img { width: min(14vw, 70px); height: min(14vw, 70px); }
+  .vsnm { font-weight: 900; font-size: clamp(11px, 3.3vw, 15px); text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+  .vsow { font-size: 11px; color: #e9d5ff; }
+  .vsmid { font-size: clamp(34px, 11vw, 64px); font-weight: 900; font-style: italic; color: transparent; background: linear-gradient(180deg, #fff7d6, #f59e0b 60%, #b45309); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 14px rgba(245,158,11,.8)); animation: rvpop .5s cubic-bezier(.2,1.6,.4,1); }
   .tile.fish { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; text-decoration: none; color: inherit; background: linear-gradient(160deg, rgba(14,165,233,.28), rgba(22,18,38,.9)); border-color: rgba(56,189,248,.4); }
   .tile.fish .ic { font-size: 22px; }
   .tile.shop { background: linear-gradient(160deg, rgba(245,158,11,.25), rgba(22,18,38,.9)); border-color: rgba(255,213,74,.35); }
@@ -5088,7 +5129,11 @@ const MODES = {
 const TEAM = [{ name: 'Đội Xanh', color: '#38bdf8' }, { name: 'Đội Đỏ', color: '#f87171' }];
 /** Thưởng vàng theo kết quả (Hỗn Chiến theo hạng). */
 const REWARD = { v1: [35, 12], v2: [45, 15], v4: [60, 20], ffa: [55, 25, 10, 10] };
-const UNDERDOG_BONUS = 20, SPIN_COST = 100, DUP_REFUND = 40;
+const UNDERDOG_BONUS = 20, SPIN_COST = 100;
+/** Quay trùng bóng đã có → hoàn Vàng theo bậc. */
+const DUP_REFUND_BY_TIER = { S: 120, A: 100, B: 80, C: 60, D: 40 };
+const dupRefund = (tier) => DUP_REFUND_BY_TIER[tier] || 40;
+const DUP_REFUND_TXT = 'S +120 · A +100 · B +80 · C +60 · D +40';
 
 const teamOfSlot = (i, mode = G.mode) => (MODES[mode].teams ? (i < MODES[mode].n / 2 ? 0 : 1) : i);
 /** Ô của chính người chơi khi chơi với máy (các ô còn lại là Bot hoặc trống). */
@@ -5557,7 +5602,7 @@ function clearWorld() {
   Object.assign(G, {
     projectiles: [], fields: [], beams: [], particles: [], texts: [], slashes: [], bolts: [], timers: [], walls: [], env: {},
     time: 0, over: false, koDone: false, koReal: 0, koFocus: null, shakeAmt: 0, flash: 0, winner: null, winTeam: null, lastKiller: null,
-    paused: false, rewarded: false, seriesCounted: false,
+    paused: false, rewarded: false, seriesCounted: false, questStats: false, seriesQuest: false,
   });
   G.pairCd = new Map();
   acc = 0;
@@ -5938,6 +5983,16 @@ function showRoundResult(b, w) {
 function showVictory() {
   const w = G.winner;
   if (!w) return;
+  // nhiệm vụ: hạ gục / chiêu thức / sát thương của bóng mình (mỗi ván 1 lần)
+  if (!G.questStats && G.mine.length) {
+    G.questStats = true;
+    const mine = G.orbs.filter((o) => G.mine.includes((o.family || o).idx));
+    const sum = (f) => mine.reduce((n, o) => n + (f(o) || 0), 0);
+    const kos = sum((o) => o.stats.kos), sk = sum((o) => o.stats.skills), dm = Math.round(sum((o) => o.stats.dmg));
+    if (kos) questProgress('kos', kos);
+    if (sk) questProgress('skills', sk);
+    if (dm) questProgress('dmg', dm);
+  }
   if (activeSeries() && !G.seriesCounted) {
     const b = RANK.series;
     G.seriesCounted = true;
@@ -5965,6 +6020,12 @@ function showVictory() {
   }
   let title = m.teams ? `🏆 ${TEAM[G.winTeam].name.toUpperCase()} CHIẾN THẮNG 🏆` : '👑 Vinh Danh Người Chiến Thắng 👑';
   const bo = activeSeries() && !RANK.series.single ? RANK.series : null;
+  if (activeSeries() && !G.seriesQuest) {
+    G.seriesQuest = true;
+    const sr = RANK.series, me = myTeamNow(), won = sr.w[me] >= Math.max(...sr.w);
+    if (isRankedMatch()) { questProgress('rankPlays'); if (won) questProgress('rankWins'); }
+    else if (sr.friend) questProgress('friendPlays');
+  }
   if (bo) { const me = myTeamNow(), nm = bo.friend ? 'LOẠT ĐẤU' : 'LOẠT XẾP HẠNG'; title = bo.w[me] >= Math.max(...bo.w) ? `🏆 BẠN THẮNG ${nm} 🏆` : `💔 BẠN THUA ${nm}`; }
   const rows = [...G.orbs].sort((a, b) => (b === w) - (a === w) || (b.team === G.winTeam) - (a.team === G.winTeam) || b.stats.dmg - a.stats.dmg).map((o) => `
     <tr class="${o === w ? 'win' : ''}">
@@ -6037,7 +6098,7 @@ function openWheel() {
   Sound.ensure();
   if (!Wheel.list.length) buildWheelList();
   $('wheelModal').classList.add('show');
-  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt quay ${SPIN_COST} Vàng · Trùng quả bóng đã sở hữu → quy đổi +${DUP_REFUND} Vàng.</span>`;
+  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt quay ${SPIN_COST} Vàng · Trùng quả bóng đã sở hữu → hoàn Vàng theo bậc: ${DUP_REFUND_TXT}.</span>`;
   renderGold();
   SLOT.lastInfo = '';
   drawWheel();
@@ -6350,8 +6411,8 @@ function finishSpin10(rolls) {
   let refund = 0, fresh = 0;
   const items = rolls.map((i) => {
     const d = Wheel.list[i].d;
-    if (Save.unlocked.includes(d.id)) { refund += DUP_REFUND; return { d, isNew: false }; }
-    Save.unlocked.push(d.id); fresh++; questProgress('unlocks');
+    if (Save.unlocked.includes(d.id)) { refund += dupRefund(d.tier); return { d, isNew: false }; }
+    Save.unlocked.push(d.id); fresh++; questProgress('unlocks'); if (d.tier === 'S') questProgress('unlockS');
     return { d, isNew: true };
   });
   if (refund) addGold(refund);
@@ -6363,7 +6424,7 @@ function finishSpin10(rolls) {
   items.sort((a, b) => TIER_ORDER.indexOf(a.d.tier) - TIER_ORDER.indexOf(b.d.tier));
   $('wheelResult').innerHTML = `<div class="x10sum">🎉 <b>${fresh}</b> quả bóng mới${refund ? ` · ♻ ${rolls.length - fresh} quả trùng → <b>+${refund.toLocaleString('vi-VN')} Vàng</b>` : ''}</div>
     <div class="x10grid">${items.map(({ d, isNew }) => `<div class="x10 ${d.tier}${isNew ? ' new' : ''}" title="${d.name} – Cấp ${d.tier}">
-      ${isNew ? '<span class="x10tag">MỚI!</span>' : `<span class="x10tag dup">+${DUP_REFUND}</span>`}
+      ${isNew ? '<span class="x10tag">MỚI!</span>' : `<span class="x10tag dup">+${dupRefund(d.tier)}</span>`}
       <img src="${portraitUrl(d, 96)}" width="48" height="48" alt="">
       <div class="x10nm"><span class="badge sm ${d.tier}">${d.tier}</span> ${d.name}</div></div>`).join('')}</div>`;
   $('wheelResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6376,12 +6437,12 @@ function finishSpin() {
   const owned = Save.unlocked.includes(d.id);
   let msg;
   if (owned) {
-    addGold(DUP_REFUND);
-    msg = `<div class="dup">♻ Đã sở hữu — Quy đổi +${DUP_REFUND} Vàng</div>`;
+    addGold(dupRefund(d.tier));
+    msg = `<div class="dup">♻ Đã sở hữu — Hoàn +${dupRefund(d.tier)} Vàng (bậc ${d.tier})</div>`;
     Sound.play('coin');
   } else {
     Save.unlocked.push(d.id); persist();
-    questProgress('unlocks');
+    questProgress('unlocks'); if (d.tier === 'S') questProgress('unlockS');
     msg = `<div class="new">🎉 MỞ KHÓA MỚI! Có thể chọn đấu ngay.</div>`;
     Sound.play(d.tier === 'S' || d.tier === 'A' ? 'jackpot' : 'win');
   }
@@ -6917,7 +6978,8 @@ function leaveRoom(toView = 'lobby') {
   clearInterval(NET.hostTimer);
   try { NET.unsub && NET.unsub(); } catch { /* bỏ qua */ }
   if (NET.room) NET.room.leave().catch(() => undefined);
-  Object.assign(NET, { room: null, role: null, code: '', peers: [], lob: null, ph: 'lobby', sq: 0, spec: null, myWant: null, readySeq: -1, seenSq: -1, lastLob: '' });
+  Object.assign(NET, { room: null, role: null, code: '', peers: [], lob: null, ph: 'lobby', sq: 0, spec: null, myWant: null, readySeq: -1, seenSq: -1, lastLob: '', draft: null, draftPub: null, myPick: null });
+  closeDraft(); closeReveal(); closeVs();
   UI.roomNo = 100 + Math.floor(Math.random() * 900);
   UI.slots = defaultSlots(G.mode);
   UI.meReady = false;
@@ -6932,7 +6994,7 @@ function sendMyPresence() {
   if (NET.role === 'host') { hostPublish(); return; }
   const d = {};
   for (const i of G.mine) if (G.dirs[i]) d[i] = [Math.round(G.dirs[i][0]), Math.round(G.dirs[i][1])];
-  NET.room.presence({ nm: myName(), f: Save.fid, w: NET.myWant, d, pk: UI.mePicked ? 1 : 0, rd: UI.meReady ? 1 : 0 }).catch(() => undefined);
+  NET.room.presence({ nm: myName(), f: Save.fid, w: NET.myWant, d, pk: UI.mePicked ? 1 : 0, rd: UI.meReady ? 1 : 0, dp: NET.myPick || null, own: unlockedIds() }).catch(() => undefined);
 }
 
 // ----- phía chủ phòng -----
@@ -6940,6 +7002,7 @@ function hostPublish() {
   if (!NET.room || NET.role !== 'host') return;
   const p = { h: 1, nm: myName(), lob: NET.lob, ph: NET.ph, sq: NET.sq, sp: G.speed, pz: G.paused ? 1 : 0 };
   if (NET.ph === 'count' || NET.ph === 'run') p.spec = NET.spec;
+  if (NET.ph === 'draft' && NET.draftPub) p.draft = { ...NET.draftPub, wait: NET.draft ? Math.max(0, NET.draft.until - Date.now()) : 0 };
   if (NET.ph === 'run' && G.phase === 'run') p.sn = encodeSnap();
   NET.room.presence(p).catch(() => undefined);
 }
@@ -6978,6 +7041,7 @@ function hostTick() {
     if (changed) { renderOnline(); renderSlots(); }
     if ((lob.ranked || lob.mode === 'v1') && NET.ph === 'lobby' && !startBlocker()) { hostStartMatch(true); return; }
   }
+  if (NET.ph === 'draft') hostDraftTick();
   hostPublish();
 }
 
@@ -6986,22 +7050,83 @@ function hostStartMatch(force = false) {
   if (!force) { const why = startBlocker(); if (why) { toast(why); return; } }
   Sound.ensure();
   showView('arena');
-  hostStartCount();
+  hostStartDraft();
+}
+/** Ô vào trận + loạt đấu hiện tại (tạo loạt mới khi cần). */
+function hostSeatsSeries() {
+  const lob = NET.lob;
+  // ô vào trận: Hỗn Chiến bỏ qua ô trống; các chế độ đội thì đủ ô (đã kiểm tra ở startBlocker)
+  const seats = lob.seats.map((s, i) => (!s.p && s.e && MODES[lob.mode].minStart ? -1 : i)).filter((i) => i >= 0);
+  const nTeams = MODES[lob.mode].teams ? 2 : seats.length;
+  if (!NET.series || seriesDone(NET.series) || NET.series.balls[0].length !== seats.length) {
+    // bóng sở hữu của từng người chơi (người vào phòng gửi kèm trạng thái); ô máy = null
+    const owned = seats.map((si) => {
+      const st = lob.seats[si];
+      if (!st || !st.p) return null;
+      if (st.p === NET.me) return unlockedIds();
+      const pr = NET.peers.find((x) => x.peer === st.p);
+      const ids = pr && pr.presence && Array.isArray(pr.presence.own) ? pr.presence.own.filter((id) => DEF_BY_ID[id]) : [];
+      return ids.length ? ids : null;
+    });
+    NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked, owned);
+    if (!lob.ranked) NET.series.friend = 1;
+  }
+  return seats;
+}
+/** Bắt đầu ván: mọi người chọn 1 trong 4 bóng cùng bậc (ván 1 có màn báo bậc trước). */
+function hostStartDraft() {
+  const seats = hostSeatsSeries();
+  const b = NET.series;
+  const wait = (b.r === 0 ? REVEAL_MS : 0) + DRAFT_MS + 800;
+  NET.draft = { sid: b.sid, r: b.r, seats, picks: {}, until: Date.now() + wait };
+  NET.draftPub = { bo: b, seats, wait };
+  NET.ph = 'draft'; NET.sq++;
+  hostPublish();
+  showDraftOnline(NET.draftPub, wait);
+}
+/** Hiện màn chọn bóng (chủ phòng & người vào phòng). */
+function showDraftOnline(d, leftMs) {
+  $('victory').classList.remove('show');
+  showView('arena');
+  const mySeat = mySeats()[0];
+  const idx = d.seats.indexOf(mySeat);
+  if (idx < 0) return; // khán giả
+  const b = d.bo;
+  const go = (left) => openDraft(b, idx, (id) => {
+    if (NET.role === 'host') { if (NET.draft && NET.draft.sid === b.sid && NET.draft.r === b.r) NET.draft.picks[idx] = id; }
+    else { NET.myPick = [b.sid, b.r, idx, id]; sendMyPresence(); }
+  }, left);
+  const t0 = performance.now();
+  if (b.r === 0) rankReveal(b, () => go(leftMs - 800 - (performance.now() - t0)));
+  else go(leftMs - 800);
+}
+/** Chủ phòng: gom lựa chọn; đủ người chọn hoặc hết giờ → vào đếm ngược. */
+function hostDraftTick() {
+  const D = NET.draft, b = NET.series;
+  if (!D || !b || D.sid !== b.sid || D.r !== b.r) return;
+  const lob = NET.lob;
+  for (const pr of NET.peers) {
+    const v = pr.presence && pr.presence.dp;
+    if (!Array.isArray(v) || v[0] !== D.sid || v[1] !== D.r) continue;
+    const i = v[2], id = v[3];
+    const st = lob.seats[D.seats[i]];
+    if (st && st.p === pr.peer && b.opts[D.r][i] && b.opts[D.r][i].includes(id)) D.picks[i] = id;
+  }
+  const humans = D.seats.map((si, i) => (lob.seats[si] && lob.seats[si].p ? i : -1)).filter((i) => i >= 0);
+  const allIn = humans.every((i) => D.picks[i]);
+  if (!allIn && Date.now() < D.until) return;
+  D.seats.forEach((_, i) => {
+    const o = b.opts[D.r][i];
+    b.balls[D.r][i] = D.picks[i] || o[Math.floor(Math.random() * o.length)];
+  });
+  NET.draft = null;
+  setTimeout(() => { if (NET.ph === 'draft') hostStartCount(); }, allIn ? 600 : 0);
 }
 
 function hostStartCount() {
   const lob = NET.lob;
-  // ô vào trận: Hỗn Chiến bỏ qua ô trống; các chế độ đội thì đủ ô (đã kiểm tra ở startBlocker)
-  const seats = lob.seats.map((s, i) => (!s.p && s.e && MODES[lob.mode].minStart ? -1 : i)).filter((i) => i >= 0);
-  let bo = null;
-  {
-    const nTeams = MODES[lob.mode].teams ? 2 : seats.length;
-    if (!NET.series || seriesDone(NET.series) || NET.series.balls[0].length !== seats.length) {
-      NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked);
-      if (!lob.ranked) NET.series.friend = 1;
-    }
-    bo = { ...NET.series, w: [...NET.series.w] };
-  }
+  const seats = hostSeatsSeries();
+  const bo = { ...NET.series, w: [...NET.series.w] };
   if (UI.arenaRandom) { lob.arena = randomArena(); G.arena = lob.arena; }
   const pos = spawnPositions(lob.mode, seats.length);
   const dirs = pos.map(([x, y]) => {
@@ -7100,6 +7225,7 @@ function onPeers(peers) {
   if (hp.sq !== NET.seenSq) {
     // giai đoạn mới từ chủ phòng
     if (hp.ph === 'count' && hp.spec) { NET.seenSq = hp.sq; NET.sq = hp.sq; showView('arena'); enterCountFromSpec(hp.spec); }
+    else if (hp.ph === 'draft' && hp.draft && hp.draft.bo) { NET.seenSq = hp.sq; NET.sq = hp.sq; NET.myPick = null; showDraftOnline(hp.draft, hp.draft.wait || DRAFT_MS); }
     else if (hp.ph === 'lobby') {
       NET.seenSq = hp.sq; NET.sq = hp.sq;
       if (G.phase !== 'idle') { resetToIdle(); UI.meReady = false; sendMyPresence(); }
@@ -7130,10 +7256,8 @@ function enterCountFromSpec(spec) {
   RANK.series = spec.bo ? { ...spec.bo, w: [...spec.bo.w], res: [...(spec.bo.res || [])] } : null;
   if (spec.rk) rankedBegin(spec);
   startCount();
-  if (spec.bo) {
-    if (spec.bo.r === 0) { G.countEnd += REVEAL_MS; rankReveal(spec.bo); }
-    else toast('🏆 ' + seriesLabel(spec.bo));
-  }
+  closeDraft(); closeReveal();
+  if (spec.bo) { G.countEnd += VS_MS; showVs(spec.bo); }
 }
 
 function renderOnline() {
@@ -7732,7 +7856,7 @@ function setMainBall(id) {
 }
 
 // ----- Nhiệm vụ hằng ngày -----
-const QKEYS = ['matches', 'wins', 'spins', 'lowWins', 'online', 'ffaWins', 'unlocks'];
+const QKEYS = ['matches', 'wins', 'spins', 'lowWins', 'online', 'ffaWins', 'unlocks', 'kos', 'skills', 'dmg', 'rankPlays', 'rankWins', 'friendPlays', 'spin10', 'unlockS', 'botWins'];
 const pad2 = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 /** Mốc đầu kỳ (giờ máy người chơi): ngày → 0:00; tuần → thứ Hai 0:00; tháng → ngày 1 0:00. */
@@ -7745,25 +7869,36 @@ const QUESTS = {
   daily: [
     { id: 'play3', name: 'Chơi 3 trận', key: 'matches', goal: 3, reward: 20 },
     { id: 'win2', name: 'Thắng 2 trận', key: 'wins', goal: 2, reward: 35 },
-    { id: 'spin1', name: 'Quay Vòng May Mắn 1 lần', key: 'spins', goal: 1, reward: 25 },
+    { id: 'spin1', name: 'Quay Vòng Quay Định Mệnh 1 lần', key: 'spins', goal: 1, reward: 25 },
     { id: 'low1', name: 'Thắng 1 trận bằng bóng cấp C/D', key: 'lowWins', goal: 1, reward: 40 },
+    { id: 'd_ko5', name: 'Hạ gục 5 đối thủ', key: 'kos', goal: 5, reward: 30 },
+    { id: 'd_dmg', name: 'Gây tổng 1.500 sát thương', key: 'dmg', goal: 1500, reward: 30 },
+    { id: 'd_rank1', name: 'Đánh 1 loạt Đấu Xếp Hạng', key: 'rankPlays', goal: 1, reward: 50 },
   ],
   weekly: [
     { id: 'w_play15', name: 'Chơi 15 trận', key: 'matches', goal: 15, reward: 80 },
     { id: 'w_win8', name: 'Thắng 8 trận', key: 'wins', goal: 8, reward: 120 },
-    { id: 'w_spin3', name: 'Quay Vòng May Mắn 3 lần', key: 'spins', goal: 3, reward: 60 },
+    { id: 'w_spin3', name: 'Quay Vòng Quay Định Mệnh 3 lần', key: 'spins', goal: 3, reward: 60 },
     { id: 'w_online3', name: 'Chơi 3 trận trực tuyến', key: 'online', goal: 3, reward: 100 },
     { id: 'w_ffa2', name: 'Thắng 2 trận Hỗn Chiến', key: 'ffaWins', goal: 2, reward: 90 },
+    { id: 'w_rankwin2', name: 'Thắng 2 loạt Đấu Xếp Hạng', key: 'rankWins', goal: 2, reward: 150 },
+    { id: 'w_friend2', name: 'Đánh 2 loạt đấu với bạn bè', key: 'friendPlays', goal: 2, reward: 120 },
+    { id: 'w_skill60', name: 'Tung 60 chiêu thức', key: 'skills', goal: 60, reward: 80 },
   ],
   monthly: [
     { id: 'm_play60', name: 'Chơi 60 trận', key: 'matches', goal: 60, reward: 300 },
     { id: 'm_win30', name: 'Thắng 30 trận', key: 'wins', goal: 30, reward: 450 },
     { id: 'm_low10', name: 'Thắng 10 trận bằng bóng cấp C/D', key: 'lowWins', goal: 10, reward: 250 },
     { id: 'm_online10', name: 'Chơi 10 trận trực tuyến', key: 'online', goal: 10, reward: 350 },
-    { id: 'm_spin10', name: 'Quay Vòng May Mắn 10 lần', key: 'spins', goal: 10, reward: 200 },
+    { id: 'm_spin10', name: 'Quay Vòng Quay Định Mệnh 10 lần', key: 'spins', goal: 10, reward: 200 },
     { id: 'm_unlock3', name: 'Mở khóa 3 quả cầu mới', key: 'unlocks', goal: 3, reward: 300 },
+    { id: 'm_rankwin10', name: 'Thắng 10 loạt Đấu Xếp Hạng', key: 'rankWins', goal: 10, reward: 600 },
+    { id: 'm_unlockS', name: 'Mở khóa 1 quả cầu bậc S', key: 'unlockS', goal: 1, reward: 400 },
+    { id: 'm_ko100', name: 'Hạ gục 100 đối thủ', key: 'kos', goal: 100, reward: 350 },
   ],
 };
+/** Quà tân thủ: 4 nhiệm vụ ngày cơ bản (không cần tài khoản / Xếp Hạng). */
+const NEWBIE_Q = ['play3', 'win2', 'spin1', 'low1'];
 /** Trạng thái kỳ nhiệm vụ; sang kỳ mới thì làm lại từ đầu. */
 function questState(p) {
   const k = ymd(PERIODS[p].start(new Date()));
@@ -7787,7 +7922,7 @@ function claimQuest(id) {
   Sound.ensure(); Sound.play('coin');
   const items = [{ kind: 'gold', amount: q.reward, label: `Nhiệm vụ ${PERIODS[p].short}: ${q.name}` }];
   // Quà tân thủ: lần đầu hoàn thành TẤT CẢ nhiệm vụ ngày → 1 quả bóng cấp A ngẫu nhiên (chưa sở hữu)
-  if (p === 'daily' && !Save.newbieA && QUESTS.daily.every((x) => st.claimed.includes(x.id))) {
+  if (p === 'daily' && !Save.newbieA && NEWBIE_Q.every((id) => st.claimed.includes(id))) {
     Save.newbieA = true;
     const pool = ROSTER.filter((d) => d.tier === 'A' && !Save.unlocked.includes(d.id));
     if (pool.length) {
@@ -7804,8 +7939,8 @@ function claimQuest(id) {
 /** Dòng nhắc quà tân thủ trong tab nhiệm vụ ngày. */
 function newbieHint() {
   if (Save.newbieA) return '';
-  const st = questState('daily'), n = QUESTS.daily.filter((x) => st.claimed.includes(x.id)).length;
-  return `<div class="newbie">🎁 <b>Quà tân thủ:</b> nhận thưởng đủ ${QUESTS.daily.length} nhiệm vụ hôm nay lần đầu → <b>1 quả bóng cấp A ngẫu nhiên</b> (${n}/${QUESTS.daily.length})</div>`;
+  const st = questState('daily'), n = NEWBIE_Q.filter((id) => st.claimed.includes(id)).length;
+  return `<div class="newbie">🎁 <b>Quà tân thủ:</b> nhận thưởng đủ ${NEWBIE_Q.length} nhiệm vụ đầu tiên trong ngày (Chơi 3 trận, Thắng 2 trận, Quay 1 lần, Thắng bằng bóng C/D) → <b>1 quả bóng cấp A ngẫu nhiên</b> (${n}/${NEWBIE_Q.length})</div>`;
 }
 const questsReadyIn = (p) => { const st = questState(p); return QUESTS[p].filter((q) => !st.claimed.includes(q.id) && (st[q.key] | 0) >= q.goal).length; };
 const questsReady = () => Object.keys(PERIODS).reduce((a, p) => a + questsReadyIn(p), 0);
@@ -7906,7 +8041,7 @@ function questListHtml(p = UI.qtab || 'daily') {
   return QUESTS[p].map((q) => {
     const v = Math.min(d[q.key] | 0, q.goal), done = v >= q.goal, got = d.claimed.includes(q.id);
     return `<div class="quest${got ? ' got' : ''}"><div class="qn">${q.name}<div class="qbar"><i style="width:${(v / q.goal) * 100}%"></i></div></div>
-      <span class="qv">${v}/${q.goal}</span>
+      <span class="qv">${v.toLocaleString('vi-VN')}/${q.goal.toLocaleString('vi-VN')}</span>
       ${got ? '<span class="st ok">✔ Đã nhận</span>' : `<button class="btn sm ${done ? 'gold' : ''}" data-q="${q.id}" ${done ? '' : 'disabled'}>💰 +${q.reward}</button>`}</div>`;
   }).join('');
 }
@@ -8340,7 +8475,7 @@ function renderShop() {
     <div class="box shopwheel">
       <div class="swic">🎡</div>
       <div><h3 style="margin:0">Vòng Quay May Mắn</h3>
-        <div class="hint" style="text-align:left">Mỗi lượt <b>${SPIN_COST} Vàng</b> (quay 10 lần: ${(SPIN_COST * 10).toLocaleString('vi-VN')}) · nhận ngẫu nhiên 1 trong ${ROSTER.length} quả cầu · trùng quả đã có → hoàn <b>+${DUP_REFUND} Vàng</b>.</div>
+        <div class="hint" style="text-align:left">Mỗi lượt <b>${SPIN_COST} Vàng</b> (quay 10 lần: ${(SPIN_COST * 10).toLocaleString('vi-VN')}) · nhận ngẫu nhiên 1 trong ${ROSTER.length} quả cầu · trùng quả đã có → hoàn Vàng theo bậc (<b>${DUP_REFUND_TXT}</b>).</div>
         <div class="odds" style="margin-top:6px"><span class="badge sm S">S</span> 5% · <span class="badge sm A">A</span> 10% · <span class="badge sm B">B</span> 20% · <span class="badge sm C">C</span> 30% · <span class="badge sm D">D</span> 35%</div>
         <div class="hint" style="text-align:left;margin-top:4px">🎰 <b>Quay 10 lần</b> tỉ lệ cao hơn: S 7% · A 14% · B 21% · C 28% · D 30%</div>
       </div>
@@ -8582,13 +8717,24 @@ function renderRankCard() {
  *  Thắng 2 ván trước là thắng loạt → được cộng RP; thua loạt → bị trừ RP (máy chủ tính). */
 const RANK_BO_WIN = 2;
 /** Loạt đấu: nSeats ô, nTeams đội (thắng ván tính theo đội); single = chỉ 1 ván (Hỗn Chiến). */
-function rankSeriesNew(nSeats = 2, nTeams = 2, single = false) {
-  const tiers = [...TIER_ORDER].sort(() => Math.random() - 0.5).slice(0, single ? 1 : 3);
-  const balls = tiers.map((t) => {
-    const pool = ROSTER.filter((d) => d.tier === t).map((d) => d.id).sort(() => Math.random() - 0.5);
-    return [...Array(nSeats).keys()].map((i) => pool[i % pool.length]);
-  });
-  return { sid: (Math.random() * 2 ** 31) | 0, tiers, balls, r: 0, w: Array(nTeams).fill(0), single: single ? 1 : 0 };
+function rankSeriesNew(nSeats = 2, nTeams = 2, single = false, owned = []) {
+  // owned[i]: danh sách bóng người chơi ở ô i sở hữu (null = máy, dùng mọi bóng)
+  const own = [...Array(nSeats).keys()].map((i) => (owned[i] ? new Set(owned[i]) : null));
+  const has = (i, d) => !own[i] || own[i].has(d.id);
+  // chỉ chọn bậc mà mọi người chơi đều có bóng (thiếu thì cho lặp bậc)
+  let cand = TIER_ORDER.filter((t) => own.every((o, i) => !o || ROSTER.some((d) => d.tier === t && has(i, d))));
+  if (!cand.length) cand = [...TIER_ORDER];
+  const need = single ? 1 : 3;
+  const sh = [...cand].sort(() => Math.random() - 0.5);
+  const tiers = [...Array(need).keys()].map((k) => sh[k % sh.length]);
+  // mỗi ô mỗi ván: tối đa 4 lựa chọn ngẫu nhiên cùng bậc, lấy từ bóng của chính người chơi – chọn 1
+  const opts = tiers.map((t) => [...Array(nSeats).keys()].map((i) => {
+    let pool = ROSTER.filter((d) => d.tier === t && has(i, d));
+    if (!pool.length) pool = ROSTER.filter((d) => d.tier === t);
+    return pool.map((d) => d.id).sort(() => Math.random() - 0.5).slice(0, 4);
+  }));
+  const balls = opts.map((round) => round.map((o) => o[0]));
+  return { sid: (Math.random() * 2 ** 31) | 0, tiers, opts, balls, r: 0, w: Array(nTeams).fill(0), single: single ? 1 : 0 };
 }
 const seriesDone = (b) => !!b && Math.max(...b.w) >= (b.single ? 1 : RANK_BO_WIN);
 /** Đội của người chơi trong trận hiện tại. */
@@ -8599,30 +8745,29 @@ const seriesLabel = (b) => (b.single ? `Bậc ${b.tiers[0]} · bóng ngẫu nhi�
 /** Màn "Chọn bóng ngẫu nhiên" đầu loạt Bo3: 3 quả cầu pha lê quay màu từng quả, dừng đúng màu bậc rồi hiện bóng của ván đó. */
 const REVEAL_MS = 5600;
 const REVEAL_COL = { S: '#ff9b3b', A: '#b46bff', B: '#3b8bff', C: '#2fd06b', D: '#a8b0bd' };
-function rankReveal(b) {
+function rankReveal(b, onDone) {
   let el = $('rkReveal');
   if (!el) { el = document.createElement('div'); el.id = 'rkReveal'; document.body.appendChild(el); }
-  const me = G.mine.length ? G.mine[0] : 0;
-  const myT = G.orbs[me] ? G.orbs[me].team : 0;
-  const opp = Math.max(0, G.orbs.findIndex((o) => o.team !== myT));
   el.innerHTML = `<div class="rvbox">
-    <div class="rvtitle">CHỌN BÓNG NGẪU NHIÊN</div>
-    <div class="rvsub">${b.single ? 'Mọi người nhận bóng ngẫu nhiên cùng bậc' : `Loạt Bo3 ${b.friend ? 'đấu bạn bè' : 'Xếp Hạng'} · thắng 2 ván là thắng loạt`}</div>
+    <div class="rvtitle">BẬC CỦA TỪNG VÁN</div>
+    <div class="rvsub">${b.single ? 'Mọi người chọn bóng cùng một bậc' : `Loạt Bo3 ${b.friend ? 'đấu bạn bè' : 'Xếp Hạng'} · thắng 2 ván là thắng loạt`} · mỗi ván chọn 1 trong 4 bóng</div>
     <div class="rvpods${b.single ? ' one' : ''}">${b.tiers.map((t, k) => `<div class="rvpod" data-k="${k}">
-      <div class="rvround">Ván ${k + 1}</div>
+      <div class="rvround">${b.single ? 'Trận đấu' : `Ván ${k + 1}`}</div>
       <div class="rvorb"><span class="rvq">?</span></div>
       <div class="rvbase"><i></i></div>
       <div class="rvinfo"></div></div>`).join('')}</div>
-    <button class="btn rvgo" id="rvGo">⚔ VÀO TRẬN</button>
+    <button class="btn rvgo" id="rvGo" disabled>⏳ Đang quay bậc…</button>
   </div>`;
   el.classList.add('show');
   const timers = [];
-  const close = () => { timers.forEach(clearTimeout); el.classList.remove('show'); };
+  let closed = false;
+  let lastAt = 0;
+  const close = () => { if (closed) return; closed = true; timers.forEach(clearTimeout); el.classList.remove('show'); if (onDone) onDone(); };
   $('rvGo').onclick = close;
   const pods = [...el.querySelectorAll('.rvpod')];
   pods.forEach((pod, k) => {
     const orb = pod.querySelector('.rvorb'), t = b.tiers[k];
-    let at = 350 + k * 1250, step = 0, delay = 70;
+    let at = 350 + k * 1100, step = 0, delay = 70;
     // quay màu: đổi màu nhanh rồi chậm dần
     while (delay < 260) {
       const tt = TIER_ORDER[(step + k * 2) % 5];
@@ -8630,17 +8775,83 @@ function rankReveal(b) {
       at += delay; delay *= 1.22; step++;
     }
     timers.push(setTimeout(() => {
-      const d = DEF_BY_ID[b.balls[k][me]] || ROSTER[0], od = DEF_BY_ID[b.balls[k][opp]] || ROSTER[0];
       orb.style.setProperty('--c', REVEAL_COL[t]);
       orb.classList.remove('spin'); orb.classList.add('done');
-      orb.innerHTML = `<img src="${portraitUrl(d, 160)}" alt=""><span class="rvtier badge ${t}">${t}</span>`;
-      pod.querySelector('.rvinfo').innerHTML = `<b>${escapeHtml(d.name)}</b><small>Bậc ${t} · đấu với ${escapeHtml(od.name)}</small>`;
+      orb.innerHTML = `<span class="rvbig">${t}</span>`;
+      pod.querySelector('.rvinfo').innerHTML = `<b>Bậc ${t}</b><small>${TIERS[t].label}</small>`;
       pod.classList.add('done');
       Sound.play(t === 'S' ? 'jackpot' : 'coin');
     }, at));
+    lastAt = Math.max(lastAt, at);
   });
-  timers.push(setTimeout(close, REVEAL_MS));
+  // chỉ cho bấm khi đã hiện đủ bậc của tất cả các ván
+  timers.push(setTimeout(() => { const g = $('rvGo'); if (g) { g.disabled = false; g.textContent = '⚔ CHỌN BÓNG'; } }, lastAt + 250));
+  timers.push(setTimeout(close, Math.max(REVEAL_MS, lastAt + 1200)));
 }
+const closeReveal = () => { const el = $('rkReveal'); if (el) el.classList.remove('show'); };
+
+/** Chọn 1 trong 4 bóng cùng bậc cho ván hiện tại (hết giờ tự chọn ngẫu nhiên). */
+const DRAFT_MS = 10000;
+const DRAFT = { timer: 0, done: false };
+function openDraft(b, seat, onPick, leftMs = DRAFT_MS) {
+  let el = $('rkDraft');
+  if (!el) { el = document.createElement('div'); el.id = 'rkDraft'; document.body.appendChild(el); }
+  const r = b.r, t = b.tiers[r], opts = (b.opts && b.opts[r] && b.opts[r][seat]) || [b.balls[r][seat]];
+  const short = (html) => { const tx = String(html).replace(/<[^>]+>/g, ''); return tx.length > 96 ? tx.slice(0, 94) + '…' : tx; };
+  const pills = b.tiers.map((tt, k) => `<span class="dpill ${k === r ? 'cur' : ''} ${b.res && b.res[k] != null ? 'past' : ''}"><span class="badge sm ${tt}">${tt}</span>${b.single ? '' : `Ván ${k + 1}`}</span>`).join('');
+  el.innerHTML = `<div class="dbox">
+    <div class="dtitle">CHỌN BÓNG · ${b.single ? '' : `VÁN ${r + 1}/3 · `}BẬC ${t}</div>
+    <div class="dpills">${pills}</div>
+    <div class="dcards">${opts.map((id) => { const d = DEF_BY_ID[id] || ROSTER[0]; return `<button class="dcard" data-pick="${id}" style="--ring:${TIERS[d.tier].ring}">
+      <img src="${portraitUrl(d, 160)}" alt=""><div class="dnm"><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)}</div>
+      <div class="dult">✦ ${escapeHtml(d.ult)}</div><div class="dsk">${escapeHtml(short(d.skill))}</div>
+      <div class="dst"><span>❤ ${Math.round(d.hp)}</span><span>⚔ ${d.atk}</span><span>➤ ${d.spd}</span></div></button>`; }).join('')}</div>
+    <div class="dbar"><i id="dBar"></i></div>
+    <div class="dhint" id="dHint">Bấm để chọn · hết giờ sẽ tự chọn ngẫu nhiên</div>
+  </div>`;
+  el.classList.add('show');
+  DRAFT.done = false;
+  clearInterval(DRAFT.timer);
+  const end = performance.now() + Math.max(1500, leftMs);
+  const pick = (id) => {
+    if (DRAFT.done) return;
+    DRAFT.done = true;
+    el.querySelectorAll('.dcard').forEach((c) => c.classList.toggle('on', c.dataset.pick === id));
+    el.querySelectorAll('.dcard').forEach((c) => (c.disabled = true));
+    $('dHint').innerHTML = `✔ Đã chọn <b>${escapeHtml((DEF_BY_ID[id] || ROSTER[0]).name)}</b> · chờ đối thủ…`;
+    Sound.play('coin');
+    onPick(id);
+  };
+  el.querySelectorAll('.dcard').forEach((c) => (c.onclick = () => pick(c.dataset.pick)));
+  DRAFT.timer = setInterval(() => {
+    const left = end - performance.now();
+    const bar = $('dBar'); if (bar) bar.style.width = Math.max(0, (left / Math.max(1500, leftMs)) * 100) + '%';
+    if (left <= 0) { clearInterval(DRAFT.timer); if (!DRAFT.done) pick(opts[Math.floor(Math.random() * opts.length)]); }
+  }, 100);
+}
+/** Màn VS: đội hình hai bên sau khi chọn bóng, rồi mới đếm ngược. */
+const VS_MS = 2800;
+function showVs(b) {
+  let el = $('rkVs');
+  if (!el) { el = document.createElement('div'); el.id = 'rkVs'; document.body.appendChild(el); }
+  const myT = myTeamNow();
+  const side = (list) => list.map((o) => `<div class="vsorb" style="--ring:${TIERS[o.def.tier].ring}"><img src="${portraitUrl(o.def, 160)}" alt="">
+    <div class="vsnm"><span class="badge sm ${o.def.tier}">${o.def.tier}</span> ${escapeHtml(o.def.name)}</div>
+    <div class="vsow">${G.mine.includes(o.idx) ? '⭐ Bạn' : o.owner ? '👤 ' + escapeHtml(o.owner) : '🤖 Máy'}</div></div>`).join('');
+  const mine = G.orbs.filter((o) => o.team === myT), them = G.orbs.filter((o) => o.team !== myT);
+  el.innerHTML = `<div class="vsbox">
+    <div class="vshead">${b && !b.single ? `VÁN ${b.r + 1}/3 · ` : ''}BẬC ${b ? b.tiers[b.r] : ''}</div>
+    <div class="vsrow"><div class="vsside me"><div class="vslb">ĐỘI BẠN</div>${side(mine)}</div>
+    <div class="vsmid">VS</div>
+    <div class="vsside them"><div class="vslb">ĐỐI THỦ</div>${side(them)}</div></div></div>`;
+  el.classList.add('show');
+  Sound.play('start');
+  clearTimeout(showVs.t);
+  showVs.t = setTimeout(() => el.classList.remove('show'), VS_MS);
+}
+const closeVs = () => { clearTimeout(showVs.t); const el = $('rkVs'); if (el) el.classList.remove('show'); };
+function closeDraft() { clearInterval(DRAFT.timer); const el = $('rkDraft'); if (el) el.classList.remove('show'); }
+
 const RANK_BOT_AFTER = 10000; // tìm người 10 giây, không có → đấu máy cùng hạng
 const rankWindow = () => Math.min(1000, 100 + Math.floor((Date.now() - RANK.t0) / 1000) * 20);
 function lastMatchLine() {
@@ -8782,7 +8993,7 @@ async function startRankedBot() {
   const s = RANK.st;
   const ri = rankInfo(r.rp, s && s.challenger);
   const mul = (RANK_BOT_POWER[ri.tier] || RANK_BOT_POWER[0])[1];
-  RANK.series = rankSeriesNew();
+  RANK.series = rankSeriesNew(2, 2, false, [unlockedIds(), null]);
   RANK.botMul = mul;
   RANK.cur = { id: r.id, bot: true, oppName: r.bot_name || fakeName, opp: '', fids: [], ok: true, reported: false, res: null,
     before: s ? { rp: s.rp, ch: !!s.challenger, plc: s.placement < s.placement_games } : null };
@@ -8791,6 +9002,18 @@ async function startRankedBot() {
 }
 /** Một ván trong loạt Bo3 với máy: 2 bên nhận bóng ngẫu nhiên cùng bậc của ván đó. */
 function rankedBotRound() {
+  const b = RANK.series, c = RANK.cur;
+  if (!b || !c || !c.bot) return;
+  $('victory').classList.remove('show');
+  showView('arena');
+  const draft = () => openDraft(b, 0, (id) => {
+    b.balls[b.r][0] = id;
+    const o = b.opts[b.r][1]; b.balls[b.r][1] = o[Math.floor(Math.random() * o.length)];
+    setTimeout(() => { closeDraft(); startBotRound(); }, 500);
+  });
+  if (b.r === 0) rankReveal(b, draft); else draft();
+}
+function startBotRound() {
   const b = RANK.series, c = RANK.cur;
   if (!b || !c || !c.bot) return;
   Sound.ensure();
@@ -8809,8 +9032,7 @@ function rankedBotRound() {
     if (me) G.dirs[1] = [me.x - o.x, me.y - o.y];
   }
   G.rankedId = c.id;
-  if (b.r === 0) { G.countEnd += REVEAL_MS; rankReveal(b); }
-  else toast('🏆 ' + seriesLabel(b));
+  G.countEnd += VS_MS; showVs(b);
 }
 
 // ----- trong trận -----

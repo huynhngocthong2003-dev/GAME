@@ -1,5 +1,12 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Chọn 1 trong 4 bóng · màn VS · hoàn Vàng theo bậc · nhiệm vụ mới] – 2026-11-30
+- **Xếp Hạng & phòng bạn bè**: mỗi ván chọn **1 trong 4 bóng cùng bậc**, lấy từ **bóng người chơi sở hữu** (máy dùng mọi bóng); bậc của từng ván chỉ lấy trong những bậc mà mọi người chơi đều có bóng. 10 giây để chọn, hết giờ tự chọn ngẫu nhiên; chủ phòng chờ mọi người chọn xong.
+- Màn báo bậc đầu loạt: phải hiện đủ bậc của cả 3 ván mới bấm được "⚔ Chọn bóng".
+- **Màn VS**: chọn xong hiện đội hình hai bên (Đội bạn – Đối thủ) ~2,8 giây rồi mới đếm ngược.
+- **Quay trùng bóng hoàn Vàng theo bậc**: S +120 · A +100 · B +80 · C +60 · D +40 (trước đây mọi bậc +40).
+- **Nhiệm vụ mới**: ngày – Hạ gục 5 đối thủ, Gây 1.500 sát thương, Đánh 1 loạt Xếp Hạng; tuần – Thắng 2 loạt Xếp Hạng, Đánh 2 loạt với bạn bè, Tung 60 chiêu; tháng – Thắng 10 loạt Xếp Hạng, Mở khóa 1 bóng bậc S, Hạ gục 100 đối thủ. Đổi tên "Vòng May Mắn" → "Vòng Quay Định Mệnh". Quà tân thủ vẫn tính theo 4 nhiệm vụ ngày cơ bản. Tiến độ nhiệm vụ lưu cùng bản lưu tài khoản.
+
 ## [Đấu Trường Quả Cầu Anime – Quay 10 lần tỉ lệ cao hơn] – 2026-11-30
 - **Quay 10 lần**: tỉ lệ bậc A trở lên cao hơn một chút – S 5% → **7%**, A 10% → **14%** (B 21%, C 28%, D 30%). Quay lẻ giữ nguyên S 5% · A 10% · B 20% · C 30% · D 35%. Tỉ lệ hiện ở Cửa hàng và trên nút quay.
 
