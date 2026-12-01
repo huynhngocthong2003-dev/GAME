@@ -1359,6 +1359,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
     <p class="hint" style="text-align:left">Tiến độ (vàng, quả bóng đã mở) được lưu tự động trên trình duyệt này.</p>
     <label class="chk"><input type="checkbox" id="chkWake"> ☀ Giữ màn hình sáng khi chơi</label>
     <div class="hint" id="wakeNote" style="text-align:left;margin:-4px 0 8px 26px"></div>
+    <div class="row" style="justify-content:flex-start;align-items:center;gap:8px;margin:4px 0">🎨 Đồ hoạ <select id="selGfx" class="input" style="flex:1;max-width:240px"><option value="auto">Tự động (khuyên dùng)</option><option value="high">Đẹp (máy mạnh)</option><option value="low">Mượt (máy yếu, đỡ giật)</option></select></div>
     <div id="devTools" hidden>
       <div class="warn">🧪 Công cụ thử nghiệm – chỉ hiện khi mở link có <b>?dev</b>, không có ở bản chơi thật.</div>
       <div class="row"><button class="btn gold" id="btnGold100">+100 Vàng (thử nghiệm)</button></div>
@@ -5986,7 +5987,8 @@ function stepFx(dt) {
     if (p.kind === 'dot' || p.kind === 'flame' || p.kind === 'streak' || p.kind === 'cos') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 3; p.vy *= 1 - dt * 3; }
   }
   G.particles = G.particles.filter((p) => p.life > 0);
-  if (G.particles.length > PARTICLE_CAP) G.particles.splice(0, G.particles.length - PARTICLE_CAP); // giới hạn hạt cho máy yếu
+  const cap = gfxLow() ? PARTICLE_CAP >> 1 : PARTICLE_CAP;
+  if (G.particles.length > cap) G.particles.splice(0, G.particles.length - cap); // giới hạn hạt cho máy yếu
   for (const s of G.slashes) s.life -= dt;
   G.slashes = G.slashes.filter((s) => s.life > 0);
   for (const b of G.bolts) b.life -= dt;
@@ -6005,6 +6007,31 @@ function stepFx(dt) {
 // ---------------------------------------------------------------------
 const canvas = document.getElementById('arena');
 const ctx = canvas.getContext('2d');
+// ----- CHẤT LƯỢNG ĐỒ HOẠ: Tự động (máy giật → hạ độ phân giải, tắt bóng mờ & bớt hạt) · Đẹp · Mượt -----
+const GFX_DPR = [2, 1.5, 1.25, 1];
+const GFX = { mode: 'auto', lvl: 0, n: 0, sum: 0, good: 0 };
+try { GFX.mode = ['auto', 'high', 'low'].includes(localStorage.getItem('orbGfx')) ? localStorage.getItem('orbGfx') : 'auto'; GFX.lvl = Math.min(GFX_DPR.length - 1, Math.max(0, +localStorage.getItem('orbGfxLvl') || 0)); } catch { /* bỏ qua */ }
+const gfxLow = () => GFX.mode === 'low' || (GFX.mode === 'auto' && GFX.lvl >= 2);
+function gfxDpr() {
+  const d = window.devicePixelRatio || 1;
+  return GFX.mode === 'high' ? Math.min(d, 2.5) : GFX.mode === 'low' ? Math.min(d, 1) : Math.min(d, GFX_DPR[GFX.lvl]);
+}
+/** Đo tốc độ khung hình khi đang đấu; chậm (< 42 khung/giây) → hạ chất lượng một bậc, mượt lâu → nâng lại. */
+function gfxSample(ms) {
+  if (GFX.mode !== 'auto' || ms > 250) return;
+  GFX.n++; GFX.sum += ms;
+  if (GFX.sum < 2000) return;
+  const fps = (GFX.n * 1000) / GFX.sum;
+  GFX.n = 0; GFX.sum = 0;
+  let ch = 0;
+  if (fps < 42 && GFX.lvl < GFX_DPR.length - 1) { GFX.lvl++; GFX.good = 0; ch = 1; }
+  else if (fps > 57 && GFX.lvl > 0) { if (++GFX.good >= 5) { GFX.good = 0; GFX.lvl--; ch = 1; } }
+  else GFX.good = 0;
+  if (ch) { try { localStorage.setItem('orbGfxLvl', String(GFX.lvl)); } catch { /* bỏ qua */ } resize(); }
+}
+// chế độ nhẹ: bỏ hiệu ứng bóng mờ (shadowBlur – rất tốn trên điện thoại) cho khung đấu
+{ const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+  if (d && d.set) Object.defineProperty(ctx, 'shadowBlur', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, gfxLow() ? 0 : v); } }); }
 let scale = 1;
 
 /** Nền tĩnh vẽ sẵn một lần (tiết kiệm hiệu năng). */
@@ -7007,6 +7034,7 @@ const FIXED = 1 / 120;
 const COUNT_MS = 5000; // thời gian chọn hướng xuất phát trước trận
 let acc = 0, lastT = performance.now(), hudTimer = 0, lastCountN = 0;
 function frame(now) {
+  if (UI.view === 'arena' && G.phase === 'run' && !G.paused) gfxSample(now - lastT);
   const realDt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
   // đếm ngược 5 giây (chọn hướng) rồi cùng xuất phát
@@ -7962,11 +7990,11 @@ function updateHud() {
     const fam = o.def.splitOnHit ? G.orbs.filter((x) => (x.family || x) === o && x.alive) : null;
     const hpNow = fam ? fam.reduce((a, x) => a + x.hp, 0) : o.hp, hpMax = fam ? Math.max(baseHpOf(o.def), Math.round(fam.reduce((a, x) => a + x.maxHp, 0))) : o.maxHp;
     const famAlive = fam ? fam.length > 0 : o.alive;
-    const pct = Math.min(100, (hpNow / hpMax) * 100);
-    h.fill.style.width = pct + '%';
-    h.ghost.style.width = pct + '%';
-    h.val.textContent = `${Math.ceil(hpNow)} / ${hpMax}` + (fam && fam.length > 1 ? ` · ×${fam.length}` : '') + (o.barrier > 0 ? ` (+${Math.ceil(o.barrier)}🛡)` : '');
-    h.root.classList.toggle('dead', !famAlive);
+    const pct = Math.round(Math.min(100, (hpNow / hpMax) * 100) * 10) / 10;
+    if (h._p !== pct) { h._p = pct; h.fill.style.width = pct + '%'; h.ghost.style.width = pct + '%'; }
+    const vt = `${Math.ceil(hpNow)} / ${hpMax}` + (fam && fam.length > 1 ? ` · ×${fam.length}` : '') + (o.barrier > 0 ? ` (+${Math.ceil(o.barrier)}🛡)` : '');
+    if (h._v !== vt) { h._v = vt; h.val.textContent = vt; }
+    if (h._d !== !famAlive) { h._d = !famAlive; h.root.classList.toggle('dead', !famAlive); }
     const s = [];
     if (!famAlive) s.push('💀 Bị hạ gục');
     else if (!o.alive) s.push(`🟢 Còn ${fam.length} slime`);
@@ -7980,7 +8008,8 @@ function updateHud() {
       if (G.time < o.chargeUntil) s.push('⚡ Tụ lực');
     }
     s.push(`⚔ ${Math.round(o.stats.dmg)} · ✦ ${o.stats.skills}`);
-    h.st.textContent = s.join('  ');
+    const st = s.join('  ');
+    if (h._s !== st) { h._s = st; h.st.textContent = st; }
   });
 }
 
@@ -9511,9 +9540,11 @@ function renderOnline() {
 function resize() {
   const wrap = $('arenaWrap');
   const size = wrap.clientWidth;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  canvas.width = Math.round(size * dpr);
-  canvas.height = Math.round(size * dpr);
+  const dpr = gfxDpr();
+  const w = Math.round(size * dpr);
+  if (canvas.width === w && canvas.height === w) return;
+  canvas.width = w;
+  canvas.height = w;
   scale = canvas.width / W;
 }
 window.addEventListener('resize', resize);
@@ -12047,6 +12078,13 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pointerdown', () => wakeOn(), { passive: true });
 wakeOn();
 $('chkWake').checked = Save.wake;
+$('selGfx').value = GFX.mode;
+$('selGfx').onchange = (e) => {
+  GFX.mode = e.target.value; GFX.lvl = 0; GFX.n = 0; GFX.sum = 0;
+  try { localStorage.setItem('orbGfx', GFX.mode); localStorage.setItem('orbGfxLvl', '0'); } catch { /* bỏ qua */ }
+  resize();
+  toast(GFX.mode === 'low' ? '🎨 Đồ hoạ: Mượt – giảm độ nét & hiệu ứng để đỡ giật' : GFX.mode === 'high' ? '🎨 Đồ hoạ: Đẹp – nét nhất (máy yếu có thể giật)' : '🎨 Đồ hoạ: Tự động – game tự giảm chất lượng khi máy bị giật');
+};
 $('wakeNote').textContent = WAKE.supported ? 'Màn hình không tự tắt khi đang mở game.' : 'Trình duyệt này chưa hỗ trợ – hãy tăng thời gian "Tự động khóa" trong cài đặt điện thoại.';
 $('chkWake').onchange = (e) => {
   Save.wake = e.target.checked; persist();

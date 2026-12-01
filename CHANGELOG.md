@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – tối ưu đỡ giật (2026-12-01)
+- Đồ hoạ **Tự động**: khi đang đấu mà máy chạy dưới 42 khung/giây, game tự hạ độ phân giải khung đấu (2 → 1,5 → 1,25 → 1) rồi tắt bóng mờ và bớt hạt hiệu ứng. Mượt trở lại lâu thì nâng chất lượng lên dần. Mức đã học được ghi nhớ cho lần sau.
+- Cài đặt → 🎨 Đồ hoạ: Tự động / Đẹp (máy mạnh) / Mượt (máy yếu).
+- Thanh máu (HUD) chỉ cập nhật khi số liệu thay đổi, giúp trình duyệt bớt tính lại bố cục 12 lần mỗi giây. Khung đấu không bị tạo lại khi kích thước không đổi.
+- Đo trên máy giả lập yếu (CPU chậm 4 lần): 4v4 tăng từ 9,5 lên 15 khung/giây, Hỗn Chiến tăng từ 9,8 lên 32,5 khung/giây.
+
 ## Đấu Trường – rà lỗi & bỏ phần trùng (2026-12-01)
 - Phòng Chờ: bỏ nút "📋 Sao chép lời mời" ở đầu phòng (trùng với nút trong bảng ＋ Mời người chơi).
 - Kho Bóng: bộ lọc thứ hai đổi "Tất cả" → "🎴 Mọi bóng" để không trùng với bộ lọc cấp.
