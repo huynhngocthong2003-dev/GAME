@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Vua Slime lớn lại nhanh hơn (2026-12-01)
+- Slime con lớn lại sau **4 giây** (trước 5 giây).
+- Mô phỏng 1v1 với bậc S: tỉ lệ thắng trung bình của Vua Slime 73% → 86%. Đổi Trọng Lực 0% → 70%, Ma Vương Slime Lam 40% → 95%; Thánh Hỏa Thanh Tẩy và Thu Hẹp Lãnh Địa vẫn 0%.
+
 ## Đấu Trường – Vua Slime: Thân Phân Tán (2026-12-01)
 - Vua Slime thêm **Thân Phân Tán**: slime con nhận sát thương kỹ năng và thiêu đốt theo kích thước của nó (½ thân → ½ sát thương, tối thiểu 30%). Đòn diện rộng trúng cả đàn không còn nhân lên theo số slime; va chạm giữ nguyên.
 - Mô phỏng 1v1 với bậc S, tỉ lệ thắng của Vua Slime (trước → sau):
