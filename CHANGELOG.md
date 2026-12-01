@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Quà ra mắt 1 quả cầu S qua hòm thư · Cửa Hàng mục "Tất cả"
+- Hòm thư hỗ trợ thư đính kèm **1 quả cầu ngẫu nhiên**: máy chủ chọn bóng người chơi chưa có và thêm vào tài khoản; đủ hết → 190 Tinh Tú. Hiện bóng nhận được ngay khi bấm Nhận quà.
+- `supabase/dau-truong-qua-ra-mat-s.sql`: gửi thư **🎁 Quà ra mắt: 1 quả cầu bậc S** cho toàn bộ tài khoản (và tài khoản mới tới 31/01/2027), hạn 30 ngày, không gửi trùng.
+- Cửa Hàng mở mục **Tất cả** đầu tiên, **Vé Triệu Hồi** nổi bật trên cùng (mua 1 / 10 vé, quay ngay).
+
 ## Đấu Trường – Túi Đồ, đổi ảnh đại diện & khung
 - Nút **🎒 Túi Đồ** trên thanh trên cùng: tab Vật phẩm (Vàng, Tinh Tú, Vé, Lõi, Đá, Thẻ Bùa, Đá Đổi Hệ, Bình Hồi Sinh – kèm công dụng, nút Quay, bật/tắt tự dùng), Mảnh bóng (tiến độ mở khoá / lên sao, bấm để mở thẻ bóng), Ngoại trang (đã sở hữu, trang bị nhanh).
 - **Đổi ảnh đại diện & khung**: chọn ảnh từ bóng đang sở hữu (hoặc theo bóng trang bị) và khung viền đã mua (mua ngay khung chưa có). Mở từ Hồ sơ (nút 🖼 Đổi trên ảnh) hoặc Túi Đồ.

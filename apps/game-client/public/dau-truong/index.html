@@ -878,6 +878,12 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .avaopt small { font-size: 10.5px; line-height: 1.2; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .avaopt.on { border-color: #facc15; background: rgba(250,204,21,.12); } .avauto { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: rgba(255,255,255,.08); }
   .avatarwrap { position: relative; } .avaedit { position: absolute; bottom: -4px; right: -4px; padding: 3px 8px; font-size: 12px; }
+  .tickethero { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px; border-radius: 16px; margin-bottom: 14px;
+    background: linear-gradient(100deg, rgba(245,158,11,.35), rgba(124,58,237,.35)); border: 2px solid #facc15; box-shadow: 0 0 22px rgba(250,204,21,.3); }
+  .tickethero .thic { font-size: 46px; filter: drop-shadow(0 0 10px #facc15); animation: thbob 2s ease-in-out infinite; }
+  @keyframes thbob { 50% { transform: translateY(-4px) rotate(-6deg); } }
+  .tickethero .thtx { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 3px; } .tickethero .thtx b { font-size: 19px; color: #fde68a; } .tickethero .thtx small { color: #f5f3ff; font-size: 13px; }
+  .tickethero .thbtn { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -8591,7 +8597,15 @@ $('restoreModal').addEventListener('click', (e) => {
 // ---------------------------------------------------------------------
 const MAIL = { list: [], open: null, busy: false, lastNew: 0, loaded: false };
 const MAIL_ICON = { gift: '🎁', system: '📢', event: '🎪', ranking: '🏆' };
-const mailClaimable = (m) => m.gold > 0 && !m.claimed_at && !(m.expires_at && new Date(m.expires_at) < new Date());
+const mailHasBall = (m) => Array.isArray(m.ball_pool) && m.ball_pool.length > 0;
+const mailHasGift = (m) => m.gold > 0 || mailHasBall(m);
+const mailClaimable = (m) => mailHasGift(m) && !m.claimed_at && !(m.expires_at && new Date(m.expires_at) < new Date());
+/** Mô tả bóng đính kèm thư: bậc của danh sách (vd tất cả bậc S) hoặc bóng đã nhận. */
+function mailBallTxt(m) {
+  if (m.gift_ball && DEF_BY_ID[m.gift_ball]) return `🎉 ${DEF_BY_ID[m.gift_ball].name}`;
+  const ts = [...new Set(m.ball_pool.map((id) => DEF_BY_ID[id] && DEF_BY_ID[id].tier).filter(Boolean))];
+  return `🎲 1 quả cầu ${ts.length === 1 ? 'bậc ' + ts[0] : ''} ngẫu nhiên`;
+}
 const mailNew = (m) => !m.read_at || mailClaimable(m);
 
 async function loadMail() {
@@ -8599,8 +8613,10 @@ async function loadMail() {
   const sb = await getSb();
   if (!sb) return;
   try {
-    const { data, error } = await sb.from('orb_mail').select('id, kind, title, body, gold, created_at, expires_at, read_at, claimed_at, hidden_at')
-      .is('hidden_at', null).order('created_at', { ascending: false }).limit(100);
+    const q = (cols) => sb.from('orb_mail').select(cols).is('hidden_at', null).order('created_at', { ascending: false }).limit(100);
+    let { data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, created_at, expires_at, read_at, claimed_at, hidden_at');
+    // máy chủ chưa chạy SQL quà bóng → đọc kiểu cũ
+    if (error) ({ data, error } = await q('id, kind, title, body, gold, created_at, expires_at, read_at, claimed_at, hidden_at'));
     if (error) throw error;
     const before = new Set(MAIL.list.map((m) => m.id));
     MAIL.list = data || [];
@@ -8647,11 +8663,11 @@ function renderMail() {
       <div class="mailhead"><span class="mic">${MAIL_ICON[m.kind] || '✉'}</span><div><h3 style="margin:0;text-transform:none;letter-spacing:0;color:var(--text);font-size:18px">${escapeHtml(m.title)}</h3>
         <div class="fst">${new Date(m.created_at).toLocaleString('vi-VN')}${exp ? ' · hết hạn ' + exp.toLocaleDateString('vi-VN') : ''}</div></div></div>
       <div class="mailtext">${escapeHtml(m.body || '').replace(/\n/g, '<br>') || '<span class="fst">(Không có nội dung)</span>'}</div>
-      ${m.gold > 0 ? `<div class="attach"><span>Quà đính kèm</span><div class="att">💰 <b>${m.gold.toLocaleString('vi-VN')}</b> Vàng</div>
+      ${mailHasGift(m) ? `<div class="attach"><span>Quà đính kèm</span>${m.gold > 0 ? `<div class="att">💰 <b>${m.gold.toLocaleString('vi-VN')}</b> Vàng</div>` : ''}${mailHasBall(m) ? `<div class="att">${mailBallTxt(m)}</div>` : ''}
         ${m.claimed_at ? `<div class="st ok">✔ Đã nhận lúc ${new Date(m.claimed_at).toLocaleString('vi-VN')}</div>` : mailClaimable(m) ? '' : '<div class="st wait">⌛ Đã hết hạn</div>'}</div>` : ''}
       <div class="row" style="justify-content:center;margin-top:12px">
         ${mailClaimable(m) ? `<button class="btn gold" data-mail="claim" data-id="${m.id}">🎁 Nhận quà</button>` : ''}
-        ${m.claimed_at || m.gold === 0 ? `<button class="btn ghost sm" data-mail="hide" data-id="${m.id}">🗑 Xoá thư</button>` : ''}
+        ${m.claimed_at || !mailHasGift(m) ? `<button class="btn ghost sm" data-mail="hide" data-id="${m.id}">🗑 Xoá thư</button>` : ''}
       </div>`;
     return;
   }
@@ -8663,7 +8679,7 @@ function renderMail() {
     <div class="maillist">${MAIL.list.length ? MAIL.list.map((m) => `<button class="mitem${mailNew(m) ? ' new' : ''}" data-mail="open" data-id="${m.id}">
         <span class="mic">${MAIL_ICON[m.kind] || '✉'}</span>
         <span class="mtxt"><b>${escapeHtml(m.title)}</b><span class="fst">${timeAgo(m.created_at)}</span></span>
-        ${m.gold > 0 ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '💰'} ${m.gold.toLocaleString('vi-VN')}</span>` : ''}
+        ${m.gold > 0 ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '💰'} ${m.gold.toLocaleString('vi-VN')}</span>` : ''}${mailHasBall(m) ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '🎲'} Bóng</span>` : ''}
         ${!m.read_at ? '<span class="mdot"></span>' : ''}</button>`).join('') : '<div class="empty">Hòm thư trống.</div>'}</div>`;
 }
 
@@ -8702,7 +8718,16 @@ async function claimMail(ids) {
       if (d.ok) {
         Save.gold = d.gold; ACC.ver = d.version; ACC.at = Date.now(); ACC.state = 'synced';
         total += d.added; got++;
-        items.push({ kind: 'gold', amount: d.added, label: m ? m.title : '' });
+        if (d.added > 0) items.push({ kind: 'gold', amount: d.added, label: m ? m.title : '' });
+        // quà bóng: máy chủ đã thêm vào bản lưu tài khoản – cập nhật bản trên máy cho khớp
+        if (d.ball && DEF_BY_ID[d.ball]) {
+          if (!Save.unlocked.includes(d.ball)) { Save.unlocked.push(d.ball); questProgress('unlocks'); if (DEF_BY_ID[d.ball].tier === 'S') questProgress('unlockS'); }
+          const bd = DEF_BY_ID[d.ball];
+          items.push({ kind: 'ball', icon: `<img src="${portraitUrl(bd, 120)}" width="60" height="60" alt="">`, name: `${bd.name} · Cấp ${bd.tier}`, label: m ? m.title : '' });
+          if (m) m.gift_ball = d.ball;
+          Sound.play('jackpot');
+        }
+        if (Number.isFinite(d.stars)) { Save.stars = d.stars; items.push({ kind: 'item', icon: '⭐', name: '+190 Tinh Tú (đã có đủ bóng bậc S)', label: m ? m.title : '' }); }
         if (m) { m.claimed_at = new Date().toISOString(); m.read_at = m.read_at || m.claimed_at; }
       } else if (d.reason === 'claimed' && m) m.claimed_at = m.claimed_at || new Date().toISOString();
       else if (d.reason === 'expired') err = 'Có thư đã hết hạn.';
@@ -8712,9 +8737,9 @@ async function claimMail(ids) {
   finally {
     MAIL.busy = false;
     writeLocal();
-    renderGold(total); renderAccountBits(); renderPage();
+    renderGold(total); renderStars(); renderRoster(); renderAccountBits(); renderPage();
     renderMail(); renderMailBadge();
-    if (items.length) showRewardReveal(items, got > 1 ? `Đã nhận ${got} phần quà · tổng +${total.toLocaleString('vi-VN')} Vàng` : '');
+    if (items.length) showRewardReveal(items, got > 1 ? `Đã nhận ${got} phần quà${total ? ` · tổng +${total.toLocaleString('vi-VN')} Vàng` : ''}` : '');
     if (err) toast('⚠ ' + escapeHtml(err));
     loadMail();
   }
@@ -10394,6 +10419,7 @@ document.addEventListener('click', (e) => {
 
 // ----- CỬA HÀNG TRỰC TUYẾN: Ngoại Trang · Chợ Mảnh · Bổ Trợ Chiến Thuật · Nâng Cấp & Tài Nguyên · Nạp (khoá) -----
 const SHOP_TABS = [
+  { k: 'all', icon: '🛍', name: 'Tất cả' },
   { k: 'cos', icon: '✨', name: 'Ngoại Trang' },
   { k: 'shard', icon: '🧩', name: 'Chợ Mảnh' },
   { k: 'tac', icon: '🎒', name: 'Bổ Trợ Chiến Thuật' },
@@ -10463,10 +10489,21 @@ function shopTopHtml() {
     <div class="shgrid">${[[300, '29.000đ'], [980, '89.000đ'], [2050, '179.000đ']].map(([n, p]) => `<div class="shitem lockitem"><div class="shico">⭐</div><div class="shnm">${n.toLocaleString('vi-VN')} Tinh Tú</div><div class="shsub">${p}</div><div class="shact"><button class="btn sm" disabled>🔒 Sắp ra mắt</button></div></div>`).join('')}</div>
     <div class="hint" style="text-align:left">🔒 Chưa mở thanh toán. Hiện có thể nhận Tinh Tú miễn phí: bóng trùng khi quay, mảnh dư, nhiệm vụ tuần ⭐ Thử thách, thưởng mùa Xếp Hạng, sự kiện.</div></div>`;
 }
+/** Mục Tất cả: Vé Triệu Hồi nổi bật trên cùng, rồi lần lượt mọi mục. */
+function shopAllHtml() {
+  ecoInit();
+  const tk = RES_SHOP.find((x) => x.id === 'ticket'), pk = BUNDLES.find((x) => x.id === 'b_tk10');
+  return `<div class="shsec tickethero">
+      <div class="thic">🎫</div>
+      <div class="thtx"><b>Vé Triệu Hồi</b><small>Dùng để quay Vòng Quay Định Mệnh – nơi nhận bóng mới. Mua bằng Vàng, <b>không giới hạn</b>. Đang có: <b>${Save.items.ticket}</b> vé.</small></div>
+      <div class="thbtn"><button class="btn gold" data-res="ticket">💰 ${tk.gold} · 1 Vé</button><button class="btn gold" data-res="b_tk10">💰 ${pk.gold} · 10 Vé</button><button class="btn sm" data-wheel="1">🎡 Quay ngay</button></div>
+    </div>
+    ${shopShardHtml()}${shopTacHtml()}${shopResHtml()}${shopCosHtml()}${shopTopHtml()}`;
+}
 function renderShop() {
   ecoInit();
-  const tab = UI.shopTab || 'cos';
-  const body = { cos: shopCosHtml, shard: shopShardHtml, tac: shopTacHtml, res: shopResHtml, top: shopTopHtml }[tab]();
+  const tab = UI.shopTab || 'all';
+  const body = { all: shopAllHtml, cos: shopCosHtml, shard: shopShardHtml, tac: shopTacHtml, res: shopResHtml, top: shopTopHtml }[tab]();
   $('pg-shop').innerHTML = `<div class="shopwrap">
     <h2 class="pgtitle shoptitle"><button class="btn sm" data-go="home">←</button> ${svgIcon('shop', 'gi ttl')} Cửa Hàng Trực Tuyến</h2>
     <div class="box summonbar">
