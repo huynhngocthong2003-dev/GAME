@@ -1,7 +1,7 @@
 # Changelog
 
 ## Đấu Trường – Chiến Binh Hoá Khổng Lồ mạnh hơn khi hoá thân
-- Dạng người yếu ngang bậc B (máu 270, công 12); hoá thân mới mạnh: thời gian 10 giây, mọi đòn mạnh hơn 40%, va chạm ×1,8, hồi 20% máu, Dậm Đất mỗi 0,9 giây (12 sát thương + hất văng).
+- Dạng người yếu ngang bậc B (máu 270, công 12); hoá thân mới mạnh: thời gian 5 giây, mọi đòn mạnh hơn 40%, va chạm ×1,8, hồi 20% máu, Dậm Đất mỗi 0,9 giây (12 sát thương + hất văng).
 
 ## Đấu Trường – 5 bóng mới: trinh sát diệt khổng lồ (thiết kế nguyên bản)
 - S **Binh Trưởng Dây Móc**: không lăn như bóng thường – cứ ~1 giây móc 2 dây vào một bức tường bất kỳ rồi đu theo dây. Chiêu *Song Móc Xoáy Lưng*: móc tường sau đối thủ, đu ra sau lưng, xoáy chém 3 nhát chí mạng (26 mỗi nhát). *Móc Dây Né Chiêu* (bị động): trúng sát thương kỹ năng thì đu dây sang tường né trọn đòn (hồi 5 giây).
