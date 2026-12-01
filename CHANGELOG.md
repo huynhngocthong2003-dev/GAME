@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Bộ biểu tượng mới] – 2026-12-01
+- Thay emoji bằng **bộ icon SVG riêng** cùng phong cách (nét vàng ánh kim, viền tối, đổ bóng): thanh dưới (Sảnh – lâu đài, Phòng đấu – kiếm chéo, Bạn bè, Bộ sưu tập – ba quả cầu, Hồ sơ – khiên), Hòm thư (phong bì dấu sáp), Cài đặt (bánh răng), túi Vàng (đồng xu), Cửa hàng (rương báu), Câu Cá. Mục đang chọn ở thanh dưới phát sáng vàng, mục khác dịu màu.
+
 ## [Đấu Trường Quả Cầu Anime – Gỡ chế độ Càn Quét Vô Tận] – 2026-11-30
 - Gỡ bỏ hoàn toàn chế độ 🌌 Càn Quét Vô Tận (nút ở Sảnh, lựa chọn ở Phòng Chờ và toàn bộ mã) theo yêu cầu chủ game. Các thay đổi khác giữ nguyên.
 
