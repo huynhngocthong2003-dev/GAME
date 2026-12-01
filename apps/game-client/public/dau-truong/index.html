@@ -1832,17 +1832,17 @@ const ROSTER = [
   {
     id: 'titanshifter', tier: 'S', titan: true, name: 'Chiến Binh Hoá Khổng Lồ', inspire: 'Thiếu niên hoá thân khổng lồ (nguyên bản)', glyph: '⚡', color: '#f97316', color2: '#7c2d12',
     hp: 270, atk: 12, spd: 235, cd: 15, ult: 'Hoá Thân Khổng Lồ',
-    skill: 'Dạng người yếu (ngang bóng bậc B) – chỉ thật sự mạnh khi hoá thân. <b>Hoá Thân Khổng Lồ</b>: sét giáng xuống, hoá khổng lồ trong <b>5 giây</b> – <b>to gần nửa sân</b>, nhận ít hơn 60% sát thương, <b>mọi đòn mạnh hơn 40%</b>, va chạm mạnh ×1,8, hồi 20% máu, <b>dậm đất</b> mỗi 0,9 giây (12 sát thương + hất văng địch quanh chân); lúc hoá thân đẩy lùi mọi địch quanh thân và gây 22 sát thương. Chỉ hoá thân được <b>tối đa 3 lần mỗi trận</b> – hết lượt thì chiêu chỉ còn cú <b>Đấm Liều</b> (10 sát thương quanh thân). <b>Ý Chí Bất Khuất</b> (bị động): lần đầu máu dưới 30% tự hoá thân ngay nếu còn lượt.',
+    skill: 'Dạng người yếu (ngang bóng bậc B) – chỉ thật sự mạnh khi hoá thân. <b>Hoá Thân Khổng Lồ</b>: sét giáng xuống, hoá khổng lồ trong <b>5 giây</b> – <b>to gần nửa sân</b>, nhận ít hơn 60% sát thương, <b>mọi đòn mạnh hơn 40%</b>, va chạm mạnh ×1,8, hồi 20% máu, <b>dậm đất</b> mỗi 0,9 giây (12 sát thương + hất văng địch quanh chân); lúc hoá thân đẩy lùi mọi địch quanh thân và gây 22 sát thương. Chỉ hoá thân được <b>sau giây 20</b> của trận và <b>tối đa 3 lần mỗi trận</b> – hết lượt thì chiêu chỉ còn cú <b>Đấm Liều</b> (10 sát thương quanh thân). <b>Ý Chí Bất Khuất</b> (bị động): lần đầu máu dưới 30% tự hoá thân ngay nếu còn lượt (sau giây 20).',
     cast(o) {
-      if ((o.data.shifts || 0) < TITAN_MAX) { titanShift(o); return; }
-      // hết lượt hoá thân: chỉ còn cú đấm dạng người
+      if ((o.data.shifts || 0) < TITAN_MAX && G.time >= TITAN_AFTER) { titanShift(o); return; }
+      // chưa tới giây 20 hoặc hết lượt hoá thân: chỉ còn cú đấm dạng người
       const t = nearestEnemy(o);
       if (t) { const a = Math.atan2(t.y - o.y, t.x - o.x); o.vx = Math.cos(a) * 560; o.vy = Math.sin(a) * 560; }
       for (const e of enemiesInRange(o, o.x, o.y, 95)) { dealDamage(e, 10, o, 'skill'); knock(e, o.x, o.y, 260); }
       ringFx(o.x, o.y, 95, '#fb923c', 0.3, 4); announce(o, 'Đấm Liều', true); Sound.play('slash');
     },
     update(o, dt) {
-      if (!o.data.willUsed && o.alive && o.hp < o.maxHp * 0.3 && G.time >= o.giantUntil && G.phase === 'run' && (o.data.shifts || 0) < TITAN_MAX) { o.data.willUsed = true; titanShift(o, true); }
+      if (!o.data.willUsed && o.alive && o.hp < o.maxHp * 0.3 && G.time >= o.giantUntil && G.phase === 'run' && G.time >= TITAN_AFTER && (o.data.shifts || 0) < TITAN_MAX) { o.data.willUsed = true; titanShift(o, true); }
       const on = G.time < o.giantUntil;
       // Dậm Đất Khổng Lồ: khi đang hoá thân, mỗi 0,9 giây dậm đất gây sát thương & hất văng địch quanh chân
       if (on && G.time >= (o.data.stompAt || 0)) {
@@ -4921,6 +4921,8 @@ function titanShift(o, auto) {
 const TITAN_SCALE = 3.5;
 /** Số lần hoá thân tối đa mỗi trận (gồm cả lần tự hoá thân). */
 const TITAN_MAX = 3;
+/** Chỉ được hoá thân khi trận đã qua bấy nhiêu giây. */
+const TITAN_AFTER = 20;
 /** Dạng khổng lồ: da cơ bắp đỏ, tóc dài sẫm, mắt hổ phách phát sáng, hàm răng nhe (vẽ đè lên thân). */
 function drawTitanForm(o) {
   const x = o.x, y = o.y, r = o.r, c = ctx;
