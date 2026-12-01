@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – 3 bóng triệu hồi khắc chế Vua Slime
+- Rồng Phượng Hoàng Lửa – **Thiêu Kín**: đòn lên Vua Slime ×1,5 và slime **không tách đôi**.
+- Ma Vương Bóng Tối – **Nuốt Hồn**: slime con nhận ×2,3 sát thương, mảnh từ đời tách thứ 3 bị nuốt ngay.
+- Hộ Vệ Thánh Quang – **Phong Ấn Thánh**: đòn ×2, slime bị ấn không lớn lại 8 giây; hạ 1 slime thì tia sáng đánh mọi slime cùng đàn gần đó.
+- Ma Vương Slime Lam nuốt bóng nào thì kế thừa kiểu khắc chế đó. Mô phỏng 1v1 với Vua Slime: 0% → 45–50%.
+
 ## Đấu Trường – 3 bóng triệu hồi không mở bán
 - Rồng Phượng Hoàng Lửa, Ma Vương Bóng Tối, Hộ Vệ Thánh Quang chỉ xuất hiện khi Ma Vương Slime Lam triệu hồi: bỏ khỏi vòng quay, bộ sưu tập, chọn bóng, máy và đội hình xếp hạng (còn 75 quả cầu).
 

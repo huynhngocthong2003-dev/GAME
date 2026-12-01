@@ -2901,7 +2901,7 @@ const ROSTER = [
     onSummonDeath(o, m) { aquaDevour(o, m.def); },
   },
   {
-    id: 'flamedragon', tier: 'A', myth: true, power: true, name: 'Rồng Phượng Hoàng Lửa', inspire: 'Thần thú lửa – dị giới', glyph: '🐉', color: '#f97316', color2: '#7f1d1d',
+    id: 'flamedragon', slimeCounter: 'burn', tier: 'A', myth: true, power: true, name: 'Rồng Phượng Hoàng Lửa', inspire: 'Thần thú lửa – dị giới', glyph: '🐉', color: '#f97316', color2: '#7f1d1d',
     hp: 325, atk: 14.5, spd: 248, cd: 6, ult: 'Hơi Thở Rồng',
     skill: 'Mỗi 6 giây phun <b>Hơi Thở Rồng</b> 1,2 giây thành <b>hình nón lửa</b> 260px về phía địch gần nhất: liên tục 3,5 sát thương mỗi 0,15 giây kèm thiêu đốt. Né ra khỏi hình nón là tránh được.',
     cast(o) { const t = nearestEnemy(o); if (!t) return; o.data.breathUntil = G.time + 1.2; o.data.breathT = 0; o.data.breathA = Math.atan2(t.y - o.y, t.x - o.x); announce(o, 'Hơi Thở Rồng'); Sound.play('fire'); },
@@ -2922,7 +2922,7 @@ const ROSTER = [
     },
   },
   {
-    id: 'demonlord', tier: 'A', myth: true, power: true, name: 'Ma Vương Bóng Tối', inspire: 'Ma vương hắc ám – dị giới', glyph: '😈', color: '#7c3aed', color2: '#1e1b4b',
+    id: 'demonlord', slimeCounter: 'reap', tier: 'A', myth: true, power: true, name: 'Ma Vương Bóng Tối', inspire: 'Ma vương hắc ám – dị giới', glyph: '😈', color: '#7c3aed', color2: '#1e1b4b',
     hp: 355, atk: 15, spd: 245, cd: 6, ult: 'Lãnh Địa Hắc Ám',
     skill: 'Mỗi 6 giây mở <b>Lãnh Địa Hắc Ám</b> 4 giây quanh mình (190px): địch bên trong mất 10 máu/giây, <b>gây ít hơn 20% sát thương</b>, và Ma Vương <b>hút lại 60%</b> lượng máu đó.',
     cast(o) { o.data.auraUntil = G.time + 4; o.data.auraT = 0; announce(o, 'Lãnh Địa Hắc Ám'); Sound.play('domain'); ringFx(o.x, o.y, 190, '#a78bfa', 0.5, 6); },
@@ -2942,7 +2942,7 @@ const ROSTER = [
     },
   },
   {
-    id: 'holyguard', tier: 'A', myth: true, power: true, name: 'Hộ Vệ Thánh Quang', inspire: 'Hiệp sĩ ánh sáng có cánh – dị giới', glyph: '✨', color: '#fde68a', color2: '#b45309',
+    id: 'holyguard', slimeCounter: 'seal', tier: 'A', myth: true, power: true, name: 'Hộ Vệ Thánh Quang', inspire: 'Hiệp sĩ ánh sáng có cánh – dị giới', glyph: '✨', color: '#fde68a', color2: '#b45309',
     hp: 360, atk: 14.5, spd: 240, cd: 6, ult: 'Cánh Thánh Quang',
     skill: 'Mỗi 6 giây giương <b>Cánh Thánh Quang</b>: hồi 6 máu, khiên giảm 50% sát thương trong 3 giây và đánh dấu địch gần nhất – 0,8 giây sau <b>cột sáng thánh</b> giáng xuống chỗ đánh dấu (80px): 28 sát thương và làm chậm. Né khỏi vòng sáng là tránh được.',
     cast(o) {
@@ -3893,7 +3893,7 @@ function aquaDevour(o, T) {
   const B = aquaBase();
   o.def = {
     ...B, cd: T.cd, ult: T.ult, devoured: T,
-    cast: T.cast, skillMul: (T.skillMul || 1) * 1.5, meleeMulFn: T.meleeMulFn, speedMul: T.speedMul, massMul: T.massMul, onHurt: T.onHurt, preHurt: T.preHurt, color: T.color,
+    slimeCounter: T.slimeCounter, cast: T.cast, skillMul: (T.skillMul || 1) * 1.5, meleeMulFn: T.meleeMulFn, speedMul: T.speedMul, massMul: T.massMul, onHurt: T.onHurt, preHurt: T.preHurt, color: T.color,
     drawOver(oo) { aquaTint(oo, T.color); if (T.drawOver) T.drawOver(oo); },
     update(oo, dt) { if (T.update) T.update(oo, dt); aquaUpdate(oo, dt); },
     onCollide(oo, e) { aquaSlash(oo); if (T.onCollide) T.onCollide(oo, e); },
@@ -4064,6 +4064,11 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (G.time < t.corrodeUntil) dmg *= 1.15;          // bị axit ăn mòn giáp
   if (G.time < (t.charmUntil || 0)) dmg *= 1.3;
   if (src && G.time < (src.weakUntil || 0)) dmg *= 0.8;  // bị Lãnh Địa Hắc Ám làm suy yếu       // bị Mê Hồn (Cửu Vĩ Hồ Tiên)
+  // Khắc chế Vua Slime (bóng do Ma Vương Slime Lam triệu hồi): lửa thiêu không cho tách, bóng tối nuốt mảnh nhỏ, thánh quang phong ấn lớn lại
+  const sc = src && src !== t && t.def.splitOnHit && !opts.reflected ? src.def.slimeCounter : null;
+  if (sc === 'burn') dmg *= 1.5;
+  else if (sc === 'reap' && t.gen) dmg *= 2.3;
+  else if (sc === 'seal') dmg *= 2;
   if (t.barrier > 0) {                                // lá chắn hấp thụ (Siêu Tân Tinh)
     const ab = Math.min(t.barrier, dmg);
     t.barrier -= ab; dmg -= ab;
@@ -4088,7 +4093,16 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
     floatText(t.x + rand(-10, 10), t.y - t.r, (kind === 'crit' ? '💥' : '') + Math.max(1, Math.round(dmg)), col, size);
   }
   if (t.hp <= 0.001 && t.def.onLethal && t.def.onLethal(t, src)) return dmg;
-  if (t.def.splitOnHit && t.hp > 0.001 && NET.role !== 'client') splitSlime(t);
+  if (sc === 'reap' && (t.gen || 0) >= 3 && t.hp > 0.001) { t.hp = 0; floatText(t.x, t.y - t.r - 16, 'NUỐT HỒN!', '#c084fc', 17); burst(t.x, t.y, '#7c3aed', 16, 220); }
+  if (sc === 'seal') {
+    t.purgeUntil = G.time + PURGE_SEC;
+    // Thánh quang lan toả: hạ 1 slime → tia sáng đánh mọi slime cùng đàn trong 300px (không lan tiếp)
+    if (t.hp <= 0.001 && !opts.chain) for (const e of slimeFamily(t)) if (e !== t && Math.hypot(e.x - t.x, e.y - t.y) < 300) {
+      boltFx(t.x, t.y, e.x, e.y, '#fde68a'); dealDamage(e, 10, src, 'skill', { chain: true });
+    }
+  }
+  if (sc === 'burn' && t.hp > 0.001 && Math.random() < 0.15) floatText(t.x, t.y - t.r - 16, 'THIÊU KÍN – KHÔNG TÁCH!', '#fb923c', 15);
+  if (t.def.splitOnHit && sc !== 'burn' && t.hp > 0.001 && NET.role !== 'client') splitSlime(t);
   if (src && src.def.purges && src !== t) t.purgeUntil = G.time + PURGE_SEC; // Ấn Thanh Tẩy (gắn sau khi tách)
   if (t.hp <= 0.001) kill(t, src);
   return dmg;
