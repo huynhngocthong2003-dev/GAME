@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đấu Trường Quả Cầu Anime</title>
-<meta name="description" content="Game đối kháng quả cầu anime – 75 quả cầu, Hỗn Chiến 6 người, chơi online cùng bạn bè.">
+<meta name="description" content="Game đối kháng quả cầu anime – 77 quả cầu, Hỗn Chiến 6 người, chơi online cùng bạn bè.">
 <meta name="theme-color" content="#1a0b33">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Đấu Trường">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Đấu Trường Quả Cầu Anime">
-<meta property="og:description" content="75 quả cầu · Hỗn Chiến 6 người · Chơi online cùng bạn bè">
+<meta property="og:description" content="77 quả cầu · Hỗn Chiến 6 người · Chơi online cùng bạn bè">
 <meta property="og:image" content="https://huynhngocthong2003-dev.github.io/dai-chien-cau-ca/dau-truong/og-image.png">
 <meta property="og:url" content="https://huynhngocthong2003-dev.github.io/dai-chien-cau-ca/dau-truong/">
 <meta name="twitter:card" content="summary_large_image">
@@ -1074,7 +1074,7 @@ const SFX_KIND = {
   void: ['gojo', 'nebula', 'singularity', 'gravity', 'shrinkdomain', 'invert', 'portal'],
   dark: ['sukuna', 'itachi', 'ichigo', 'phantom', 'eclipse', 'karma', 'puppet'],
   ki: ['goku', 'saitama', 'lee', 'gomu', 'wukong'],
-  blade: ['tanjiro', 'zoro', 'boomerang'],
+  blade: ['tanjiro', 'zoro', 'boomerang', 'darkblade', 'rosesword'],
   fire: ['ace', 'solar', 'meteor', 'starfall'],
   thunder: ['naruto', 'zenitsu', 'chain', 'thunder', 'magnetron', 'station', 'magnet'],
   ice: ['esdeath', 'icewall'],
@@ -1352,6 +1352,58 @@ const ROSTER = [
         Sound.play('beam'); shake(12);
       });
     },
+  },
+  // ===== Cặp kiếm sĩ (nguyên bản) – cộng hưởng khi cùng đội =====
+  {
+    id: 'darkblade', tier: 'S', name: 'Kiếm Sĩ Hắc Ảnh', inspire: 'Kiếm sĩ song kiếm (nguyên bản)', glyph: '⚔', color: '#38bdf8', color2: '#0f172a',
+    hp: 340, atk: 16, spd: 262, cd: 6.5, ult: 'Tinh Kiếm Liên Trảm',
+    skill: '<b>Tinh Kiếm Liên Trảm</b>: lao vào địch gần nhất và chém liên hoàn <b>16 nhát</b> trong 1,6 giây – mỗi nhát 5,5 sát thương lên mọi địch trong 170px quanh thân. <b>Phản Xạ Nhanh</b> (bị động): mỗi lần nảy tường tăng 25% tốc độ trong 1,5 giây. <b>Cộng hưởng</b> với Nữ Kiếm Hồng Quang cùng đội: +10% sát thương, hạ địch thì nổ lan 90px gây 8 sát thương.',
+    cast(o) {
+      const t = nearestEnemy(o);
+      if (t) { const a = Math.atan2(t.y - o.y, t.x - o.x); o.vx = Math.cos(a) * 700; o.vy = Math.sin(a) * 700; }
+      o.data.slashN = 16; o.data.slashAt = G.time;
+      announce(o, 'Tinh Kiếm Liên Trảm'); Sound.play('slash');
+    },
+    update(o, dt) {
+      bladeResonance(o, dt);
+      if (!(o.data.slashN > 0) || G.time < o.data.slashAt) return;
+      o.data.slashN--; o.data.slashAt = G.time + 0.1;
+      for (const e of enemiesInRange(o, o.x, o.y, 170)) dealDamage(e, 5.5, o, 'skill');
+      const a = rand(0, TAU);
+      slashFx(o.x + Math.cos(a) * 40, o.y + Math.sin(a) * 40, a + Math.PI / 2, 150, o.data.slashN % 2 ? '#38bdf8' : '#e2e8f0');
+      if (o.data.slashN % 4 === 0) { ringFx(o.x, o.y, 170, '#38bdf8', 0.25, 3); Sound.play('slash'); }
+    },
+    onWall(o) { o.data.quickUntil = G.time + 1.5; },
+    speedMul(o) { return G.time < (o.data.quickUntil || 0) ? 1.25 : 1; },
+    drawFx(o) { bladeAura(o); },
+  },
+  {
+    id: 'rosesword', tier: 'S', name: 'Nữ Kiếm Hồng Quang', inspire: 'Nữ kiếm sĩ kiếm mảnh (nguyên bản)', glyph: '🗡', color: '#f43f5e', color2: '#facc15',
+    hp: 320, atk: 16, spd: 270, cd: 5, ult: 'Thiểm Kích Xuyên Tâm',
+    skill: '<b>Thiểm Kích Xuyên Tâm</b>: lướt siêu tốc 0,35 giây xuyên qua mọi địch trên đường – mỗi địch nhận 32 sát thương, <b>bỏ qua 30% khiên</b> giảm sát thương. <b>Không Kích</b> (bị động): càng chạy nhanh càng mạnh – va chạm mạnh hơn tới 40% và tăng tới 15% tỉ lệ chí mạng theo tốc độ. <b>Cộng hưởng</b> với Kiếm Sĩ Hắc Ảnh cùng đội: cả hai nhận ít hơn 5% sát thương và hồi chiêu nhanh hơn 10%.',
+    cast(o) {
+      const t = nearestEnemy(o); if (!t) return;
+      const a = Math.atan2(t.y - o.y, t.x - o.x);
+      o.vx = Math.cos(a) * 1100; o.vy = Math.sin(a) * 1100;
+      o.data.dashUntil = G.time + 0.35; o.data.dashHit = new Set();
+      announce(o, 'Thiểm Kích Xuyên Tâm'); Sound.play('slash');
+    },
+    update(o, dt) {
+      bladeResonance(o, dt);
+      if (G.time >= (o.data.dashUntil || 0)) return;
+      const sp = Math.hypot(o.vx, o.vy) || 1;
+      if (sp < 1000) { o.vx *= 1000 / sp; o.vy *= 1000 / sp; }
+      for (const e of enemiesInRange(o, o.x, o.y, o.r + 28)) {
+        if (o.data.dashHit.has(e)) continue;
+        o.data.dashHit.add(e);
+        dealDamage(e, 32, o, 'skill', { pierceShield: 0.3 });
+        burst(e.x, e.y, '#fde68a', 14, 260); slashFx(e.x, e.y, Math.atan2(o.vy, o.vx), 120, '#fb7185');
+      }
+      G.particles.push({ x: o.x, y: o.y, r: o.r, life: 0.3, max: 0.3, color: '#fb7185', kind: 'after' });
+    },
+    meleeMulFn(o) { return 1 + clamp((Math.hypot(o.vx, o.vy) - 200) / 600, 0, 1) * 0.4; },
+    critFn(o) { return clamp((Math.hypot(o.vx, o.vy) - 200) / 600, 0, 1) * 0.15; },
+    drawFx(o) { bladeAura(o); },
   },
   // ===== CẤP A =====
   {
@@ -3072,8 +3124,95 @@ const Look = {
   },
 };
 
+/** Xoáy hào quang quanh bóng (kiểu ảnh minh hoạ): các nét cong nhiều màu bao ngoài viền. */
+function bladeSwirl(c, x, y, r, cols) {
+  const t = (G && G.time) || performance.now() / 1000;
+  c.save(); c.lineCap = 'round';
+  for (let k = 0; k < 16; k++) {
+    const a0 = k * 0.39 + t * 0.8, rr = r * (1.05 + (k % 3) * 0.07);
+    c.strokeStyle = cols[k % cols.length]; c.globalAlpha = 0.75; c.lineWidth = Math.max(1.5, r * (0.05 + (k % 2) * 0.03));
+    c.shadowColor = cols[0]; c.shadowBlur = r * 0.15;
+    c.beginPath(); c.arc(x, y, rr, a0, a0 + 0.45 + (k % 4) * 0.12); c.stroke();
+  }
+  c.restore();
+}
+/** Mắt anime to: tròng gradient, đồng tử, 2 đốm sáng, viền mi dày (angry: mi xếch). */
+function bladeEyes(c, x, y, r, iris, angry) {
+  for (const sd of [-1, 1]) {
+    const ex = x + sd * r * 0.3, ey = y + r * 0.04, w = r * 0.17, h = r * 0.2;
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, ey, w, h, 0, 0, TAU); c.fill();
+    const g = c.createLinearGradient(ex, ey - h, ex, ey + h); g.addColorStop(0, rgba(iris, 1, 0.55)); g.addColorStop(0.6, iris); g.addColorStop(1, rgba(iris, 1, 1.5));
+    c.fillStyle = g; c.beginPath(); c.ellipse(ex, ey + h * 0.08, w * 0.78, h * 0.86, 0, 0, TAU); c.fill();
+    c.fillStyle = '#0b1020'; c.beginPath(); c.ellipse(ex, ey + h * 0.12, w * 0.36, h * 0.44, 0, 0, TAU); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(ex - w * 0.32, ey - h * 0.3, w * 0.26, 0, TAU); c.fill();
+    c.beginPath(); c.arc(ex + w * 0.3, ey + h * 0.35, w * 0.12, 0, TAU); c.fill();
+    c.strokeStyle = '#0b1020'; c.lineWidth = Math.max(2, r * 0.065); c.lineCap = 'round';
+    c.beginPath();
+    if (angry) { c.moveTo(ex - sd * w * 1.15, ey - h * 0.55); c.lineTo(ex + sd * w * 1.05, ey - h * 1.05); }
+    else c.ellipse(ex, ey, w * 1.08, h * 1.05, 0, Math.PI * 1.1, Math.PI * 1.9);
+    c.stroke();
+  }
+}
+/** Đốm sao 4 cánh lấp lánh quanh bóng. */
+function bladeSparkles(c, x, y, r, col) {
+  const t = (G && G.time) || performance.now() / 1000;
+  c.save(); c.fillStyle = col; c.shadowColor = col; c.shadowBlur = r * 0.12;
+  for (let k = 0; k < 4; k++) {
+    const a = k * 1.7 + 0.6, d = r * (1.28 + (k % 2) * 0.12), sx = x + Math.cos(a) * d, sy = y + Math.sin(a) * d;
+    const sz = r * (0.07 + 0.04 * Math.sin(t * 4 + k * 2));
+    c.beginPath(); c.moveTo(sx, sy - sz * 2); c.quadraticCurveTo(sx, sy, sx + sz * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy + sz * 2); c.quadraticCurveTo(sx, sy, sx - sz * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy - sz * 2); c.fill();
+  }
+  c.restore();
+}
+/** Thanh kiếm lớn phát sáng (lưỡi dài, gờ giữa, chuôi + chắn tay), tâm tại (x, y), nghiêng góc ang. */
+function bladeSword(c, x, y, ang, r, { blade, edge, glow, hilt, thin = false }) {
+  const w = r * (thin ? 0.075 : 0.12), L = r * 1.4, H = r * 0.55;
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.shadowColor = glow; c.shadowBlur = r * 0.3;
+  c.fillStyle = blade; c.strokeStyle = edge; c.lineWidth = Math.max(1, r * 0.025);
+  c.beginPath(); c.moveTo(-w, H * 0.2); c.lineTo(-w, -L + w * 2); c.lineTo(0, -L); c.lineTo(w, -L + w * 2); c.lineTo(w, H * 0.2); c.closePath(); c.fill(); c.stroke();
+  c.shadowBlur = 0; c.strokeStyle = edge; c.globalAlpha = 0.8; c.lineWidth = Math.max(1, r * 0.018);
+  c.beginPath(); c.moveTo(0, H * 0.1); c.lineTo(0, -L + w * 2.5); c.stroke(); c.globalAlpha = 1;
+  c.fillStyle = hilt; c.strokeStyle = '#0b1020'; c.lineWidth = Math.max(1, r * 0.02);
+  if (thin) { c.beginPath(); c.arc(0, H * 0.25, r * 0.12, Math.PI, TAU); c.lineWidth = Math.max(1.5, r * 0.04); c.strokeStyle = hilt; c.stroke(); }
+  else { c.beginPath(); c.rect(-r * 0.24, H * 0.18, r * 0.48, r * 0.08); c.fill(); c.stroke(); }
+  c.fillStyle = hilt; c.beginPath(); c.rect(-r * 0.045, H * 0.26, r * 0.09, H * 0.6); c.fill(); c.stroke();
+  c.beginPath(); c.arc(0, H * 0.9, r * 0.07, 0, TAU); c.fill(); c.stroke();
+  c.restore();
+}
 /** Bộ nhận diện riêng của từng đấu sĩ: vẽ sau thân, trước số HP. */
 const LOOKS = {
+  darkblade(c, x, y, r) { // áo choàng đen viền lam, tóc đen có lọn bạc, mắt lam, song kiếm phát sáng bắt chéo
+    bladeSwirl(c, x, y, r, ['#38bdf8', '#1d4ed8', '#facc15', '#0f172a']);
+    Look.fillBand(c, x, y, r, '#0f172a', 0.5, 1);
+    c.strokeStyle = '#38bdf8'; c.lineWidth = Math.max(1.5, r * 0.05);
+    c.beginPath(); c.moveTo(x - r * 0.86, y + r * 0.5); c.lineTo(x + r * 0.86, y + r * 0.5); c.stroke();
+    Look.hair(c, x, y, r, '#111827', { spikes: 9, len: 0.34, line: -0.26, bangs: 5, bangLen: 0.26 });
+    c.strokeStyle = '#94a3b8'; c.lineWidth = Math.max(1.5, r * 0.05);
+    c.beginPath(); c.moveTo(x + r * 0.2, y - r * 0.42); c.lineTo(x + r * 0.27, y - r * 0.12); c.stroke();
+    bladeEyes(c, x, y, r, '#38bdf8', true);
+    bladeSparkles(c, x, y, r, '#fde68a');
+    bladeSword(c, x, y + r * 0.7, -1.1, r, { blade: '#1f2937', edge: '#94a3b8', glow: 'rgba(148,163,184,0.6)', hilt: '#475569' });
+    bladeSword(c, x, y + r * 0.7, 1.1, r, { blade: '#5eead4', edge: '#ecfeff', glow: 'rgba(45,212,191,0.95)', hilt: '#0f766e' });
+  },
+  rosesword(c, x, y, r) { // giáp trắng – đỏ viền vàng, tóc vàng bạch kim buộc đuôi cao, mắt hổ phách, kiếm mảnh phát sáng
+    bladeSwirl(c, x, y, r, ['#fb7185', '#fde68a', '#f43f5e', '#ffffff']);
+    Look.longSides(c, x, y, r, '#fcd34d', 0.75);
+    Look.fillBand(c, x, y, r, '#fff1f2', 0.5, 1);
+    c.fillStyle = '#be123c'; c.fillRect(x - r * 0.12, y + r * 0.5, r * 0.24, r * 0.5);
+    c.strokeStyle = '#facc15'; c.lineWidth = Math.max(1.5, r * 0.05);
+    c.beginPath(); c.moveTo(x - r * 0.86, y + r * 0.5); c.lineTo(x + r * 0.86, y + r * 0.5); c.stroke();
+    Look.hair(c, x, y, r, '#fcd34d', { spikes: 6, len: 0.2, line: -0.3, bangs: 4, bangLen: 0.22 });
+    c.fillStyle = '#fcd34d'; c.strokeStyle = '#d97706'; c.lineWidth = Math.max(1, r * 0.03); // đuôi tóc cao
+    c.beginPath(); c.ellipse(x + r * 0.62, y - r * 0.78, r * 0.13, r * 0.3, 0.8, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = '#e11d48'; c.beginPath(); c.arc(x + r * 0.5, y - r * 0.64, r * 0.07, 0, TAU); c.fill();
+    bladeEyes(c, x, y, r, '#d97706', false);
+    bladeSparkles(c, x, y, r, '#fecdd3');
+    c.fillStyle = 'rgba(251,113,133,0.45)'; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(x + sd * r * 0.42, y + r * 0.2, r * 0.1, r * 0.05, 0, 0, TAU); c.fill(); }
+    bladeSword(c, x - r * 0.1, y + r * 0.66, 1.05, r, { blade: '#fff7ed', edge: '#ffffff', glow: 'rgba(253,164,175,0.95)', hilt: '#facc15', thin: true });
+  },
+
+
   gojo(c, x, y, r) { // tóc trắng dựng, băng bịt mắt đen, áo cổ cao đen
     Look.fillBand(c, x, y, r, '#111827', 0.55, 1);
     Look.hair(c, x, y, r, '#f8fafc', { spikes: 8, len: 0.55, line: -0.3, bangs: 3 });
@@ -4051,6 +4190,21 @@ function heal(o, amount, silent = false) {
  * Gây sát thương. kind: 'normal' | 'crit' | 'skill' | 'burn'.
  * Áp dụng khiên, phản đòn, thống kê, số bay lên và kết liễu.
  */
+/** Cặp kiếm sĩ: đồng đội còn sống là bóng kia → cộng hưởng. */
+const BLADE_PAIR = { darkblade: 'rosesword', rosesword: 'darkblade' };
+const bladePair = (o) => { const w = BLADE_PAIR[o.def.id]; return w ? G.orbs.find((x) => x.alive && x !== o && x.team === o.team && x.def.id === w) : null; };
+/** Cộng hưởng Nữ Kiếm: cả cặp hồi chiêu nhanh hơn 10%. */
+function bladeResonance(o, dt) { if (bladePair(o)) o.cd -= dt * 0.1; }
+/** Dây kiếm khí nối cặp kiếm sĩ khi cộng hưởng. */
+function bladeAura(o) {
+  const m = bladePair(o); if (!m || o.def.id !== 'darkblade') return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(o.x, o.y, m.x, m.y); g.addColorStop(0, 'rgba(56,189,248,0.5)'); g.addColorStop(1, 'rgba(244,63,94,0.5)');
+  ctx.strokeStyle = g; ctx.lineWidth = 2.5; ctx.setLineDash([6, 10]); ctx.lineDashOffset = -G.time * 50;
+  ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(m.x, m.y); ctx.stroke(); ctx.setLineDash([]);
+  for (const [b, col] of [[o, 'rgba(56,189,248,0.7)'], [m, 'rgba(244,63,94,0.7)']]) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 5 + Math.sin(G.time * 6) * 2, 0, TAU); ctx.stroke(); }
+  ctx.restore();
+}
 const SUDDEN_AT = 90;
 const PURGE_SEC = 8; // thời gian Ấn Thanh Tẩy
 function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
@@ -4060,7 +4214,7 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (src && src.def.skillMul && (kind === 'skill' || kind === 'burn') && !opts.reflected) dmg *= src.def.skillMul;
   // ⚡ Đột Tử: sau SUDDEN_AT giây, mọi sát thương tăng dần để trận luôn kết thúc
   if (G.time > SUDDEN_AT) dmg *= 1 + (G.time - SUDDEN_AT) * 0.05;
-  if (G.time < t.shieldUntil) dmg -= Math.min(dmg * (1 - t.shieldMul), t.def.shieldAbsorbCap || Infinity); // khiên (có thể giới hạn lượng chặn mỗi đòn)
+  if (G.time < t.shieldUntil) dmg -= Math.min(dmg * (1 - t.shieldMul) * (1 - (opts.pierceShield || 0)), t.def.shieldAbsorbCap || Infinity); // khiên (có thể giới hạn lượng chặn mỗi đòn)
   if (G.time < t.corrodeUntil) dmg *= 1.15;          // bị axit ăn mòn giáp
   if (G.time < (t.charmUntil || 0)) dmg *= 1.3;
   if (src && G.time < (src.weakUntil || 0)) dmg *= 0.8;  // bị Lãnh Địa Hắc Ám làm suy yếu       // bị Mê Hồn (Cửu Vĩ Hồ Tiên)
@@ -4069,6 +4223,9 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (sc === 'burn') dmg *= 1.5;
   else if (sc === 'reap' && t.gen) dmg *= 2.3;
   else if (sc === 'seal') dmg *= 2;
+  // Cộng hưởng cặp kiếm sĩ: Hắc Ảnh +10% sát thương · cả cặp nhận ít hơn 5%
+  if (src && src !== t && src.def.id === 'darkblade' && bladePair(src)) dmg *= 1.1;
+  if (BLADE_PAIR[t.def.id] && bladePair(t)) dmg *= 0.95;
   if (t.barrier > 0) {                                // lá chắn hấp thụ (Siêu Tân Tinh)
     const ab = Math.min(t.barrier, dmg);
     t.barrier -= ab; dmg -= ab;
@@ -4104,6 +4261,10 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (sc === 'burn' && t.hp > 0.001 && Math.random() < 0.15) floatText(t.x, t.y - t.r - 16, 'THIÊU KÍN – KHÔNG TÁCH!', '#fb923c', 15);
   if (t.def.splitOnHit && sc !== 'burn' && t.hp > 0.001 && NET.role !== 'client') splitSlime(t);
   if (src && src.def.purges && src !== t) t.purgeUntil = G.time + PURGE_SEC; // Ấn Thanh Tẩy (gắn sau khi tách)
+  if (t.hp <= 0.001 && src && src.def.id === 'darkblade' && !opts.chain && bladePair(src)) { // nổ lan khi hạ địch
+    for (const e of enemiesInRange(src, t.x, t.y, 90)) if (e !== t) dealDamage(e, 8, src, 'skill', { chain: true });
+    ringFx(t.x, t.y, 90, '#7dd3fc', 0.4, 6); burst(t.x, t.y, '#fda4af', 20, 260);
+  }
   if (t.hp <= 0.001) kill(t, src);
   return dmg;
 }
@@ -4751,7 +4912,7 @@ function hitOnCollision(src, t, impact) {
     dmg += src.dashBonus * (src.def.skillMul || 1); src.dashBonus = 0;
     ringFx(t.x, t.y, 70, src.def.color, 0.35, 6);
   }
-  const crit = srnd() < 0.12;
+  const crit = srnd() < 0.12 + (src.def.critFn ? src.def.critFn(src) : 0);
   if (crit) dmg *= 1.8;
   dealDamage(t, dmg, src, crit ? 'crit' : 'normal');
   Sound.impact(src.def, t.def, impact / 400, crit);

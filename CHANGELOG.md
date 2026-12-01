@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Cặp kiếm sĩ mới (bậc S)
+- **Kiếm Sĩ Hắc Ảnh**: Tinh Kiếm Liên Trảm – lao vào địch, chém 16 nhát quanh thân (5,5 sát thương/nhát, 170px). Bị động Phản Xạ Nhanh: nảy tường +25% tốc độ 1,5 giây.
+- **Nữ Kiếm Hồng Quang**: Thiểm Kích Xuyên Tâm – lướt xuyên mọi địch trên đường (32 sát thương, bỏ qua 30% khiên). Bị động Không Kích: chạy càng nhanh va chạm càng mạnh (tới +40%) và chí mạng cao hơn (tới +15%).
+- **Cộng hưởng** khi cùng đội: Hắc Ảnh +10% sát thương, hạ địch nổ lan 90px; cả hai nhận ít hơn 5% sát thương, hồi chiêu nhanh hơn 10%. Dây kiếm khí lam – hồng nối hai bóng.
+- Hình vẽ riêng: xoáy hào quang, kiếm lớn phát sáng, mắt anime, sao lấp lánh. Mô phỏng: mỗi bóng ~40–48% với bậc S; cặp đôi 2v2 ~88%.
+
 ## Đấu Trường – Giảm máu bóng triệu hồi
 - Bóng do Ma Vương Slime Lam triệu hồi: máu 55% → **35%** máu gốc.
 
