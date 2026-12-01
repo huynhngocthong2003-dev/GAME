@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Hỗn Chiến bớt ra bậc S
+- Phòng Hỗn Chiến trực tuyến bốc bậc theo trọng số (S 5 · A 15 · B 25 · C 25 · D 30) thay vì chia đều. Ví dụ người chơi mới chỉ có bóng D, A, S: trước ~33% ra S, nay ~10%.
+
 ## Đấu Trường – Quà ra mắt 1 quả cầu S qua hòm thư · Cửa Hàng mục "Tất cả"
 - Hòm thư hỗ trợ thư đính kèm **1 quả cầu ngẫu nhiên**: máy chủ chọn bóng người chơi chưa có và thêm vào tài khoản; đủ hết → 190 Tinh Tú. Hiện bóng nhận được ngay khi bấm Nhận quà.
 - `supabase/dau-truong-qua-ra-mat-s.sql`: gửi thư **🎁 Quà ra mắt: 1 quả cầu bậc S** cho toàn bộ tài khoản (và tài khoản mới tới 31/01/2027), hạn 30 ngày, không gửi trùng.

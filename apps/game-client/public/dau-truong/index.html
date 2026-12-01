@@ -10784,6 +10784,8 @@ function renderRankCard() {
  *  Thắng 2 ván trước là thắng loạt → được cộng RP; thua loạt → bị trừ RP (máy chủ tính). */
 const RANK_BO_WIN = 2;
 /** Loạt đấu: nSeats ô, nTeams đội (thắng ván tính theo đội); single = chỉ 1 ván (Hỗn Chiến). */
+/** Trọng số bốc bậc ở Hỗn Chiến (phòng trực tuyến): S 5 · A 15 · B 25 · C 25 · D 30. */
+const FFA_TIER_W = { S: 5, A: 15, B: 25, C: 25, D: 30 };
 function rankSeriesNew(nSeats = 2, nTeams = 2, single = false, owned = []) {
   // owned[i]: danh sách bóng người chơi ở ô i sở hữu (null = máy, dùng mọi bóng)
   const own = [...Array(nSeats).keys()].map((i) => (owned[i] ? new Set(owned[i]) : null));
@@ -10793,7 +10795,13 @@ function rankSeriesNew(nSeats = 2, nTeams = 2, single = false, owned = []) {
   if (!cand.length) cand = [...TIER_ORDER];
   const need = single ? 1 : 3;
   const sh = [...cand].sort(() => Math.random() - 0.5);
-  const tiers = [...Array(need).keys()].map((k) => sh[k % sh.length]);
+  let tiers = [...Array(need).keys()].map((k) => sh[k % sh.length]);
+  // Hỗn Chiến (1 ván): bốc bậc theo trọng số – bậc S hiếm, bậc thường hay gặp hơn
+  if (single) {
+    const tot = cand.reduce((a, t) => a + FFA_TIER_W[t], 0);
+    let r = Math.random() * tot;
+    tiers = [cand.find((t) => (r -= FFA_TIER_W[t]) < 0) || cand[cand.length - 1]];
+  }
   // mỗi ô mỗi ván: tối đa 4 lựa chọn ngẫu nhiên cùng bậc, lấy từ bóng của chính người chơi – chọn 1
   const opts = tiers.map((t) => [...Array(nSeats).keys()].map((i) => {
     let pool = ROSTER.filter((d) => d.tier === t && has(i, d));
