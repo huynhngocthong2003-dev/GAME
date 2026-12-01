@@ -1749,7 +1749,7 @@ const ROSTER = [
   },
   {
     id: 'sukuna', tier: 'S', name: 'Vua Nguyền Hồn', inspire: 'Sukuna', glyph: '呪', color: '#dc2626', color2: '#1f0a0a',
-    hp: 390, atk: 18, spd: 258, cd: 10.5, ult: 'Bành Trướng Lãnh Địa: Phục Ma Ngự Trù Tử',
+    hp: 390, atk: 18, spd: 258, cd: 9, ult: 'Bành Trướng Lãnh Địa: Phục Ma Ngự Trù Tử',
     skill: 'Mở <b>Bành Trướng Lãnh Địa</b> bán kính lớn trong 4 giây, liên tục bắn mưa trảm kích vô hình (Giải & Bát) chém mọi kẻ địch trong phạm vi.',
     cast(o) {
       addField({ kind: 'domain', follow: o, owner: o, r: 230, until: G.time + 4, tick: 0 });
@@ -1831,7 +1831,7 @@ const ROSTER = [
   {
     id: 'hookcaptain', tier: 'S', name: 'Binh Trưởng Dây Móc', inspire: 'Đội trưởng trinh sát cơ động dây móc (nguyên bản)', glyph: '🪝', color: '#7dd3fc', color2: '#15803d',
     hp: 300, atk: 15, spd: 270, cd: 5.5, ult: 'Song Móc Xoáy Lưng',
-    skill: '<b>Song Móc Xoáy Lưng</b>: bắn 2 dây móc cắm vào tường phía sau đối thủ gần nhất, đu vòng ra <b>sau lưng</b> rồi xoáy chém 3 nhát <b>chí mạng</b> (mỗi nhát 26 sát thương), sau đó bật lùi. <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).',
+    skill: '<b>Song Móc Xoáy Lưng</b>: bắn 2 dây móc cắm vào tường phía sau đối thủ gần nhất, đu vòng ra <b>sau lưng</b> rồi xoáy chém 3 nhát <b>chí mạng</b> (mỗi nhát 21 sát thương), sau đó bật lùi. <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).',
     cast(o) {
       const t = nearestEnemy(o); if (!t) return;
       const d = Math.hypot(t.x - o.x, t.y - o.y) || 1, ux = (t.x - o.x) / d, uy = (t.y - o.y) / d, a = Math.atan2(uy, ux);
@@ -1855,7 +1855,7 @@ const ROSTER = [
         } else if (G.time >= h.next) {
           h.hits++; h.next = G.time + 0.11;
           o.x = clamp(h.t.x + h.ux * (h.t.r + o.r + 4), PAD + o.r, W - PAD - o.r); o.y = clamp(h.t.y + h.uy * (h.t.r + o.r + 4), PAD + o.r, H - PAD - o.r);
-          dealDamage(h.t, 26 * (o.skillBoost || 1), o, 'crit');
+          dealDamage(h.t, 21 * (o.skillBoost || 1), o, 'crit');
           const sa = Math.atan2(h.uy, h.ux) + (h.hits - 2) * 0.9;
           slashFx(h.t.x, h.t.y, sa, 150, h.hits % 2 ? '#e0f2fe' : '#7dd3fc'); burst(h.t.x, h.t.y, '#e0f2fe', 12, 280); Sound.play('slash');
           if (h.hits >= 3) {
@@ -1912,7 +1912,7 @@ const ROSTER = [
   // ===== CẤP A =====
   {
     id: 'redscarf', tier: 'A', name: 'Nữ Kiếm Khăn Đỏ', inspire: 'Nữ chiến binh khăn quàng đỏ (nguyên bản)', glyph: '🧣', color: '#dc2626', color2: '#111827',
-    hp: 330, atk: 15, spd: 275, cd: 5.5, ult: 'Song Đao Lốc Xoáy',
+    hp: 370, atk: 15, spd: 275, cd: 5.5, ult: 'Song Đao Lốc Xoáy',
     skill: '<b>Song Đao Lốc Xoáy</b>: lao vào địch gần nhất rồi xoáy chém <b>7 nhát</b> quanh thân (mỗi nhát 7 sát thương, bán kính 120px). <b>Hộ Vệ</b> (bị động): có đồng đội còn sống trong 300px thì va chạm mạnh hơn 12%.',
     cast(o) {
       const t = nearestEnemy(o);
@@ -2182,7 +2182,7 @@ const ROSTER = [
   },
   {
     id: 'naofumi', tier: 'D', name: 'Tân Binh Khiên Chắn', inspire: 'Naofumi', glyph: '盾', color: '#a3a3a3', color2: '#4d7c0f',
-    hp: 315, atk: 14, spd: 200, cd: 6.5, ult: 'Khiên Phản Đòn', reflectMul: 0.6, reflectCap: 12, shieldAbsorbCap: 6,
+    hp: 340, atk: 14, spd: 200, cd: 6.5, ult: 'Khiên Phản Đòn', reflectMul: 0.6, reflectCap: 12, shieldAbsorbCap: 6,
     skill: 'HP và va chạm thuộc nhóm cao nhất cấp D. Bật <b>Khiên Phản Đòn</b> 3 giây: giảm 20% sát thương nhận vào (bằng nửa Giáp Thép cấp D), <b>phản lại 60%</b> cho kẻ tấn công (tối đa 12 mỗi đòn) và hồi tổng 1,75 HP (bằng nửa Hồi Phục Nhẹ cấp D).',
     cast(o) {
       setShield(o, 0.8, 3, 'reflect'); // giảm 20% = nửa Giáp Thép (40%) – vì có 2 chức năng
@@ -3050,7 +3050,7 @@ const ROSTER = [
   // =====================================================================
   {
     id: 'eclipse', tier: 'S', env: true, power: true, name: 'Nhật Thực Thiên Thạch', inspire: 'Eclipse Meteor', glyph: '☀', color: '#f59e0b', color2: '#1c1917',
-    hp: 335, atk: 14, spd: 245, cd: 6.5, ult: 'Nhật Thực Toàn Phần',
+    hp: 370, atk: 15, spd: 245, cd: 6.5, ult: 'Nhật Thực Toàn Phần',
     skill: '<b>Nhật Thực Toàn Phần</b>: đấu trường <b>tối sầm 5 giây</b>, mặt trời bị che chỉ còn quầng sáng rực rỡ; <b>5 thiên thạch</b> lần lượt rơi xuống (nhắm vị trí địch, có vòng cảnh báo) – mỗi viên 16 sát thương diện rộng + đẩy văng. Trong nhật thực, va chạm của bóng mạnh hơn 15%.',
     cast(o) {
       G.env.eclipse = { until: G.time + 5, owner: o, t0: G.time };
@@ -3070,7 +3070,7 @@ const ROSTER = [
   },
   {
     id: 'shrinkdomain', tier: 'S', env: true, power: true, name: 'Thu Hẹp Lãnh Địa', inspire: 'Shrinking Domain', glyph: '◎', color: '#ef4444', color2: '#450a0a',
-    hp: 330, atk: 14, spd: 250, cd: 8, ult: 'Lãnh Địa Khép Kín',
+    hp: 360, atk: 14, spd: 250, cd: 7, ult: 'Lãnh Địa Khép Kín',
     skill: 'Dựng <b>vòng ranh giới</b> phủ cả sân rồi <b>thu hẹp</b> trong 1 giây và giữ 3 giây – mọi quả bóng bị dồn vào giữa sân, buộc giao tranh cận chiến. Trong lãnh địa: bóng của bạn va chạm mạnh hơn 15% và nhận ít hơn 5% sát thương va chạm; địch bị thiêu 2 máu/giây và mất 6 máu mỗi lần đập vào vành. Hết giờ lãnh địa <b>bùng nổ</b>: địch mất 16 máu và bị đẩy văng, sân trở lại kích thước ban đầu.',
     cast(o) {
       if (envOn('ring')) return;
@@ -3202,7 +3202,7 @@ const ROSTER = [
   {
     id: 'phoenix', tier: 'S', myth: true, power: true, name: 'Phượng Hoàng Bất Diệt', inspire: 'Phượng hoàng lửa – thần thoại', glyph: '🔥', color: '#fb923c', color2: '#9a3412',
     hp: 285, atk: 14, spd: 250, cd: 6.5, ult: 'Tái Sinh Từ Tro Tàn',
-    skill: '<b>Tái Sinh</b> (1 lần mỗi trận): khi bị hạ gục, hoá thành <b>trứng lửa bất khả xâm phạm</b> 1,2 giây rồi sống lại với <b>25% máu</b> và <b>sức mạnh ×3</b> đến hết trận, bùng nổ lửa 160px: 12 sát thương, thiêu đốt và đẩy lùi. Mỗi 6,5 giây vỗ <b>Cánh Lửa</b> bắn 3 lông vũ rực cháy (9 sát thương + thiêu đốt).',
+    skill: '<b>Tái Sinh</b> (1 lần mỗi trận): khi bị hạ gục, hoá thành <b>trứng lửa bất khả xâm phạm</b> 1,2 giây rồi sống lại với <b>25% máu</b> và <b>sức mạnh ×2,2</b> đến hết trận, bùng nổ lửa 160px: 12 sát thương, thiêu đốt và đẩy lùi. Mỗi 6,5 giây vỗ <b>Cánh Lửa</b> bắn 3 lông vũ rực cháy (9 sát thương + thiêu đốt).',
     onLethal(t) {
       if (t.data.reborn) return false;
       t.data.reborn = true; t.hp = 1;
@@ -3212,8 +3212,8 @@ const ROSTER = [
       later(1.2, () => {
         if (!t.alive) return;
         t.hp = Math.round(t.maxHp * 0.25);
-        t.powMul = (t.powMul || 1) * 3; t.data.reborn5 = true; // tái sinh: sức mạnh ×3 đến hết trận
-        floatText(t.x, t.y - t.r - 30, '🔥 SỨC MẠNH ×3!', '#fb923c', 24);
+        t.powMul = (t.powMul || 1) * 2.2; t.data.reborn5 = true; // tái sinh: sức mạnh ×2,2 đến hết trận
+        floatText(t.x, t.y - t.r - 30, '🔥 SỨC MẠNH ×2,2!', '#fb923c', 24);
         for (const e of enemiesInRange(t, t.x, t.y, 160)) { dealDamage(e, 12, t, 'skill'); addBurn(e, 3, 2, t); knock(e, t.x, t.y, 420); }
         ringFx(t.x, t.y, 160, '#fb923c', 0.6, 10); ringFx(t.x, t.y, 110, '#fde68a', 0.45, 6); burst(t.x, t.y, '#fdba74', 50, 380);
         shake(10); G.flash = 0.35; announce(t, 'TÁI SINH!'); Sound.play('boom');
@@ -3470,7 +3470,7 @@ const ROSTER = [
   },
   {
     id: 'turtle', tier: 'D', myth: true, power: true, name: 'Rùa Huyền Vũ', inspire: 'Huyền Vũ – tứ linh phương Đông', glyph: '🐢', color: '#4ade80', color2: '#14532d',
-    hp: 240, atk: 12, spd: 205, cd: 10, ult: 'Mai Giáp Huyền Vũ',
+    hp: 265, atk: 12, spd: 205, cd: 10, ult: 'Mai Giáp Huyền Vũ',
     skill: 'Mai rùa có <b>tấm giáp</b>: mỗi tấm <b>chặn trọn 1 đòn</b> (từ 4 sát thương trở lên, trừ thiêu đốt). Bắt đầu với 2 tấm, mỗi 10 giây mọc thêm 1 tấm (tối đa 3). Thân nặng, khó bị đẩy lùi.',
     massMul() { return 1.3; }, knockRes() { return 0.7; },
     preHurt(t, dmg, src, kind) {

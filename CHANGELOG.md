@@ -1,5 +1,24 @@
 # Changelog
 
+## Đấu Trường – cân bằng theo đấu vòng tròn trong bậc (2026-12-01)
+- Phượng Hoàng Bất Diệt: sức mạnh sau tái sinh ×3 → ×2,2.
+- Binh Trưởng Dây Móc: mỗi nhát móc 26 → 21 sát thương.
+- Nhật Thực Thiên Thạch: máu 335 → 370, va chạm 14 → 15.
+- Vua Nguyền Hồn: hồi chiêu 10,5 → 9 giây.
+- Thu Hẹp Lãnh Địa: máu 330 → 360, hồi chiêu 8 → 7 giây.
+- Tân Binh Khiên Chắn: máu 315 → 340.
+- Rùa Huyền Vũ: máu 240 → 265.
+- Nữ Kiếm Khăn Đỏ: máu 330 → 370.
+- Đấu vòng tròn 10 trận/cặp, tỉ lệ thắng trung bình trong bậc (trước → sau):
+  - Nhật Thực 32% → 56%
+  - Vua Nguyền Hồn 34% → 58%
+  - Thu Hẹp Lãnh Địa 35% → 63%
+  - Nữ Kiếm Khăn Đỏ 32% → 56%
+  - Binh Trưởng Dây Móc 85% → 72%
+  - Phượng Hoàng Bất Diệt 92% → 89%
+  - Tân Binh Khiên Chắn 30% → 35%
+  - Rùa Huyền Vũ 31% → 36%
+
 ## Đấu Trường – cân bằng Ma Vương Slime Lam (2026-12-01)
 - Máu 380 → 330 · nhát chém Kiếm Linh Khí 10 → 8 · nuốt sức mạnh bóng triệu hồi ×1,5 → ×1,2.
 - Bóng triệu hồi có **80 máu cố định** (trước 35% máu gốc).
