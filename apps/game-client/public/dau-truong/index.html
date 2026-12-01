@@ -1149,6 +1149,15 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .avasheet .avatabs { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
   .avasheet .avascroll { flex: 1 1 auto; max-height: calc(100svh - 330px); }
   .avasheet .avaframes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  /* nút ✕ góc phải trên (Vòng Quay) */
+  #wheelModal .slotsheet { position: relative; }
+  .sheetx { position: absolute; top: 8px; right: 8px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 900; line-height: 1;
+    color: #fde68a; background: linear-gradient(180deg, #2a6fc0, #0c2a5c); border: 1.5px solid #c9a24a; box-shadow: 0 2px 8px rgba(0,0,0,.5); cursor: pointer; }
+  .sheetx:active { transform: scale(.92); }
+  #wheelModal .slottitle { margin: 0 44px; }
+  /* nhiệm vụ / sự kiện trong bảng bật lên: tên + tiến độ 1 hàng, nút nhận bên dưới */
+  .infosheet .quest { grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; text-align: left; }
+  .infosheet .quest > .btn, .infosheet .quest > .st { grid-column: 1 / -1; justify-self: end; }
 </style>
 </head>
 <body>
@@ -1273,7 +1282,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
 <!-- ===== Vòng Quay May Mắn ===== -->
 <div class="modal" id="wheelModal">
   <div class="sheet slotsheet">
-    <div class="slothead"><div class="slottitle"><span>VÒNG QUAY ĐỊNH MỆNH</span></div></div>
+    <div class="slothead"><div class="slottitle"><span>VÒNG QUAY ĐỊNH MỆNH</span></div><button class="sheetx" id="wheelX" aria-label="Đóng">✕</button></div>
     <div class="slotinfo">
       <div class="slotchip"><span>📚 Bộ sưu tập</span><b id="slotOwn">0/0</b><i><em id="slotOwnBar"></em></i></div>
       <div class="slotchip"><span>🎫 Vé Triệu Hồi</span><b id="slotGold">0</b></div>
@@ -10076,7 +10085,7 @@ function paginate(box, key) {
   // hiện lại mọi thứ đã ẩn lần trước rồi đo
   box.querySelectorAll('[data-pghide]').forEach((el) => { el.style.display = ''; delete el.dataset.pghide; });
   const H = box.clientHeight, avail = H - 42;
-  if (box.scrollHeight <= H + 1) { box.classList.remove('paged'); return; }
+  if (box.scrollHeight <= H + 1 || H < 120) { box.classList.remove('paged'); return; }
   const top0 = box.getBoundingClientRect().top;
   const units = [], groups = [];
   const isGrid = (el) => el.children.length > 1 && /grid/.test(getComputedStyle(el).display);
@@ -10310,7 +10319,7 @@ function renderHome() {
     <div class="hstage" style="--c1:${d.color};--ring:${t.ring}${d2 ? `;--c2:${d2.color}` : ''}">
       <div class="hsky" style="background-image:url(${homeSkyUrl()})"></div>
       <div class="hcol left">${side('data-hgo="quest"', svgIcon('quest'), 'NHIỆM VỤ', qN)}${side('data-hgo="mail"', svgIcon('mail'), 'HÒM THƯ', mailN)}${side('data-bag="1"', svgIcon('bag'), 'TÚI ĐỒ')}</div>
-      <div class="hcol right">${side('data-hgo="event"', svgIcon('gift'), 'SỰ KIỆN', eventOn() ? '!' : '')}<a class="hside" href="${fishGameUrl()}" ${/github\.io$/.test(location.hostname) ? '' : 'target="_blank" rel="noopener"'}><span class="hdia"><span class="hic">${svgIcon('fish')}</span></span><span class="hlb">CÂU CÁ</span></a>${side('data-hgo="settings"', svgIcon('settings'), 'CÀI ĐẶT')}</div>
+      <div class="hcol right">${side('data-hgo="event"', svgIcon('gift'), 'SỰ KIỆN', eventReady())}<a class="hside" href="${fishGameUrl()}" ${/github\.io$/.test(location.hostname) ? '' : 'target="_blank" rel="noopener"'}><span class="hdia"><span class="hic">${svgIcon('fish')}</span></span><span class="hlb">CÂU CÁ</span></a>${side('data-hgo="settings"', svgIcon('settings'), 'CÀI ĐẶT')}</div>
       <div class="horbit ${d2 ? 'two' : 'one'}">
         ${HOME_RING('back')}
         <button class="hball a" data-ball="${d.id}" aria-label="${escapeHtml(d.name)}"><img src="${portraitUrl(d, 260)}" alt=""></button>
@@ -11062,6 +11071,8 @@ const EVENT = {
   ],
 };
 const eventOn = () => { const d = new Date(), s = new Date(EVENT.start + 'T00:00:00'), e = new Date(EVENT.end + 'T23:59:59'); return d >= s && d <= e; };
+/** Số phần thưởng sự kiện đã đạt mà chưa nhận (để hiện chấm đỏ). */
+const eventReady = () => (eventOn() ? EVENT.quests.filter((q) => { const st = eventState(); return !st.claimed.includes(q.id) && (st[q.key] | 0) >= q.goal; }).length : 0);
 function eventState() {
   if (!Save.ev || Save.ev.id !== EVENT.id) { Save.ev = { id: EVENT.id, claimed: [] }; for (const q of QKEYS) Save.ev[q] = 0; }
   return Save.ev;
@@ -11661,6 +11672,7 @@ $('speed').oninput = (e) => { G.speed = +e.target.value; $('speedVal').textConte
 $('btnSpin').onclick = spinWheel;
 $('btnSpin10').onclick = spinWheel10;
 $('wheelClose').onclick = closeWheel;
+$('wheelX').onclick = closeWheel;
 $('btnTutorial').onclick = () => { $('settingsModal').classList.remove('show'); if (UI.view !== 'hall') goHall(); tutStart(true); };
 $('wheelHist').onclick = openPullHistory;
 $('wheelBuy').onclick = () => { Wheel.spinning || ($('wheelModal').classList.remove('show'), UI.shopTab = 'res', goPage('shop')); };

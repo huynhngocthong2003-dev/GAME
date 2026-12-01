@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Sửa nút Sự kiện, thêm ✕ cho Vòng Quay
+- Chấm đỏ ở nút Sự kiện chỉ hiện khi có phần thưởng sự kiện chờ nhận (trước luôn hiện "!").
+- Bảng Sự kiện/Nhiệm vụ: tên + tiến độ một hàng, nút nhận bên dưới (không vỡ chữ); khung chia trang không ẩn nội dung khi chưa đo được chiều cao.
+- Vòng Quay: thêm nút ✕ ở góc phải trên để thoát nhanh.
+
 ## Đấu Trường – Chiến Binh Hoá Khổng Lồ mạnh hơn khi hoá thân
 - Dạng người yếu ngang bậc B (máu 270, công 12); hoá thân mới mạnh: thời gian 5 giây, mọi đòn mạnh hơn 40%, va chạm ×1,8, hồi 20% máu, Dậm Đất mỗi 0,9 giây (12 sát thương + hất văng). Chỉ hoá thân sau giây 15 của trận, tối đa 3 lần/trận (gồm cả lần tự hoá thân); hết lượt chiêu thành Đấm Liều.
 
