@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Ma Vương Slime Lam tăng máu
+- Máu 330 → **380**. Mô phỏng 1v1 với các bóng bậc S (cùng 1★): 64% → 76%.
+
 ## Đấu Trường – Xếp Hạng Đội 2v2
 - Thẻ Đấu Xếp Hạng có chọn **⚔ Đơn 1v1 / 👥 Đội 2v2**. Đội 2v2: bạn + 1 đồng đội máy đấu 2 đối thủ máy cùng bậc, loạt Bo3 (mỗi ván chọn 1 trong 4 bóng, màn VS 2 đấu 2). Đối thủ mạnh theo hạng như đấu máy 1v1; đồng đội giữ chỉ số gốc. Thắng loạt cộng RP như đấu máy và +100 Vàng.
 
