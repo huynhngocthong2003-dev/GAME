@@ -10285,6 +10285,7 @@ document.addEventListener('click', (e) => {
   else if (k === 'event') { if (eventOn()) openEventModal(); else toast('Hiện chưa có sự kiện – sự kiện mới sẽ hiện ở đây.'); }
   else if (k === 'mail') openMailbox();
   else if (k === 'board') openRankBoard();
+  else if (k === 'rank') { UI.btab = 'rank'; goPage('battle'); } // chọn Đơn 1v1 / Đội 2v2 rồi mới tìm trận
   else if (k === 'settings') $('btnSettings').click();
 });
 /** Bảng bật lên dùng chung (Nhiệm vụ, Sự kiện…): nội dung dài tự chia trang. */
@@ -10336,7 +10337,7 @@ function renderHome() {
     </div>
     <div class="hplay">
       <button class="hbtn blue" data-quick="v1"><span>CHƠI NGAY</span><small>1 vs 1 · máy cùng bậc</small></button>
-      <button class="hbtn red" data-rk="find"><span>ĐẤU HẠNG</span><small>${rk ? escapeHtml(rk.name) : 'Loạt Bo3'}</small></button>
+      <button class="hbtn red" data-hgo="rank"><span>ĐẤU HẠNG</span><small>${rk ? escapeHtml(rk.name) : 'Loạt Bo3'}</small></button>
     </div>
     `;
   refreshHomeModals();

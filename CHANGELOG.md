@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Nút ĐẤU HẠNG không tự ghép trận
+- Bấm ĐẤU HẠNG ở Sảnh mở tab Xếp Hạng trong Phòng Đấu để chọn Đơn 1v1 / Đội 2v2 rồi mới tìm trận.
+
 ## Đấu Trường – Sửa ảnh đại diện trong Hồ sơ quá to
 - Ảnh đại diện (kèm khung) ở Hồ sơ vừa đúng ô 84px (điện thoại 64px), không còn tràn che tên và chỉ số.
 
