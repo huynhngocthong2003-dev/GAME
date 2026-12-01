@@ -2742,7 +2742,7 @@ const ROSTER = [
   {
     id: 'phoenix', tier: 'S', myth: true, power: true, name: 'Phượng Hoàng Bất Diệt', inspire: 'Phượng hoàng lửa – thần thoại', glyph: '🔥', color: '#fb923c', color2: '#9a3412',
     hp: 285, atk: 14, spd: 250, cd: 6.5, ult: 'Tái Sinh Từ Tro Tàn',
-    skill: '<b>Tái Sinh</b> (1 lần mỗi trận): khi bị hạ gục, hoá thành <b>trứng lửa bất khả xâm phạm</b> 1,2 giây rồi sống lại với <b>25% máu</b> và <b>sức mạnh ×5</b> đến hết trận, bùng nổ lửa 160px: 12 sát thương, thiêu đốt và đẩy lùi. Mỗi 6,5 giây vỗ <b>Cánh Lửa</b> bắn 3 lông vũ rực cháy (9 sát thương + thiêu đốt).',
+    skill: '<b>Tái Sinh</b> (1 lần mỗi trận): khi bị hạ gục, hoá thành <b>trứng lửa bất khả xâm phạm</b> 1,2 giây rồi sống lại với <b>25% máu</b> và <b>sức mạnh ×3</b> đến hết trận, bùng nổ lửa 160px: 12 sát thương, thiêu đốt và đẩy lùi. Mỗi 6,5 giây vỗ <b>Cánh Lửa</b> bắn 3 lông vũ rực cháy (9 sát thương + thiêu đốt).',
     onLethal(t) {
       if (t.data.reborn) return false;
       t.data.reborn = true; t.hp = 1;
@@ -2752,8 +2752,8 @@ const ROSTER = [
       later(1.2, () => {
         if (!t.alive) return;
         t.hp = Math.round(t.maxHp * 0.25);
-        t.powMul = (t.powMul || 1) * 5; t.data.reborn5 = true; // tái sinh: sức mạnh ×5 đến hết trận
-        floatText(t.x, t.y - t.r - 30, '🔥 SỨC MẠNH ×5!', '#fb923c', 24);
+        t.powMul = (t.powMul || 1) * 3; t.data.reborn5 = true; // tái sinh: sức mạnh ×3 đến hết trận
+        floatText(t.x, t.y - t.r - 30, '🔥 SỨC MẠNH ×3!', '#fb923c', 24);
         for (const e of enemiesInRange(t, t.x, t.y, 160)) { dealDamage(e, 12, t, 'skill'); addBurn(e, 3, 2, t); knock(e, t.x, t.y, 420); }
         ringFx(t.x, t.y, 160, '#fb923c', 0.6, 10); ringFx(t.x, t.y, 110, '#fde68a', 0.45, 6); burst(t.x, t.y, '#fdba74', 50, 380);
         shake(10); G.flash = 0.35; announce(t, 'TÁI SINH!'); Sound.play('boom');
@@ -2767,7 +2767,7 @@ const ROSTER = [
       if (srnd() < 0.4) announce(o, 'Cánh Lửa', true);
     },
     drawOver(o) {
-      if (o.data.reborn5) { // hào quang lửa sau tái sinh (sức mạnh ×5)
+      if (o.data.reborn5) { // hào quang lửa sau tái sinh (sức mạnh ×3)
         const k = 0.6 + 0.4 * Math.sin(G.time * 10);
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         const g = ctx.createRadialGradient(o.x, o.y, o.r * 0.8, o.x, o.y, o.r * 2);
