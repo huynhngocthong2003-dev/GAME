@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – rà lỗi & bỏ phần trùng (2026-12-01)
+- Phòng Chờ: bỏ nút "📋 Sao chép lời mời" ở đầu phòng (trùng với nút trong bảng ＋ Mời người chơi).
+- Kho Bóng: bộ lọc thứ hai đổi "Tất cả" → "🎴 Mọi bóng" để không trùng với bộ lọc cấp.
+- Xếp Hạng Đôi: phòng đội bạn biến mất trước khi vào được ô → tự về lại phòng đôi; phòng đôi không hiện nút đổi/chuyển ô.
+- Đã bấm thử mọi nút ở mọi trang (khung điện thoại): không có lỗi.
+
 ## Đấu Trường – Xếp Hạng Đôi ghép người thật, đổi chỗ trong phòng, sửa lỗi quay lại trận trước (2026-12-01)
 - Sửa lỗi phòng bạn bè (loạt 3 ván): sang ván mới không còn bị nhảy lại cảnh của trận trước (ảnh chụp trận được gắn mã ván, trạng thái phòng xoá dữ liệu ván cũ).
 - Xếp Hạng Đôi cùng bạn bè: phòng chỉ hiện bạn + đồng đội; nút **🔎 Ghép trận** tìm đội đôi khác là người thật cùng trình độ (đội có mã phòng lớn hơn chuyển sang phòng kia). Sau 20 giây không có đội người thật → đấu đội máy cùng hạng. Trận nào cũng tính điểm Xếp Hạng Đôi; đấu xong cả đội tự về lại phòng đôi của mình.

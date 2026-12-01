@@ -1223,7 +1223,6 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
           <div class="hint" id="roomRole" style="text-align:left"></div>
         </div>
         <div class="row">
-          <button class="btn" id="btnCopy">📋 Sao chép lời mời</button>
           <button class="btn purple" id="btnInvite">＋ Mời người chơi</button>
           <button class="btn" id="btnLeave" hidden>🚪 Rời phòng</button>
           <button class="btn" id="btnToHall">← Sảnh Chính</button>
@@ -7328,7 +7327,7 @@ function sitAt(i) {
 //   Lời xin & trả lời đi qua trạng thái phòng (sw / swr); chủ phòng là người đổi ghế thật sự (lob.swe ghi lần đổi gần nhất).
 const SWAP = { mine: null, reply: null, asked: new Set(), handled: new Set(), timer: 0 };
 const SWAP_WAIT = 20000;
-const swapAllowed = () => !!(NET.room && NET.lob && !NET.lob.ranked && NET.ph === 'lobby' && G.phase === 'idle');
+const swapAllowed = () => !!(NET.room && NET.lob && !NET.lob.ranked && !NET.lob.duo && NET.ph === 'lobby' && G.phase === 'idle');
 function swapBtnHtml(s, i) {
   if (s.kind !== 'human' || !swapAllowed() || !mySeats().length) return '';
   if (SWAP.mine && SWAP.mine.to === i) return ' <span class="fchip">⏳ Đang chờ trả lời…</span>';
@@ -7834,7 +7833,7 @@ function syncLobbyButtons() {
   }
   // phòng Xếp Hạng: ghép ngẫu nhiên, không mời bạn, tự vào trận khi cả hai sẵn sàng
   const ranked = !!(NET.room && NET.lob && NET.lob.ranked);
-  $('btnCopy').hidden = ranked; $('btnInvite').hidden = ranked;
+  $('btnInvite').hidden = ranked;
   if (ranked) { en.disabled = true; en.textContent = '🏆 Tự vào trận khi cả hai sẵn sàng'; }
   const emptyN = lobbySeats().filter((x) => x.kind === 'empty').length;
   const skip = emptyN && MODES[NET.room && NET.lob ? NET.lob.mode : G.mode].minStart ? ` (${emptyN} ô trống sẽ bỏ qua – trận ${lobbySeats().length - emptyN} người)` : '';
@@ -10879,7 +10878,7 @@ function renderCollection() {
   const cnt = (t) => { const all = ROSTER.filter((d) => d.tier === t); return `${all.filter((d) => isUnlocked(d.id)).length}/${all.length}`; };
   const grp = (k, opts) => `<div class="fgroup">${opts.map(([v, l]) => `<button data-cf="${k}:${v}" class="${UI.cf[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   $('collFilters').innerHTML = grp('tier', [['all', 'Tất cả'], ...TIER_ORDER.map((t) => [t, `<span class="badge sm ${t}">${t}</span><small>${cnt(t)}</small>`])])
-    + grp('own', [['all', 'Tất cả'], ['owned', '🔓 Đã có'], ['locked', '🔒 Chưa có']]);
+    + grp('own', [['all', '🎴 Mọi bóng'], ['owned', '🔓 Đã có'], ['locked', '🔒 Chưa có']]);
   const q = norm($('collSearch').value);
   const list = ROSTER.filter((d) => (UI.cf.tier === 'all' || d.tier === UI.cf.tier)
     && (UI.cf.origin === 'all' || UI.cf.origin === originKey(d))
@@ -12006,7 +12005,6 @@ $('btnReset').onclick = () => {
 };
 $('btnLeave').onclick = () => leaveRoom();
 $('btnJoin').onclick = () => joinRoom();
-$('btnCopy').onclick = copyInvite;
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (UI.view !== 'arena' && e.code !== 'Enter') return;
@@ -12449,7 +12447,7 @@ function duoMoveTo(code) {
 }
 function duoSeatCheck() {
   setTimeout(() => {
-    if (duoAway() && NET.ph !== 'run' && G.phase === 'idle' && NET.lob && !mySeats().length) { toast('Phòng đội bạn đã đủ người – về lại phòng đôi.'); duoGoHome(); }
+    if (duoAway() && NET.ph !== 'run' && G.phase === 'idle' && (!NET.lob || !mySeats().length)) { toast('Phòng đội bạn đã đủ người – về lại phòng đôi.'); duoGoHome(); }
   }, 9000);
 }
 /** Người chơi trong phòng đôi: tự sẵn sàng; chủ phòng chuyển phòng → đi theo. */
