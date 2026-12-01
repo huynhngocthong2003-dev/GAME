@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – 3 bóng triệu hồi không mở bán
+- Rồng Phượng Hoàng Lửa, Ma Vương Bóng Tối, Hộ Vệ Thánh Quang chỉ xuất hiện khi Ma Vương Slime Lam triệu hồi: bỏ khỏi vòng quay, bộ sưu tập, chọn bóng, máy và đội hình xếp hạng (còn 75 quả cầu).
+
 ## Đấu Trường – Đổi tên Slime
 - "Slime Xanh Biển Nhạt" đổi tên thành **Ma Vương Slime Lam** (giữ nguyên ID `aquaslime`, người chơi đã sở hữu vẫn giữ bóng).
 

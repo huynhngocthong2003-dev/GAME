@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đấu Trường Quả Cầu Anime</title>
-<meta name="description" content="Game đối kháng quả cầu anime – 78 quả cầu, Hỗn Chiến 6 người, chơi online cùng bạn bè.">
+<meta name="description" content="Game đối kháng quả cầu anime – 75 quả cầu, Hỗn Chiến 6 người, chơi online cùng bạn bè.">
 <meta name="theme-color" content="#1a0b33">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Đấu Trường">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Đấu Trường Quả Cầu Anime">
-<meta property="og:description" content="78 quả cầu · Hỗn Chiến 6 người · Chơi online cùng bạn bè">
+<meta property="og:description" content="75 quả cầu · Hỗn Chiến 6 người · Chơi online cùng bạn bè">
 <meta property="og:image" content="https://huynhngocthong2003-dev.github.io/dai-chien-cau-ca/dau-truong/og-image.png">
 <meta property="og:url" content="https://huynhngocthong2003-dev.github.io/dai-chien-cau-ca/dau-truong/">
 <meta name="twitter:card" content="summary_large_image">
@@ -2985,6 +2985,9 @@ for (const d of ROSTER) if (SKILL_MUL[d.id] && SKILL_MUL[d.id] !== 1) { d.skillM
 /** Khuếch đại phần thưởng do chiêu (hệ số > 1) theo sức mạnh chiêu. */
 const ampSkill = (o, m) => (o.def.skillMul && m > 1 ? 1 + (m - 1) * o.def.skillMul : m);
 const DEF_BY_ID = Object.fromEntries(ROSTER.map((d) => [d.id, d]));
+// Bóng chỉ do slime triệu hồi: không mở bán (không có trong vòng quay, bộ sưu tập, máy, chọn bóng).
+const SUMMON_ONLY = new Set(['flamedragon', 'demonlord', 'holyguard']);
+for (let i = ROSTER.length - 1; i >= 0; i--) if (SUMMON_ONLY.has(ROSTER[i].id)) ROSTER.splice(i, 1);
 
 // ---------------------------------------------------------------------
 // 4b. NGOẠI HÌNH NHẬN DIỆN: tóc, trang phục, phụ kiện vẽ lên quả cầu
@@ -6061,7 +6064,7 @@ function writeLocal() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(Save
 function persist() { writeLocal(); if (typeof ACC !== 'undefined' && ACC.user) schedulePush(); }
 /** Công cụ thử nghiệm (+100 Vàng, mở khóa tất cả) chỉ bật khi mở link có ?dev (hoặc ?mockroom khi thử nhiều tab). */
 const DEV_MODE = (() => { try { const q = new URLSearchParams(location.search); return q.has('dev') || q.has('mockroom'); } catch { return false; } })();
-const isUnlocked = (id) => (DEV_MODE && Save.unlockAll) || Save.unlocked.includes(id);
+const isUnlocked = (id) => !SUMMON_ONLY.has(id) && ((DEV_MODE && Save.unlockAll) || Save.unlocked.includes(id));
 /** Nguồn gốc quả bóng: cảm hứng anime / bóng sức mạnh / hoạt hình. */
 const originKey = (d) => (d.myth ? 'myth' : d.env ? 'env' : d.mech ? 'mech' : d.toon ? 'toon' : d.power ? 'power' : 'anime');
 const originLabel = (d) => ({ myth: 'Thần thoại & Anh hùng', env: 'Thiên địa', mech: 'Cơ học', toon: 'Hoạt hình', power: 'Bóng sức mạnh', anime: 'Cảm hứng' })[originKey(d)];
