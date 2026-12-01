@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Sân phản ứng theo trận
+- Bóng tung kỹ năng chủ động → tâm sân sáng bừng theo màu bóng + sóng năng lượng lan ra (bóng S sáng mạnh hơn).
+- Hạ gục → sóng lớn lan tới tường, viền sân loé sáng; đòn cộng hưởng của cặp kiếm sĩ → 2 sóng xanh – hồng.
+- Chỉ là hình ảnh, nhận biết qua số liệu bóng nên mọi máy trong phòng thấy giống nhau.
+
 ## Đấu Trường – Bản đồ mới & tối ưu
 - Xoá 7 bản đồ cũ. Thêm **🍃 Sân Bốn Mùa** (Xuân → Hạ → Thu → Đông, mỗi mùa 15 giây, chuyển mờ dần, có biểu ngữ báo mùa) và **🔮 Sân Ấn Ký** (nền tối lưới mờ, vòng ấn ký cyan–tím, tia lửa ở rìa). Mặc định ngẫu nhiên 1 trong 2 sân mỗi trận; phòng trực tuyến đồng bộ sân.
 - Bỏ các vòng thừa quanh bóng: vòng nét đứt xoay của bóng S, vòng máu (đã có số máu trên thân), vòng vàng của bóng mình trong trận (chỉ còn lúc đếm ngược + mũi tên "Bạn").

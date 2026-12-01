@@ -5720,6 +5720,56 @@ function drawRuneFx(t) {
   });
   ctx.restore();
 }
+// ----- SÂN PHẢN ỨNG THEO TRẬN: tâm sân sáng bừng khi tung kỹ năng, bùng nổ khi hạ gục / cộng hưởng -----
+//   Nhận biết qua số liệu bóng (số lần dùng chiêu, còn sống) → máy chủ & máy khách thấy giống nhau.
+const REACT = { e: 0, col: '#67e8f9', waves: [], flash: 0, last: 0, seenT: 0 };
+function arenaReactScan(now) {
+  if (G.phase !== 'run') { REACT.waves.length = 0; REACT.e = 0; REACT.flash = 0; REACT.seenT = 0; for (const o of G.orbs) { o._skSeen = o.stats ? o.stats.skills : 0; o._alSeen = o.alive; } return; }
+  if (G.time < REACT.seenT) for (const o of G.orbs) { o._skSeen = o.stats.skills; o._alSeen = o.alive; } // trận mới
+  REACT.seenT = G.time;
+  for (const o of G.orbs) {
+    if (o._skSeen === undefined) { o._skSeen = o.stats.skills; o._alSeen = o.alive; continue; }
+    if (o.stats.skills > o._skSeen) { // tung kỹ năng chủ động
+      REACT.e = Math.min(1, REACT.e + (o.def.tier === 'S' ? 0.55 : 0.35)); REACT.col = o.def.color;
+      if (REACT.waves.length < 6) REACT.waves.push({ t0: now, col: o.def.color, big: false });
+    }
+    if (o._alSeen && !o.alive && !o.family) { // hạ gục (không tính slime con / bóng triệu hồi)
+      const k = o.lastHitBy, res = k && (k.def.id === 'darkblade' || k.def.id === 'rosesword') && typeof bladePair === 'function' && bladePair(k);
+      REACT.e = 1; REACT.flash = 1; REACT.col = res ? '#f472b6' : (k ? k.def.color : '#fde68a');
+      REACT.waves.push({ t0: now, col: res ? '#38bdf8' : REACT.col, big: true });
+      if (res) REACT.waves.push({ t0: now + 0.12, col: '#f43f5e', big: true }); // cộng hưởng: 2 sóng xanh – hồng
+    }
+    o._skSeen = o.stats.skills; o._alSeen = o.alive;
+  }
+}
+function drawArenaReact(realT) {
+  const now = realT, dt = Math.min(0.1, Math.max(0, now - (REACT.last || now))); REACT.last = now;
+  arenaReactScan(now);
+  REACT.e *= Math.exp(-dt * 1.6); REACT.flash *= Math.exp(-dt * 3);
+  if (REACT.e < 0.02 && !REACT.waves.length) return;
+  const cx = W / 2, cy = H / 2;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (REACT.e > 0.02) {
+    // tâm sân sáng bừng theo màu bóng vừa tung chiêu
+    const R = 150 + 90 * REACT.e, g = ctx.createRadialGradient(cx, cy, 20, cx, cy, R);
+    g.addColorStop(0, rgba(REACT.col, 0.45 * REACT.e)); g.addColorStop(0.55, rgba(REACT.col, 0.18 * REACT.e)); g.addColorStop(1, rgba(REACT.col, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = rgba(REACT.col, 0.8 * REACT.e); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, 112, 0, TAU); ctx.stroke();
+  }
+  // sóng năng lượng lan từ tâm ra tường
+  REACT.waves = REACT.waves.filter((w) => now - w.t0 < (w.big ? 1.1 : 0.8));
+  for (const w of REACT.waves) {
+    const k = (now - w.t0) / (w.big ? 1.1 : 0.8); if (k < 0) continue;
+    const r = 110 + (w.big ? 470 : 260) * (1 - (1 - k) * (1 - k)), a = (1 - k) * (w.big ? 0.7 : 0.45);
+    ctx.strokeStyle = rgba(w.col, a); ctx.lineWidth = (w.big ? 14 : 7) * (1 - k) + 1.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+  }
+  // hạ gục: viền tường loé sáng
+  if (REACT.flash > 0.03) {
+    ctx.strokeStyle = rgba(REACT.col, 0.75 * REACT.flash); ctx.lineWidth = 6;
+    rrPath(ctx, FIELD.x + 2, FIELD.y + 2, FIELD.w - 4, FIELD.h - 4, FIELD.r); ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawDynamicBg(t) {
   if (G.arena === 'rune') { drawRuneFx(G.time || t); return; }
   const s = seasonState(), tt = G.time || t;
@@ -6242,6 +6292,7 @@ function render(realT) {
   }
   drawSeasonBase();
   drawDynamicBg(realT);
+  drawArenaReact(realT);
   drawEnv(realT);
   if (G.phase === 'run' && G.time > SUDDEN_AT) {
     const k = 0.35 + 0.25 * Math.sin(realT * 6);
