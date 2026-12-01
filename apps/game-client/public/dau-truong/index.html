@@ -884,6 +884,17 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   @keyframes thbob { 50% { transform: translateY(-4px) rotate(-6deg); } }
   .tickethero .thtx { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 3px; } .tickethero .thtx b { font-size: 19px; color: #fde68a; } .tickethero .thtx small { color: #f5f3ff; font-size: 13px; }
   .tickethero .thbtn { display: flex; gap: 8px; flex-wrap: wrap; }
+  /* nút Cửa Hàng ở sảnh: to, vàng, phát sáng để dễ thấy */
+  .mrb.shopmain { width: 86px; padding: 10px 4px 8px; gap: 3px; border: 2px solid #fde68a;
+    background: linear-gradient(160deg, #f59e0b, #b45309 55%, #7c2d12); box-shadow: 0 0 0 2px rgba(250,204,21,.35), 0 0 22px rgba(250,204,21,.55), inset 0 2px 0 rgba(255,255,255,.35);
+    animation: shopglow 2.2s ease-in-out infinite; }
+  .mrb.shopmain .mic { font-size: 30px; } .mrb.shopmain .mic svg { width: 40px; height: 40px; }
+  .mrb.shopmain .mlb { font-size: 12px; color: #fff; letter-spacing: .03em; text-shadow: 0 1px 2px rgba(0,0,0,.6); max-width: 82px; }
+  .mrb.shopmain .shopsub { font-size: 9px; color: #fef3c7; font-weight: 700; white-space: nowrap; }
+  .mrb.shopmain .shoptag { position: absolute; top: -9px; right: -8px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 900; color: #fff;
+    background: linear-gradient(180deg, #f43f5e, #be123c); box-shadow: 0 0 10px rgba(244,63,94,.7); animation: shoptag 1.2s ease-in-out infinite; }
+  @keyframes shopglow { 50% { box-shadow: 0 0 0 3px rgba(253,230,138,.6), 0 0 34px rgba(250,204,21,.85), inset 0 2px 0 rgba(255,255,255,.35); } }
+  @keyframes shoptag { 50% { transform: scale(1.12); } }
 </style>
 </head>
 <body>
@@ -5271,12 +5282,15 @@ function step(dt) {
 }
 
 /** Cập nhật hiệu ứng (theo thời gian mô phỏng để slow-motion làm chậm cả hiệu ứng). */
+/** Số hạt hiệu ứng tối đa cùng lúc (điện thoại thấp hơn để không nóng máy / văng trang). */
+const PARTICLE_CAP = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 350 : 700;
 function stepFx(dt) {
   for (const p of G.particles) {
     p.life -= dt;
     if (p.kind === 'dot' || p.kind === 'flame' || p.kind === 'streak' || p.kind === 'cos') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 3; p.vy *= 1 - dt * 3; }
   }
   G.particles = G.particles.filter((p) => p.life > 0);
+  if (G.particles.length > PARTICLE_CAP) G.particles.splice(0, G.particles.length - PARTICLE_CAP); // giới hạn hạt cho máy yếu
   for (const s of G.slashes) s.life -= dt;
   G.slashes = G.slashes.filter((s) => s.life > 0);
   for (const b of G.bolts) b.life -= dt;
@@ -7687,28 +7701,46 @@ function broadcastRoomApi(openChannel, opts = {}) {
       const subs = new Set();
       const list = () => [{ peer: me, isMe: true, presence: mine }, ...[...others].map(([peer, o]) => ({ peer, isMe: false, presence: o.p }))];
       const notify = () => subs.forEach((f) => { try { f({ peers: list() }); } catch (e) { console.warn(e); } });
-      const send = (type) => { if (left && type !== 'leave') return; lastSend = Date.now(); try { ch.post({ type, peer: me, p: mine }); } catch { /* kênh đã đóng */ } };
+      // Chỉ gửi phần trạng thái đã đổi (tiết kiệm lượt tin – tránh bị máy chủ cắt kết nối khi phòng đông);
+      // nhịp định kỳ / có người mới vào thì gửi đủ để ai cũng có trạng thái hoàn chỉnh.
+      const sentJson = {};
+      const send = (type, full = false) => {
+        if (left && type !== 'leave') return;
+        let p = mine, part = false;
+        if (type === 'state' && !full) {
+          p = {};
+          for (const k of Object.keys(mine)) { const j = JSON.stringify(mine[k]); if (j !== sentJson[k]) { p[k] = mine[k]; sentJson[k] = j; } }
+          part = true;
+          if (!Object.keys(p).length) return;
+        } else if (type === 'state') for (const k of Object.keys(mine)) sentJson[k] = JSON.stringify(mine[k]);
+        lastSend = Date.now();
+        try { ch.post({ type, peer: me, p, ...(part ? { part: 1 } : {}) }); } catch { /* kênh đã đóng */ }
+      };
       ch.onMsg((d) => {
         if (!d || typeof d !== 'object' || typeof d.peer !== 'string' || d.peer === me) return;
         if (d.type === 'leave') others.delete(d.peer);
         else {
-          const isNew = !others.has(d.peer);
-          others.set(d.peer, { p: d.p && typeof d.p === 'object' ? d.p : {}, seen: Date.now() });
-          if (isNew) send('state');
+          const isNew = !others.has(d.peer), old = others.get(d.peer);
+          const np = d.p && typeof d.p === 'object' ? d.p : {};
+          // tin "một phần" → gộp vào trạng thái cũ; tin đủ → thay hẳn
+          others.set(d.peer, { p: d.part && old ? { ...old.p, ...np } : np, seen: Date.now() });
+          if (isNew) send('state', true);
         }
         notify();
       });
       const beat = setInterval(() => {
-        if (Date.now() - lastSend >= BEAT - 50) send('state');
+        if (Date.now() - lastSend >= BEAT - 50) send('state', true);
         const now = Date.now();
         for (const [k, o] of others) if (now - o.seen > DROP) { others.delete(k); notify(); }
       }, Math.min(1000, BEAT));
-      send('state');
+      send('state', true);
       return {
         presence: async (patch) => {
           mine = { ...mine, ...patch };
           if (!pending) {
-            const wait = Math.max(0, lastSend + MIN_GAP - Date.now());
+            // phòng đông (≥3 máy khác) → giãn nhịp gửi gấp đôi
+            const gap = others.size >= 3 ? MIN_GAP * 2 : MIN_GAP;
+            const wait = Math.max(0, lastSend + gap - Date.now());
             pending = setTimeout(() => { pending = null; send('state'); }, wait);
           }
           notify();
@@ -9330,7 +9362,7 @@ function renderHome() {
       <div class="mbg"><i class="beam b1"></i><i class="beam b2"></i><i class="floor"></i></div>
       <div class="mbrand">ĐẤU TRƯỜNG QUẢ CẦU ANIME</div>
       <div class="mrail left">
-        ${rail('data-go="shop"', svgIcon('shop'), 'Cửa hàng')}
+        <button class="mrb shopmain" data-go="shop"><span class="shoptag">HOT</span><span class="mic">${svgIcon('shop')}</span><span class="mlb">CỬA HÀNG</span><span class="shopsub">🎫 Vé · ✨ Đồ đẹp</span></button>
       </div>
       <div class="mrail right">
         <a class="mrb" href="${fishGameUrl()}" ${/github\.io$/.test(location.hostname) ? '' : 'target="_blank" rel="noopener"'}><span class="mic">${svgIcon('fish')}</span><span class="mlb">Câu Cá</span></a>
@@ -10309,7 +10341,7 @@ document.addEventListener('click', (e) => {
 addEventListener('resize', () => { if (TUT.i >= 0) tutShow(); });
 /** Tự mở hướng dẫn cho người mới khi đang ở Sảnh và không có cửa sổ nào khác đang mở. */
 function tutAuto(tries = 0) {
-  if (Save.tut || Save.matches > 0 || tries > 40) return;
+  if (Save.tut || Save.matches > 0 || tries > 40 || DEV_MODE) return; // link thử nghiệm (?dev / ?mockroom) không tự mở
   if (UI.view !== 'hall' || document.querySelector('.modal.show') || ($('reveal') && $('reveal').classList.contains('show'))) { setTimeout(() => tutAuto(tries + 1), 1500); return; }
   tutStart();
 }

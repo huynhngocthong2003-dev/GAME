@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Hỗn Chiến trực tuyến ổn định hơn · nút Cửa Hàng nổi bật
+- Phòng trực tuyến chỉ gửi phần trạng thái thay đổi (đủ trạng thái mỗi giây), phòng ≥4 máy giãn nhịp gửi gấp đôi → Hỗn Chiến 4 người: dữ liệu chủ phòng gửi giảm 17,1 → 3,6 kB/giây, sảnh chờ 10 → 1 tin/giây. Giảm nguy cơ bị máy chủ Supabase cắt kết nối (văng phòng).
+- Giới hạn hạt hiệu ứng cùng lúc (điện thoại 350, máy tính 700) để bớt nóng máy.
+- Nút **Cửa Hàng** ở Sảnh to hơn, nền vàng phát sáng, nhãn HOT.
+- Link thử nghiệm (?dev / ?mockroom) không tự mở hướng dẫn người mới.
+
 ## Đấu Trường – Hỗn Chiến bớt ra bậc S
 - Phòng Hỗn Chiến trực tuyến bốc bậc theo trọng số (S 5 · A 15 · B 25 · C 25 · D 30) thay vì chia đều. Ví dụ người chơi mới chỉ có bóng D, A, S: trước ~33% ra S, nay ~10%.
 
