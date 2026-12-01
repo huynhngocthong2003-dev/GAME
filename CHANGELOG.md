@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Đấu hạng với máy dễ thở hơn
+- Sức mạnh máy theo hạng người chơi: Tân Binh 85% · Đồng 90% · Bạc 95% · Vàng 100% · Bạch Kim 102% · Kim Cương 104% · Cao Thủ 106% · Thách Đấu 108% (trước: luôn 100–108%).
+- Thua loạt liên tiếp: máy yếu thêm 5% mỗi loạt (tối đa 15%), thắng 1 loạt thì trở lại bình thường.
+
 ## Đấu Trường – Cặp kiếm sĩ mới (bậc S)
 - **Kiếm Sĩ Hắc Ảnh**: Tinh Kiếm Liên Trảm – lao vào địch, chém 16 nhát quanh thân (5,5 sát thương/nhát, 170px). Bị động Phản Xạ Nhanh: nảy tường +25% tốc độ 1,5 giây.
 - **Nữ Kiếm Hồng Quang**: Thiểm Kích Xuyên Tâm – lướt xuyên mọi địch trên đường (32 sát thương, bỏ qua 30% khiên). Bị động Không Kích: chạy càng nhanh va chạm càng mạnh (tới +40%) và chí mạng cao hơn (tới +15%).

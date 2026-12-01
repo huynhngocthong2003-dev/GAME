@@ -10057,7 +10057,11 @@ function checkRankedLobby() {
 // ----- đấu xếp hạng với máy cùng hạng (máy mạnh dần theo bậc) -----
 /** Máy theo bậc hạng của người chơi: [cấp bóng, hệ số máu & sát thương]. */
 // đo mô phỏng (người cầm bóng S): Tân Binh ~77% thắng · Đồng ~63% · Bạc ~52% · Vàng/Bạch Kim ~38% · Kim Cương ~32% · Cao Thủ/Thách Đấu ~20–27%
-const RANK_BOT_POWER = [['A', 1.05], ['A', 1.07], ['S', 1], ['S', 1.02], ['S', 1.03], ['S', 1.04], ['S', 1.06], ['S', 1.08]];
+// Sức mạnh máy theo hạng người chơi: hạng thấp máy yếu hơn bạn, hạng cao mới mạnh hơn
+const RANK_BOT_POWER = [0.85, 0.9, 0.95, 1, 1.02, 1.04, 1.06, 1.08];
+/** Số loạt đấu máy thua liên tiếp (máy yếu đi 5% mỗi loạt, tối đa 15%; thắng thì về 0). */
+const botLossStreak = { get() { try { return Math.min(3, +localStorage.getItem('orbRkLoss') || 0); } catch { return 0; } },
+  set(n) { try { localStorage.setItem('orbRkLoss', String(n)); } catch { /* bỏ qua */ } } };
 /** Tên ngẫu nhiên vui nhộn cho đối thủ máy (trông như người chơi thật). */
 const BOT_NAMES = ['Bánh Bao Chiên', 'Mèo Ú Lì Đòn', 'Trùm Cuối Xóm', 'Gà Rán Giòn', 'Hổ Báo Mẫu Giáo', 'Bé Na Lì Lợm', 'Thánh Né Đòn',
   'Cá Mập Sông Hàn', 'Lẩu Thái Cay', 'Tí Nị Siêu Quậy', 'Chú Ba Lúa', 'Kẹo Mút Thép', 'Bún Đậu Mắm Tôm', 'Trà Sữa Full Topping',
@@ -10082,7 +10086,7 @@ async function startRankedBot() {
   if (!r || !r.ok) { toast('🔒 ' + escapeHtml((r && r.reason) || 'Chưa đấu với máy được')); return; }
   const s = RANK.st;
   const ri = rankInfo(r.rp, s && s.challenger);
-  const mul = (RANK_BOT_POWER[ri.tier] || RANK_BOT_POWER[0])[1];
+  const mul = (RANK_BOT_POWER[ri.tier] || RANK_BOT_POWER[0]) - botLossStreak.get() * 0.05;
   RANK.series = rankSeriesNew(2, 2, false, [unlockedIds(), null]);
   RANK.botMul = mul;
   RANK.cur = { id: r.id, bot: true, oppName: r.bot_name || fakeName, opp: '', fids: [], ok: true, reported: false, res: null,
@@ -10161,6 +10165,7 @@ async function rankedReport(winFid) {
     try {
       const b = RANK.series;
       const won = b ? b.w[0] > b.w[1] : G.mine.some((i) => G.orbs[i] && G.orbs[i].team === G.winTeam);
+      botLossStreak.set(won ? 0 : botLossStreak.get() + 1);
       const r = await rankRpc('orb_ranked_bot_report', { p_match: c.id, p_won: won });
       if (r && r.status) { RANK.st = r.status; RANK.at = Date.now(); }
       c.res = r && r.ok ? { delta: r.delta, won: r.won, reason: r.reason } : { err: (r && r.reason) || 'Không gửi được kết quả' };
