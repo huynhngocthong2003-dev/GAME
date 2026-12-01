@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Xếp Hạng Đội 2v2
+- Thẻ Đấu Xếp Hạng có chọn **⚔ Đơn 1v1 / 👥 Đội 2v2**. Đội 2v2: bạn + 1 đồng đội máy đấu 2 đối thủ máy cùng bậc, loạt Bo3 (mỗi ván chọn 1 trong 4 bóng, màn VS 2 đấu 2). Đối thủ mạnh theo hạng như đấu máy 1v1; đồng đội giữ chỉ số gốc. Thắng loạt cộng RP như đấu máy và +100 Vàng.
+
 ## Đấu Trường – Hỗn Chiến trực tuyến ổn định hơn · nút Cửa Hàng nổi bật
 - Phòng trực tuyến chỉ gửi phần trạng thái thay đổi (đủ trạng thái mỗi giây), phòng ≥4 máy giãn nhịp gửi gấp đôi → Hỗn Chiến 4 người: dữ liệu chủ phòng gửi giảm 17,1 → 3,6 kB/giây, sảnh chờ 10 → 1 tin/giây. Giảm nguy cơ bị máy chủ Supabase cắt kết nối (văng phòng).
 - Giới hạn hạt hiệu ứng cùng lúc (điện thoại 350, máy tính 700) để bớt nóng máy.

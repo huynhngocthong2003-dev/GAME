@@ -10995,7 +10995,7 @@ function rankCardHtml() {
   const btn = RANK.searching
     ? `<div class="mmstat">🔎 Đang tìm đối thủ cùng trình độ… ${Math.floor((Date.now() - RANK.t0) / 1000)}s <button class="btn sm" data-rk="cancel">Huỷ</button></div>`
     : inRankedRoom ? '<button class="btn gold" data-go="lobby">🏟 Về phòng xếp hạng</button>'
-      : `<button class="btn gold" data-rk="find" ${s.block || !HALL.room ? 'disabled' : ''}>⚔ Tìm trận xếp hạng</button>`;
+      : `<button class="btn gold" data-rk="find" ${s.block || (!HALL.room && !UI.rkDuo) ? 'disabled' : ''}>${UI.rkDuo ? '👥 Đấu Đội 2v2' : '⚔ Tìm trận xếp hạng'}</button>`;
   return `<div class="box rkcard">${head}
     <div class="rkrow">${rankEmblem(ri.tier, 78)}<div class="rkinfo">
       <div class="rkname" style="color:${RANK_TIERS[ri.tier].c1}">${plc ? 'Đang phân hạng' : ri.name}</div>
@@ -11005,6 +11005,8 @@ function rankCardHtml() {
       ${lastMatchLine()}</div></div>
     ${s.block ? `<div class="warn">🔒 ${escapeHtml(s.block)}</div>` : ''}
     ${HALL.room ? '' : '<div class="hint">⚠ Cần kết nối máy chủ trực tuyến.</div>'}
+    <div class="seg mini rkmode"><button data-rk="mode:1" class="${UI.rkDuo ? '' : 'on'}">⚔ Đơn 1v1</button><button data-rk="mode:2" class="${UI.rkDuo ? 'on' : ''}">👥 Đội 2v2</button></div>
+    ${UI.rkDuo ? '<div class="fst">👥 Đội 2v2: bạn + 1 đồng đội máy đấu 2 đối thủ máy cùng bậc, loạt Bo3. Thắng loạt cộng RP như đấu máy và +100 Vàng.</div>' : ''}
     <div class="row">${btn}<button class="btn sm" data-rk="board">📊 Bảng xếp hạng</button><button class="btn sm" data-rk="hist">📜 Lịch sử</button></div>
     <div class="fst">1 đấu 1, ghép đối thủ gần trình độ (MMR). Thắng ~+15…35 RP, thua ~−12…25 RP tuỳ chênh lệch trình độ. Hạng càng cao đối thủ càng mạnh. 💰 Thắng loạt <b>+${RANK_GOLD.win} Vàng</b>, thua loạt +${RANK_GOLD.loss} Vàng.</div>
   </div>`;
@@ -11022,6 +11024,15 @@ function startRanked() {
   clearInterval(RANK.timer);
   RANK.timer = setInterval(rankTick, 500);
   rankTick();
+}
+/** Xếp Hạng Đội 2v2: bạn + đồng đội máy đấu 2 máy (tính RP như đấu máy). */
+function startRankedDuo() {
+  const why = rankedWhyNot();
+  if (why) { toast(why); return; }
+  if (!RANK.st || RANK.st.block) { toast(RANK.st ? escapeHtml(RANK.st.block) : 'Đang tải hạng…'); return; }
+  if (NET.room) leaveRoom('hall');
+  stopMatchmaking();
+  startRankedBot(true);
 }
 function stopRanked() { RANK.searching = false; RANK.joinAt = 0; clearInterval(RANK.timer); RANK.timer = 0; }
 const rankedRooms = () => HALL.peers.filter((p) => p.pub && p.pub.rk && p.pub.e > 0);
@@ -11106,7 +11117,7 @@ function botName() {
   else if (r < 0.35) n += ' 2k' + (Math.floor(Math.random() * 9) + 1);
   return n.slice(0, 20);
 }
-async function startRankedBot() {
+async function startRankedBot(duo = false) {
   stopRanked();
   if (NET.room) leaveRoom('hall');
   let r;
@@ -11116,11 +11127,14 @@ async function startRankedBot() {
   const s = RANK.st;
   const ri = rankInfo(r.rp, s && s.challenger);
   const mul = (RANK_BOT_POWER[ri.tier] || RANK_BOT_POWER[0]) - botLossStreak.get() * 0.05;
-  RANK.series = rankSeriesNew(2, 2, false, [unlockedIds(), null]);
+  // Đội 2v2: bạn + 1 đồng đội máy đấu 2 đối thủ máy (cùng bậc mỗi ván)
+  RANK.series = duo ? rankSeriesNew(4, 2, false, [unlockedIds(), null, null, null]) : rankSeriesNew(2, 2, false, [unlockedIds(), null]);
   RANK.botMul = mul;
-  RANK.cur = { id: r.id, bot: true, oppName: r.bot_name || fakeName, opp: '', fids: [], ok: true, reported: false, res: null,
+  RANK.cur = { id: r.id, bot: true, duo, oppName: r.bot_name || fakeName, opp2: duo ? botName() : '', ally: duo ? botName() : '', opp: '', fids: [], ok: true, reported: false, res: null,
     before: s ? { rp: s.rp, ch: !!s.challenger, plc: s.placement < s.placement_games } : null };
-  toast(`⚔ Đã tìm thấy đối thủ: <b>${escapeHtml(r.bot_name || fakeName)}</b> – loạt 3 ván, thắng 2 ván là thắng! Thắng loạt <b>+${RANK_GOLD.win} Vàng</b>.`);
+  toast(duo
+    ? `👥 Đội 2v2: bạn + <b>${escapeHtml(RANK.cur.ally)}</b> đấu <b>${escapeHtml(RANK.cur.oppName)}</b> & <b>${escapeHtml(RANK.cur.opp2)}</b> – loạt 3 ván! Thắng loạt <b>+${RANK_GOLD.win} Vàng</b>.`
+    : `⚔ Đã tìm thấy đối thủ: <b>${escapeHtml(r.bot_name || fakeName)}</b> – loạt 3 ván, thắng 2 ván là thắng! Thắng loạt <b>+${RANK_GOLD.win} Vàng</b>.`);
   rankedBotRound();
 }
 /** Một ván trong loạt Bo3 với máy: 2 bên nhận bóng ngẫu nhiên cùng bậc của ván đó. */
@@ -11131,7 +11145,7 @@ function rankedBotRound() {
   showView('arena');
   const draft = () => openDraft(b, 0, (id) => {
     b.balls[b.r][0] = id;
-    const o = b.opts[b.r][1]; b.balls[b.r][1] = o[Math.floor(Math.random() * o.length)];
+    for (let k = 1; k < b.opts[b.r].length; k++) { const o = b.opts[b.r][k]; b.balls[b.r][k] = o[Math.floor(Math.random() * o.length)]; }
     setTimeout(() => { closeDraft(); startBotRound(); }, 500);
   });
   if (b.r === 0) rankReveal(b, draft); else draft();
@@ -11140,20 +11154,22 @@ function startBotRound() {
   const b = RANK.series, c = RANK.cur;
   if (!b || !c || !c.bot) return;
   Sound.ensure();
-  setMode('v1');
-  UI.kinds = ['me', 'bot'];
+  setMode(c.duo ? 'v2' : 'v1');
+  UI.kinds = c.duo ? ['me', 'bot', 'bot', 'bot'] : ['me', 'bot'];
   UI.slots = [...b.balls[b.r]];
   UI.mePicked = true; UI.meReady = true;
   $('victory').classList.remove('show');
   showView('arena');
   startLocal(true);
-  const o = G.orbs[1], mul = RANK.botMul || 1;
-  if (o) {
-    o.powMul = mul; o.maxHp = Math.round(o.maxHp * mul); o.hp = o.maxHp;
-    o.owner = c.oppName;
-    const me = G.orbs[0]; // máy nhắm thẳng vào bạn khi xuất phát
-    if (me) G.dirs[1] = [me.x - o.x, me.y - o.y];
-  }
+  const me = G.orbs[0], mul = RANK.botMul || 1, names = [c.oppName, c.opp2];
+  let n = 0;
+  G.orbs.forEach((o, i) => {
+    if (!i) return;
+    if (me && o.team === me.team) { o.owner = (c.ally || 'Đồng đội') + ' · đồng đội'; return; }
+    o.powMul = (o.powMul || 1) * mul; o.maxHp = Math.round(o.maxHp * mul); o.hp = o.maxHp;
+    o.owner = names[n++] || c.oppName;
+    if (me) G.dirs[i] = [me.x - o.x, me.y - o.y]; // máy nhắm thẳng vào bạn khi xuất phát
+  });
   G.rankedId = c.id;
   G.countEnd += VS_MS; showVs(b);
 }
@@ -11314,12 +11330,13 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rk]');
   if (!b) return;
   const [k, arg] = b.dataset.rk.split(':');
-  if (k === 'find') { if (UI.page !== 'battle') goPage('battle'); startRanked(); renderBattle(); }
+  if (k === 'mode') { UI.rkDuo = arg === '2'; renderBattle(); return; }
+  if (k === 'find') { if (UI.page !== 'battle') goPage('battle'); if (UI.rkDuo) startRankedDuo(); else startRanked(); renderBattle(); }
   else if (k === 'cancel') { stopRanked(); renderBattle(); }
   else if (k === 'reload') loadRank(true);
   else if (k === 'board') openRankBoard(arg);
   else if (k === 'hist') openRankHistory();
-  else if (k === 'again') { $('victory').classList.remove('show'); leaveRoom('hall'); goPage('battle'); startRanked(); }
+  else if (k === 'again') { $('victory').classList.remove('show'); leaveRoom('hall'); goPage('battle'); if (UI.rkDuo) startRankedDuo(); else startRanked(); }
   else if (k === 'home') { $('victory').classList.remove('show'); leaveRoom('hall'); goPage('home'); }
 });
 {
