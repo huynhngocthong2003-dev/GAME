@@ -1,5 +1,14 @@
 # Changelog
 
+## Đấu Trường – Nâng Sao 1★–5★ & Hướng dẫn người mới
+- **Nâng Sao** (mọi chế độ, kể cả Xếp Hạng): mảnh của bóng + Lõi + Đá. Mảnh mỗi bước: D 10/20/35/55 · C 15/30/45/70 · B 20/40/60/90 · A 25/50/75/110 · S 30/60/90/140. Lõi/Đá bước k: k Lõi + 2k Đá.
+- Tăng máu & sức mạnh ở 5★: D +30% · C +27% · B +24% · A +21% · S +18% (bù đắp phẩm chất có giới hạn để **cùng số sao thì bậc S vẫn mạnh nhất**).
+- Mốc: 2★ bị động mạnh hơn (va chạm +12%) · 3★ Vượt Cấp lên bóng bậc cao hơn (D 12 · C 10 · B 8 · A 6%) / bóng S: Uy Áp +6% lên mọi đối thủ · 4★ kỹ năng +15% · 5★ hồi chiêu −12/11/10/9/10% + thưởng bậc (D giáp ảo 10% · C lực nảy +15% · B vùng & đạn kỹ năng lâu hơn 25% · S Hào Quang Tiến Hoá: nhận ít hơn 10% sát thương) · mảnh dư → Tinh Tú.
+- Bóng trùng khi quay → mảnh (S 10 · A 8 · B 6 · C 5 · D 4); đã 5★ → Tinh Tú. Chợ Mảnh bán cả bóng đã có (để nâng sao). Cường hoá +1…+5 cũ gộp vào nâng sao (mỗi cấp đổi 5 mảnh).
+- Trận trực tuyến: chủ phòng nhận sao của từng người qua trạng thái phòng, mọi máy dựng trận cùng chỉ số. Máy Xếp Hạng: 1★ (Tân Binh–Bạc) · 2★ (Vàng–Kim Cương) · 3★ (Cao Thủ+).
+- Mô phỏng 1v1: cùng 5★ bậc S thắng D/B/A ~90–94%; D 5★ thắng S 1★ 65%, B 5★ 87%, A 5★ 89%.
+- **Hướng dẫn người chơi mới** 10 bước có ô sáng chỉ đúng nút (Chơi Ngay, Nhiệm vụ, tiền tệ, Vòng Quay, Cửa Hàng, Nâng Sao, Phòng Đấu, Hồ sơ); tự mở với người mới, bỏ qua được, xem lại trong ⚙ Cài đặt.
+
 ## Đấu Trường – Cửa Hàng Trực Tuyến & Vòng Quay Định Mệnh mới
 - **Tinh Tú ⭐** (tiền cao cấp) hiện ở thanh trên cùng. Nguồn: bóng trùng khi quay (S 190 · A 160 · B 130 · C 100 · D 65), mảnh dư (10/mảnh), nhiệm vụ tuần ⭐ Thử thách (300/tuần), thưởng mùa Xếp Hạng theo hạng cao nhất (50–1.000), sự kiện **Lễ Hội Kiếm Khí** (01/12/2026–15/01/2027). Nạp tiền: khoá "Sắp ra mắt".
 - **Vòng Quay Định Mệnh**: quay bằng 🎫 Vé (mua 100 Vàng, không giới hạn) hoặc 160 ⭐ (×10: 10 Vé / 1.500 ⭐). Bảo Hiểm: 60 lượt chưa ra S → lượt kế chắc chắn S. Quay 10 chắc có ≥1 bóng A+. Lịch sử 50 lượt gần nhất.
