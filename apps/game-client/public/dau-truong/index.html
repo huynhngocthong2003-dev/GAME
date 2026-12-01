@@ -895,6 +895,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
     background: linear-gradient(180deg, #f43f5e, #be123c); box-shadow: 0 0 10px rgba(244,63,94,.7); animation: shoptag 1.2s ease-in-out infinite; }
   @keyframes shopglow { 50% { box-shadow: 0 0 0 3px rgba(253,230,138,.6), 0 0 34px rgba(250,204,21,.85), inset 0 2px 0 rgba(255,255,255,.35); } }
   @keyframes shoptag { 50% { transform: scale(1.12); } }
+.rkduo{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.rkduo .btn{width:100%;margin:0;padding-left:6px;padding-right:6px;white-space:nowrap;justify-content:center}
 </style>
 </head>
 <body>
@@ -11017,7 +11018,7 @@ function rankCardHtml() {
   const btn = RANK.searching
     ? `<div class="mmstat">🔎 Đang tìm đối thủ cùng trình độ… ${Math.floor((Date.now() - RANK.t0) / 1000)}s <button class="btn sm" data-rk="cancel">Huỷ</button></div>`
     : inRankedRoom ? '<button class="btn gold" data-go="lobby">🏟 Về phòng xếp hạng</button>'
-      : UI.rkDuo ? `<button class="btn gold" data-rk="find" ${s.block ? 'disabled' : ''}>🤖 Đồng đội máy</button><button class="btn primary" data-rk="duofriend" ${s.block || !HALL.room ? 'disabled' : ''}>👥 Mời bạn bè cùng đội</button>`
+      : UI.rkDuo ? `<div class="rkduo"><button class="btn gold" data-rk="find" ${s.block ? 'disabled' : ''}>🤖 Đồng đội máy</button><button class="btn primary" data-rk="duofriend" ${s.block || !HALL.room ? 'disabled' : ''}>👥 Mời bạn bè</button></div>`
       : `<button class="btn gold" data-rk="find" ${s.block || !HALL.room ? 'disabled' : ''}>⚔ Tìm trận xếp hạng</button>`;
   return `<div class="box rkcard">${head}
     <div class="rkrow">${rankEmblem(ri.tier, 78)}<div class="rkinfo">

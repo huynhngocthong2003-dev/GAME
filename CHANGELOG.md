@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Xếp Hạng Đôi: 2 nút ngang hàng
+- Nút "🤖 Đồng đội máy" và "👥 Mời bạn bè" xếp ngang hàng, cùng kích thước.
+
 ## Đấu Trường – Xếp Hạng Đôi cùng bạn bè · Phượng Hoàng tái sinh ×5
 - Thẻ Xếp Hạng › Đội 2v2 có thêm **👥 Mời bạn bè cùng đội**: mở phòng 2v2, ô 2 dành cho bạn bè, 2 ô đối thủ là máy. Loạt Bo3 như phòng bạn bè; đối thủ mạnh theo hạng trung bình của 2 người. Mỗi người tự được cộng/trừ RP như đấu máy (+100 Vàng khi thắng loạt), màn kết quả "XẾP HẠNG ĐÔI".
 - **Phượng Hoàng Bất Diệt**: sau khi tái sinh có **sức mạnh ×3** đến hết trận (hào quang lửa). Mô phỏng 1v1 với bậc S: 67% → 92%.
