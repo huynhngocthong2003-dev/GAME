@@ -1832,11 +1832,17 @@ const ROSTER = [
   {
     id: 'titanshifter', tier: 'S', titan: true, name: 'Chiến Binh Hoá Khổng Lồ', inspire: 'Thiếu niên hoá thân khổng lồ (nguyên bản)', glyph: '⚡', color: '#f97316', color2: '#7c2d12',
     hp: 290, atk: 14, spd: 240, cd: 16, ult: 'Hoá Thân Khổng Lồ',
-    skill: '<b>Hoá Thân Khổng Lồ</b>: sét giáng xuống, hoá khổng lồ trong 5 giây – <b>to gần nửa sân</b>, nhận ít hơn 60% sát thương, va chạm mạnh ×1,3, hồi 12% máu; lúc hoá thân đẩy lùi mọi địch quanh thân và gây 22 sát thương. <b>Ý Chí Bất Khuất</b> (bị động): lần đầu máu dưới 30% tự hoá thân ngay (1 lần/trận).',
+    skill: '<b>Hoá Thân Khổng Lồ</b>: sét giáng xuống, hoá khổng lồ trong 5 giây – <b>to gần nửa sân</b>, nhận ít hơn 60% sát thương, va chạm mạnh ×1,8, hồi 12% máu, <b>dậm đất</b> mỗi 0,9 giây (12 sát thương + hất văng địch quanh chân); lúc hoá thân đẩy lùi mọi địch quanh thân và gây 22 sát thương. <b>Ý Chí Bất Khuất</b> (bị động): lần đầu máu dưới 30% tự hoá thân ngay (1 lần/trận).',
     cast(o) { titanShift(o); },
     update(o, dt) {
       if (!o.data.willUsed && o.alive && o.hp < o.maxHp * 0.3 && G.time >= o.giantUntil && G.phase === 'run') { o.data.willUsed = true; titanShift(o, true); }
       const on = G.time < o.giantUntil;
+      // Dậm Đất Khổng Lồ: khi đang hoá thân, mỗi 0,9 giây dậm đất gây sát thương & hất văng địch quanh chân
+      if (on && G.time >= (o.data.stompAt || 0)) {
+        o.data.stompAt = G.time + 0.9;
+        for (const e of enemiesInRange(o, o.x, o.y, o.r + 45)) { dealDamage(e, 12, o, 'skill'); knock(e, o.x, o.y, 420); }
+        ringFx(o.x, o.y, o.r + 45, '#fb923c', 0.4, 6); burst(o.x, o.y + o.r * 0.6, '#a8a29e', 14, 260); shake(5); Sound.play('boom');
+      }
       if (on && srnd() < dt * 14) G.particles.push({ x: o.x + rand(-o.r, o.r) * 0.7, y: o.y - o.r * 0.3 + rand(-o.r, o.r) * 0.5, vx: rand(-20, 20), vy: rand(-70, -30), life: 0.9, max: 0.9, color: '#e2e8f0', size: rand(8, 14), kind: 'dot' });
       if (o.data.wasTitan && !on) { burst(o.x, o.y, '#f1f5f9', 26, 220); floatText(o.x, o.y - o.r - 20, 'Hết hoá thân', '#fdba74', 16); }
       o.data.wasTitan = on;
@@ -5659,7 +5665,7 @@ function hitOnCollision(src, t, impact) {
   if (src.def.meleeMulFn) dmg *= ampSkill(src, src.def.meleeMulFn(src));
   if (src.meleeBoost > 1) dmg *= src.meleeBoost; // sao 2★: bị động mạnh hơn
   if (t.def.collideTakenMul) dmg *= typeof t.def.collideTakenMul === 'function' ? t.def.collideTakenMul(t) : t.def.collideTakenMul;
-  if (G.time < src.giantUntil) dmg *= ampSkill(src, src.def.titan ? 1.3 : 1.8);
+  if (G.time < src.giantUntil) dmg *= ampSkill(src, 1.8);
   if (src.dashBonus && G.time < src.dashUntil + 0.25) {
     dmg += src.dashBonus * (src.def.skillMul || 1); src.dashBonus = 0;
     ringFx(t.x, t.y, 70, src.def.color, 0.35, 6);
