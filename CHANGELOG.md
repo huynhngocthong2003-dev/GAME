@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Admin gửi quà hàng loạt, xoá thư đã đọc
+- Trang admin: bảng Người chơi có ô tích + "Chọn tất cả" + "🎁 Gửi quà cho người đã chọn"; tab Gửi quà có danh sách ô tích: vật phẩm (kèm số lượng), quả cầu cụ thể (lọc bậc, tìm tên), 1 bóng ngẫu nhiên theo bậc, ngoại trang (số ngày / vĩnh viễn), Tinh Tú; tóm tắt quà mỗi người nhận; lịch sử gửi ghi rõ quà.
+- Máy chủ:  – thư kèm Tinh Tú, vật phẩm, bóng cụ thể (đã có → 10 mảnh), ngoại trang vĩnh viễn; hàm , .
+- Hòm thư trong game hiển thị & cộng đúng các quà mới; thêm nút "🗑 Xoá thư đã đọc & đã nhận" (bấm 2 lần để xác nhận).
+
 ## Đấu Trường – Quà sau cập nhật
 - `supabase/dau-truong-qua-cap-nhat.sql`: gửi Hòm thư toàn server "1 quả cầu bậc S ngẫu nhiên chưa có + 5.000 Vàng" (đủ S → 190 Tinh Tú), kèm nội dung bản cập nhật; tài khoản mới tới 31/01/2027 cũng nhận; chạy lại không gửi trùng.
 

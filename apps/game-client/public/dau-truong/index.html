@@ -9353,7 +9353,18 @@ $('restoreModal').addEventListener('click', (e) => {
 const MAIL = { list: [], open: null, busy: false, lastNew: 0, loaded: false };
 const MAIL_ICON = { gift: '🎁', system: '📢', event: '🎪', ranking: '🏆' };
 const mailHasBall = (m) => Array.isArray(m.ball_pool) && m.ball_pool.length > 0;
-const mailHasGift = (m) => m.gold > 0 || mailHasBall(m) || !!m.cos_item;
+/** Thư đã đọc và không còn quà chờ nhận → xoá được. */
+const mailCleanable = (m) => !!m.read_at && (!!m.claimed_at || !mailHasGift(m));
+const mailHasExtra = (m) => (m.stars | 0) > 0 || (m.items && Object.keys(m.items).length > 0) || (Array.isArray(m.balls) && m.balls.length > 0);
+const mailHasGift = (m) => m.gold > 0 || mailHasBall(m) || !!m.cos_item || mailHasExtra(m);
+/** Mô tả quà thêm (Tinh Tú, vật phẩm, bóng cụ thể) trong thư. */
+function mailExtraTxt(m) {
+  const out = [];
+  if ((m.stars | 0) > 0) out.push(`⭐ <b>${(m.stars | 0).toLocaleString('vi-VN')}</b> Tinh Tú`);
+  if (m.items) for (const [k, n] of Object.entries(m.items)) if (ITEMS[k] && n > 0) out.push(`${ITEMS[k].icon} ${ITEMS[k].name} ×<b>${n}</b>`);
+  if (Array.isArray(m.balls)) for (const id of m.balls) if (DEF_BY_ID[id]) out.push(`<span class="badge sm ${DEF_BY_ID[id].tier}">${DEF_BY_ID[id].tier}</span> ${escapeHtml(DEF_BY_ID[id].name)}`);
+  return out;
+}
 const mailClaimable = (m) => mailHasGift(m) && !m.claimed_at && !(m.expires_at && new Date(m.expires_at) < new Date());
 /** Mô tả bóng đính kèm thư: bậc của danh sách (vd tất cả bậc S) hoặc bóng đã nhận. */
 function mailBallTxt(m) {
@@ -9369,7 +9380,8 @@ async function loadMail() {
   if (!sb) return;
   try {
     const q = (cols) => sb.from('orb_mail').select(cols).is('hidden_at', null).order('created_at', { ascending: false }).limit(100);
-    let { data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, cos_item, created_at, expires_at, read_at, claimed_at, hidden_at');
+    let { data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, cos_item, cos_days, stars, items, balls, created_at, expires_at, read_at, claimed_at, hidden_at');
+    if (error) ({ data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, cos_item, created_at, expires_at, read_at, claimed_at, hidden_at'));
     // máy chủ chưa chạy SQL khung BXH / quà bóng → đọc kiểu cũ
     if (error) ({ data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, created_at, expires_at, read_at, claimed_at, hidden_at'));
     if (error) ({ data, error } = await q('id, kind, title, body, gold, created_at, expires_at, read_at, claimed_at, hidden_at'));
@@ -9419,7 +9431,7 @@ function renderMail() {
       <div class="mailhead"><span class="mic">${MAIL_ICON[m.kind] || '✉'}</span><div><h3 style="margin:0;text-transform:none;letter-spacing:0;color:var(--text);font-size:18px">${escapeHtml(m.title)}</h3>
         <div class="fst">${new Date(m.created_at).toLocaleString('vi-VN')}${exp ? ' · hết hạn ' + exp.toLocaleDateString('vi-VN') : ''}</div></div></div>
       <div class="mailtext">${escapeHtml(m.body || '').replace(/\n/g, '<br>') || '<span class="fst">(Không có nội dung)</span>'}</div>
-      ${mailHasGift(m) ? `<div class="attach"><span>Quà đính kèm</span>${m.gold > 0 ? `<div class="att">💰 <b>${m.gold.toLocaleString('vi-VN')}</b> Vàng</div>` : ''}${mailHasBall(m) ? `<div class="att">${mailBallTxt(m)}</div>` : ''}${m.cos_item && COS_BY_ID[m.cos_item] ? `<div class="att"><span class="frsw ${COS_BY_ID[m.cos_item].rank ? 'rkf rkf' + COS_BY_ID[m.cos_item].rank : ''}" style="background:${COS_BY_ID[m.cos_item].css}"></span> <b>${COS_BY_ID[m.cos_item].name}</b> · 7 ngày</div>` : ''}
+      ${mailHasGift(m) ? `<div class="attach"><span>Quà đính kèm</span>${m.gold > 0 ? `<div class="att">💰 <b>${m.gold.toLocaleString('vi-VN')}</b> Vàng</div>` : ''}${mailHasBall(m) ? `<div class="att">${mailBallTxt(m)}</div>` : ''}${m.cos_item && COS_BY_ID[m.cos_item] ? `<div class="att">${COS_BY_ID[m.cos_item].css ? `<span class="frsw ${COS_BY_ID[m.cos_item].rank ? 'rkf rkf' + COS_BY_ID[m.cos_item].rank : ''}" style="background:${COS_BY_ID[m.cos_item].css}"></span>` : '✨'} <b>${COS_BY_ID[m.cos_item].name}</b> · ${m.cos_days === 0 ? 'vĩnh viễn' : `${m.cos_days || 7} ngày`}</div>` : ''}${mailExtraTxt(m).map((x) => `<div class="att">${x}</div>`).join('')}
         ${m.claimed_at ? `<div class="st ok">✔ Đã nhận lúc ${new Date(m.claimed_at).toLocaleString('vi-VN')}</div>` : mailClaimable(m) ? '' : '<div class="st wait">⌛ Đã hết hạn</div>'}</div>` : ''}
       <div class="row" style="justify-content:center;margin-top:12px">
         ${mailClaimable(m) ? `<button class="btn gold" data-mail="claim" data-id="${m.id}">🎁 Nhận quà</button>` : ''}
@@ -9427,15 +9439,16 @@ function renderMail() {
       </div>`;
     return;
   }
-  const claimN = MAIL.list.filter(mailClaimable).length;
+  const claimN = MAIL.list.filter(mailClaimable).length, cleanN = MAIL.list.filter(mailCleanable).length;
   el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center">
       <span class="fst">${MAIL.list.length} thư · ${MAIL.list.filter(mailNew).length} mới</span>
       <div class="row">${MAIL.list.some((m) => !m.read_at) ? '<button class="btn sm" data-mail="readall">Đánh dấu đã đọc</button>' : ''}
-      ${claimN ? `<button class="btn sm gold" data-mail="claimall">🎁 Nhận tất cả (${claimN})</button>` : ''}</div></div>
+      ${claimN ? `<button class="btn sm gold" data-mail="claimall">🎁 Nhận tất cả (${claimN})</button>` : ''}
+      ${cleanN ? `<button class="btn sm ghost" data-mail="cleanall">🗑 Xoá thư đã đọc & đã nhận (${cleanN})</button>` : ''}</div></div>
     <div class="maillist">${MAIL.list.length ? MAIL.list.map((m) => `<button class="mitem${mailNew(m) ? ' new' : ''}" data-mail="open" data-id="${m.id}">
         <span class="mic">${MAIL_ICON[m.kind] || '✉'}</span>
         <span class="mtxt"><b>${escapeHtml(m.title)}</b><span class="fst">${timeAgo(m.created_at)}</span></span>
-        ${m.gold > 0 ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '💰'} ${m.gold.toLocaleString('vi-VN')}</span>` : ''}${mailHasBall(m) ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '🎲'} Bóng</span>` : ''}${m.cos_item ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '🏆'} Khung</span>` : ''}
+        ${m.gold > 0 ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '💰'} ${m.gold.toLocaleString('vi-VN')}</span>` : ''}${mailHasBall(m) ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '🎲'} Bóng</span>` : ''}${m.cos_item ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '✨'} Ngoại trang</span>` : ''}${mailHasExtra(m) ? `<span class="mgold${m.claimed_at ? ' done' : ''}">${m.claimed_at ? '✔' : '🎁'} Quà</span>` : ''}
         ${!m.read_at ? '<span class="mdot"></span>' : ''}</button>`).join('') : '<div class="empty">Hòm thư trống.</div>'}</div>`;
 }
 
@@ -9476,22 +9489,29 @@ async function claimMail(ids) {
         total += d.added; got++;
         if (d.added > 0) items.push({ kind: 'gold', amount: d.added, label: m ? m.title : '' });
         // quà bóng: máy chủ đã thêm vào bản lưu tài khoản – cập nhật bản trên máy cho khớp
-        if (d.ball && DEF_BY_ID[d.ball]) {
-          if (!Save.unlocked.includes(d.ball)) { Save.unlocked.push(d.ball); questProgress('unlocks'); if (DEF_BY_ID[d.ball].tier === 'S') questProgress('unlockS'); }
-          const bd = DEF_BY_ID[d.ball];
+        const newBalls = Array.isArray(d.balls) ? d.balls : (d.ball ? [d.ball] : []);
+        for (const bid of newBalls) if (DEF_BY_ID[bid]) {
+          if (!Save.unlocked.includes(bid)) { Save.unlocked.push(bid); questProgress('unlocks'); if (DEF_BY_ID[bid].tier === 'S') questProgress('unlockS'); }
+          const bd = DEF_BY_ID[bid];
           items.push({ kind: 'ball', icon: `<img src="${portraitUrl(bd, 120)}" width="60" height="60" alt="">`, name: `${bd.name} · Cấp ${bd.tier}`, label: m ? m.title : '' });
-          if (m) m.gift_ball = d.ball;
           Sound.play('jackpot');
         }
+        if (d.ball && m) m.gift_ball = d.ball;
+        if (d.items && typeof d.items === 'object') { ecoInit(); for (const [k, n] of Object.entries(d.items)) if (k in Save.items && Number.isFinite(+n)) Save.items[k] = +n;
+          if (d.items_added) for (const [k, n] of Object.entries(d.items_added)) if (ITEMS[k] && n > 0) items.push({ kind: 'item', icon: ITEMS[k].icon, name: `${ITEMS[k].name} ×${n}`, label: m ? m.title : '' }); }
+        if (d.shards && typeof d.shards === 'object') { ecoInit(); for (const [k, n] of Object.entries(d.shards)) if (DEF_BY_ID[k] && Number.isFinite(+n)) Save.shards[k] = +n;
+          if (d.shards_added) for (const [k, n] of Object.entries(d.shards_added)) if (DEF_BY_ID[k]) items.push({ kind: 'item', icon: '🧩', name: `+${n} mảnh ${DEF_BY_ID[k].name} (đã có bóng)`, label: m ? m.title : '' }); }
         if (d.cos && COS_BY_ID[d.cos]) {
           const c = COS_BY_ID[d.cos];
           if (!Save.cos.own.includes(d.cos)) Save.cos.own.push(d.cos);
-          if (Number.isFinite(+d.cos_until)) { Save.cos.exp = Save.cos.exp || {}; Save.cos.exp[d.cos] = +d.cos_until; }
+          Save.cos.exp = Save.cos.exp || {};
+          if (d.cos_until != null && Number.isFinite(+d.cos_until)) Save.cos.exp[d.cos] = +d.cos_until; else delete Save.cos.exp[d.cos];
           if (c.kind === 'frame') Save.cos.frame = d.cos;
-          items.push({ kind: 'item', icon: `<span class="frsw big ${c.rank ? 'rkf rkf' + c.rank : ''}" style="background:${c.css}"></span>`, name: `${c.name}${c.rank ? ` · ${RANK_FRAME_TXT[c.rank]}` : ''} (7 ngày, đã tự trang bị)`, label: m ? m.title : '' });
+          const dl = d.cos_until != null && Number.isFinite(+d.cos_until) ? `${Math.max(1, Math.round((+d.cos_until - Date.now()) / 864e5))} ngày` : 'vĩnh viễn';
+          items.push({ kind: 'item', icon: c.css ? `<span class="frsw big ${c.rank ? 'rkf rkf' + c.rank : ''}" style="background:${c.css}"></span>` : '✨', name: `${c.name}${c.rank ? ` · ${RANK_FRAME_TXT[c.rank]}` : ''} (${dl}${c.kind === 'frame' ? ', đã tự trang bị' : ''})`, label: m ? m.title : '' });
           applyFrame(); Sound.play('jackpot');
         }
-        if (Number.isFinite(d.stars)) { Save.stars = d.stars; items.push({ kind: 'item', icon: '⭐', name: '+190 Tinh Tú (đã có đủ bóng bậc S)', label: m ? m.title : '' }); }
+        if (Number.isFinite(d.stars)) { Save.stars = d.stars; const sa = Number.isFinite(d.stars_added) ? d.stars_added : 190; items.push({ kind: 'item', icon: '⭐', name: `+${sa.toLocaleString('vi-VN')} Tinh Tú`, label: m ? m.title : '' }); }
         if (m) { m.claimed_at = new Date().toISOString(); m.read_at = m.read_at || m.claimed_at; }
       } else if (d.reason === 'claimed' && m) m.claimed_at = m.claimed_at || new Date().toISOString();
       else if (d.reason === 'expired') err = 'Có thư đã hết hạn.';
@@ -9520,6 +9540,16 @@ $('mailModal').addEventListener('click', (e) => {
     case 'claim': claimMail([id]); break;
     case 'claimall': claimMail(MAIL.list.filter(mailClaimable).map((m) => m.id)); break;
     case 'readall': markRead(MAIL.list.map((m) => m.id)); renderMail(); break;
+    case 'cleanall': {
+      const ids = MAIL.list.filter(mailCleanable).map((m) => m.id);
+      if (!ids.length) break;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = `Xác nhận xoá ${ids.length} thư?`; setTimeout(() => { if (b.isConnected) renderMail(); }, 4000); break; }
+      b.disabled = true;
+      getSb().then((sb) => Promise.all(ids.map((x) => sb.rpc('orb_mail_hide', { p_id: x }).then((r) => (!r.error && r.data ? x : null)))))
+        .then((done) => { const ok = new Set(done.filter(Boolean)); MAIL.list = MAIL.list.filter((m) => !ok.has(m.id)); MAIL.open = null; renderMail(); renderMailBadge(); toast(`🗑 Đã xoá ${ok.size} thư.`); },
+          () => { toast('Chưa xoá được thư.'); renderMail(); });
+      break;
+    }
     case 'hide':
       getSb().then((sb) => sb.rpc('orb_mail_hide', { p_id: id })).then(() => { MAIL.list = MAIL.list.filter((m) => m.id !== id); MAIL.open = null; renderMail(); renderMailBadge(); }, () => toast('Chưa xoá được thư.'));
       break;
