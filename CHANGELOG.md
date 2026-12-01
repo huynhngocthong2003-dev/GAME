@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Túi Đồ, đổi ảnh đại diện & khung
+- Nút **🎒 Túi Đồ** trên thanh trên cùng: tab Vật phẩm (Vàng, Tinh Tú, Vé, Lõi, Đá, Thẻ Bùa, Đá Đổi Hệ, Bình Hồi Sinh – kèm công dụng, nút Quay, bật/tắt tự dùng), Mảnh bóng (tiến độ mở khoá / lên sao, bấm để mở thẻ bóng), Ngoại trang (đã sở hữu, trang bị nhanh).
+- **Đổi ảnh đại diện & khung**: chọn ảnh từ bóng đang sở hữu (hoặc theo bóng trang bị) và khung viền đã mua (mua ngay khung chưa có). Mở từ Hồ sơ (nút 🖼 Đổi trên ảnh) hoặc Túi Đồ.
+
 ## Đấu Trường – Nâng sao: sức mạnh đều nhau, bậc cao tốn hơn
 - Mỗi sao tăng **như nhau ở mọi bậc**: 5★ = +24% máu & sức mạnh; 3★ +8% (Vượt Cấp lên bóng bậc cao hơn · bóng S: Uy Áp lên mọi đối thủ); 4★ kỹ năng +15%; 5★ hồi chiêu −10% + thưởng riêng bậc (D giáp ảo · C lực nảy · B kỹ năng lâu hơn · A va chạm +8% · S Hào Quang Tiến Hoá).
 - **Bậc càng cao nâng càng tốn** (tổng lên 5★): D 120 mảnh · 10 Lõi · 20 Đá · 1.000 Vàng → C 160 · 15 · 30 · 1.500 → B 210 · 20 · 40 · 2.500 → A 260 · 30 · 60 · 4.000 → S 320 · 40 · 80 · 6.000.

@@ -860,6 +860,24 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .tutstep { position: absolute; top: 10px; right: 14px; font-size: 12px; color: #c4b5fd; font-weight: 800; }
   .tutbtns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
   .tutdots { display: flex; gap: 5px; justify-content: center; margin-top: 10px; } .tutdots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); } .tutdots i.on { background: #facc15; width: 18px; border-radius: 4px; }
+  .bagsheet { max-width: 620px; } .bagsheet h4 { margin: 12px 0 6px; color: #fde68a; } .bagsheet h4 small { color: var(--muted); font-weight: 600; }
+  .bagtabs { margin: 10px 0 4px; } .bagbody { max-height: 62vh; overflow: auto; padding-right: 2px; }
+  .bagrow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; margin-bottom: 6px; border-radius: 12px; text-align: left; color: inherit; font: inherit;
+    background: linear-gradient(180deg, rgba(49,46,129,.55), rgba(17,12,46,.85)); border: 1px solid rgba(129,140,248,.3); }
+  .bagrow.zero { opacity: .55; } .bagrow.shard { cursor: pointer; } .bagrow img { border-radius: 50%; }
+  .bagic { font-size: 26px; width: 34px; text-align: center; } .bagtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .bagtx small { color: var(--muted); font-size: 12px; }
+  .bagn { font-weight: 900; color: #fde68a; font-size: 16px; display: flex; flex-direction: column; align-items: flex-end; } .bagn small { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .avaprev { display: grid; place-items: center; margin: 10px 0; } .avaprev img { width: 110px; height: 110px; }
+  .avaframes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .avafr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: inherit; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+  .avafr.on { border-color: #facc15; box-shadow: 0 0 0 2px rgba(250,204,21,.35); } .avafr.lock { opacity: .85; cursor: default; }
+  .frsw { width: 26px; height: 26px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 6px rgba(15,10,40,.9); }
+  .avagrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+  .avaopt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); color: inherit; cursor: pointer; }
+  .avaopt img { width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 2px var(--ring, #888); }
+  .avaopt small { font-size: 10.5px; line-height: 1.2; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .avaopt.on { border-color: #facc15; background: rgba(250,204,21,.12); } .avauto { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: rgba(255,255,255,.08); }
+  .avatarwrap { position: relative; } .avaedit { position: absolute; bottom: -4px; right: -4px; padding: 3px 8px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -871,6 +889,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   </button>
   <div class="appright">
     <button class="btn iconbtn mailbtn" id="btnMail" title="Hòm thư" hidden>📬<span class="nbadge" id="mailBadge" hidden>0</span></button>
+    <button class="btn iconbtn" id="btnBag" data-bag="1" title="Túi đồ">🎒</button>
     <div class="goldpill" id="goldPill" title="Vàng hiện có">💰 <b id="gold">0</b></div>
     <div class="goldpill starpill" id="starPill" title="Tinh Tú – tiền cao cấp">⭐ <b id="stars">0</b></div>
     <button class="btn iconbtn" id="btnSettings" title="Cài đặt">⚙</button>
@@ -6286,7 +6305,7 @@ const SAVE_KEY = 'anime_orb_arena_save_v1';
 /** Mọi khoá tiến độ nhiệm vụ (khớp QKEYS) – dùng khi đọc bản lưu. */
 const QKEYS_ALL = ['matches', 'wins', 'spins', 'lowWins', 'online', 'ffaWins', 'unlocks', 'kos', 'skills', 'dmg', 'rankPlays', 'rankWins', 'friendPlays', 'spin10', 'unlockS', 'botWins'];
 const START_UNLOCKED = ['lee', 'naofumi', 'ironclad'];
-const Save = { gold: 100, unlocked: [...START_UNLOCKED], unlockAll: false, matches: 0, wins: 0, name: '', sound: true, wake: true, fid: '', main: '', fav: [], friends: [], sent: [], acc: [], status: 'ready', daily: null, weekly: null, monthly: null, title: '', history: [], renames: 0, owner: '', newbieA: false, stars: 0, pity: 0, items: { ticket: 3 }, shards: {}, enh: {}, cos: { own: [] }, auto: { charm: true, revive: true }, pulls: [], shop: null, ecoGift: false, rkSeason: null, ev: null, bstar: {}, tut: false };
+const Save = { gold: 100, unlocked: [...START_UNLOCKED], unlockAll: false, matches: 0, wins: 0, name: '', sound: true, wake: true, fid: '', main: '', fav: [], friends: [], sent: [], acc: [], status: 'ready', daily: null, weekly: null, monthly: null, title: '', history: [], renames: 0, owner: '', newbieA: false, stars: 0, pity: 0, items: { ticket: 3 }, shards: {}, enh: {}, cos: { own: [] }, auto: { charm: true, revive: true }, pulls: [], shop: null, ecoGift: false, rkSeason: null, ev: null, bstar: {}, tut: false, ava: '' };
 const SAVE_DEFAULTS = JSON.parse(JSON.stringify(Save));
 function loadSave() {
   let d = null;
@@ -6319,6 +6338,7 @@ function applySaveObject(d) {
     if (typeof d.title === 'string') Save.title = d.title.slice(0, 8);
     Save.newbieA = !!d.newbieA;
     Save.tut = !!d.tut;
+    if (DEF_BY_ID[d.ava]) Save.ava = d.ava;
     // kinh tế mới: Tinh Tú, vật phẩm, mảnh, cường hoá, ngoại trang (lọc từng trường)
     const nn = (x, max) => Math.max(0, Math.min(max, Math.floor(Number(x) || 0)));
     Save.stars = nn(d.stars, 1e8); Save.pity = nn(d.pity, PITY_MAX); Save.ecoGift = !!d.ecoGift;
@@ -9206,7 +9226,7 @@ function renderFriendBadge() {
 
 /** Thanh trên cùng: avatar, tên, cấp độ, ID, vàng, cài đặt. */
 function renderAppbar() {
-  const d = DEF_BY_ID[UI.myBall];
+  const d = DEF_BY_ID[myAvaId()];
   if (d) $('hdrAvatar').src = portraitUrl(d, 96);
   const li = levelInfo();
   $('hdrName').textContent = myName();
@@ -9622,7 +9642,7 @@ function renderProfile() {
     <div class="box" id="accCard">${accountCardHtml()}</div>
     <div class="box rbox"><div><b>🛟 Khôi phục dữ liệu</b><div class="fst">Lấy lại tiến độ cũ (bản sao trên máy / trên tài khoản) hoặc chuyển dữ liệu từ link Claude, trình duyệt khác.</div></div><button class="btn sm purple" data-openrestore="1">Mở</button></div>
     <div class="box profile">
-      <div class="avatarwrap">${d ? `<img src="${portraitUrl(d, 160)}" alt="">` : ''}<div class="emofloat"></div></div>
+      <div class="avatarwrap">${avaImgHtml(140, 160)}<div class="emofloat"></div><button class="btn sm avaedit" data-ava="1" title="Đổi ảnh đại diện & khung">🖼 Đổi</button></div>
       <div style="min-width:0">
         <div class="pname"><input class="text" id="netName" maxlength="16" placeholder="Tên nhân vật" value="${escapeHtml(Save.name)}"><button class="btn sm primary" id="btnSaveName">${renameLabel()}</button></div>
         <div class="fst" id="renameHint">${renameCost() ? `Đã đổi tên ${Save.renames} lần · lần này tốn <b class="gold">${renameCost()} Vàng</b> (mỗi lần sau gấp đôi)` : 'Được đổi tên <b>miễn phí 1 lần</b> – các lần sau tốn vàng, mỗi lần gấp đôi.'}</div>
@@ -10268,6 +10288,109 @@ function tutAuto(tries = 0) {
   if (UI.view !== 'hall' || document.querySelector('.modal.show') || ($('reveal') && $('reveal').classList.contains('show'))) { setTimeout(() => tutAuto(tries + 1), 1500); return; }
   tutStart();
 }
+
+// ----- TÚI ĐỒ: tiền tệ, vật phẩm, mảnh bóng, ngoại trang đang có -----
+const BAG_TABS = [['items', '🎒 Vật phẩm'], ['shards', '🧩 Mảnh bóng'], ['cos', '✨ Ngoại trang']];
+function bagItemsHtml() {
+  const cur = [['💰', 'Vàng', Save.gold, 'Kiếm từ trận đấu, nhiệm vụ. Dùng mua Vé, mảnh, nguyên liệu, nâng sao.'],
+    ['⭐', 'Tinh Tú', Save.stars, 'Tiền cao cấp: quay 160 ⭐/lượt, mua ngoại trang, Gói Vàng.']];
+  const it = Object.entries(ITEMS).map(([k, m]) => [m.icon, m.name, Save.items[k] | 0, m.desc, k]);
+  const row = ([ic, nm, n, desc, k]) => `<div class="bagrow ${n ? '' : 'zero'}"><span class="bagic">${ic}</span>
+    <div class="bagtx"><b>${nm}</b><small>${desc}</small></div><span class="bagn">×${(n | 0).toLocaleString('vi-VN')}</span>
+    ${k === 'ticket' && n ? '<button class="btn sm gold" data-wheel="1" data-close="bagModal">Quay</button>' : ''}
+    ${(k === 'charm' || k === 'revive') ? `<label class="tog"><input type="checkbox" data-auto="${k}" ${Save.auto[k] ? 'checked' : ''}> Tự dùng</label>` : ''}</div>`;
+  return `<h4>Tiền tệ</h4>${cur.map(row).join('')}<h4>Vật phẩm</h4>${it.map(row).join('')}
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-go="shop" data-close="bagModal">🛒 Mua thêm ở Cửa Hàng</button><button class="btn sm purple" data-ava="1" data-close="bagModal">🖼 Đổi ảnh đại diện & khung</button></div>`;
+}
+function bagShardsHtml() {
+  const list = Object.entries(Save.shards).filter(([id, n]) => DEF_BY_ID[id] && n > 0)
+    .sort((a, b) => TIER_ORDER.indexOf(DEF_BY_ID[a[0]].tier) - TIER_ORDER.indexOf(DEF_BY_ID[b[0]].tier) || b[1] - a[1]);
+  if (!list.length) return '<div class="empty">Chưa có mảnh bóng nào. Mua ở Cửa Hàng › Chợ Mảnh, hoặc quay trùng bóng đã có.</div>';
+  return list.map(([id, n]) => {
+    const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), k = starOf(id);
+    const need = own ? (k < STAR_MAX ? STAR_COST[d.tier][k - 1] : 0) : SHARD_NEED[d.tier];
+    const goal = own ? (k < STAR_MAX ? `lên ${k + 1}★` : 'đã 5★') : 'mở khoá';
+    return `<button class="bagrow shard" data-bball="${id}" data-close="bagModal"><img src="${portraitUrl(d, 64)}" width="36" height="36" alt="">
+      <div class="bagtx"><b><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)} ${own ? `<span class="cstar">${starTxt(k)}</span>` : ''}</b>
+      <div class="qbar"><i style="width:${need ? Math.min(100, (n / need) * 100) : 100}%"></i></div></div>
+      <span class="bagn">${n}${need ? '/' + need : ''}<small>${goal}</small></span></button>`;
+  }).join('');
+}
+function bagCosHtml() {
+  const own = COSMETICS.filter((c) => Save.cos.own.includes(c.id));
+  if (!own.length) return '<div class="empty">Chưa có ngoại trang. Xem ở Cửa Hàng › Ngoại Trang.</div>';
+  return Object.entries(COS_KIND).map(([kind, label]) => {
+    const l = own.filter((c) => c.kind === kind);
+    if (!l.length) return '';
+    return `<h4>${label}</h4><div class="shgrid">${l.map((c) => { const on = Save.cos[c.kind] === c.id;
+      return `<div class="shitem own ${on ? 'on' : ''}">${cosPreview(c)}<div class="shnm">${c.name}</div><div class="shact">${c.kind === 'emote' ? '<span class="st ok">✔ Dùng trong Sảnh</span>' : `<button class="btn sm ${on ? 'purple' : 'primary'}" data-cosq="${c.id}">${on ? '✔ Đang dùng' : 'Trang bị'}</button>`}</div></div>`; }).join('')}</div>`;
+  }).join('');
+}
+function openBag(tab) {
+  ecoInit();
+  if (tab) UI.bagTab = tab;
+  const t = UI.bagTab || 'items';
+  let el = $('bagModal');
+  if (!el) {
+    el = document.createElement('div'); el.className = 'modal'; el.id = 'bagModal'; document.body.appendChild(el);
+    el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('show'); });
+  }
+  const body = { items: bagItemsHtml, shards: bagShardsHtml, cos: bagCosHtml }[t]();
+  el.innerHTML = `<div class="sheet bagsheet"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">🎒 Túi Đồ</h2><button class="btn sm" data-close="bagModal">✕</button></div>
+    <div class="tabs bagtabs">${BAG_TABS.map(([k, l]) => `<button data-bagtab="${k}" class="${t === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="bagbody">${body}</div></div>`;
+  el.classList.add('show');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bagtab]');
+  if (b) { openBag(b.dataset.bagtab); return; }
+  if (e.target.closest('[data-bag]')) { openBag(); return; }
+  // thay đổi trong túi (trang bị ngoại trang) → vẽ lại túi nếu đang mở
+  if (e.target.closest('#bagModal [data-cosq]')) setTimeout(() => openBag(), 0);
+});
+
+// ----- ĐỔI ẢNH ĐẠI DIỆN & KHUNG -----
+/** Ảnh đại diện: bóng tự chọn (phải sở hữu) – mặc định là bóng đang trang bị. */
+const myAvaId = () => (Save.ava && isUnlocked(Save.ava) ? Save.ava : UI.myBall);
+const frameCss = () => { const c = Save.cos && COS_BY_ID[Save.cos.frame]; return c ? c.css : ''; };
+function avaImgHtml(size, px) {
+  const d = DEF_BY_ID[myAvaId()], f = frameCss();
+  return d ? `<img src="${portraitUrl(d, px)}" alt="" class="${f ? 'framed' : ''}" style="${f ? `background:${f};padding:${Math.round(size / 22)}px;` : ''}border-radius:50%">` : '';
+}
+function openAva() {
+  ecoInit();
+  let el = $('avaModal');
+  if (!el) {
+    el = document.createElement('div'); el.className = 'modal'; el.id = 'avaModal'; document.body.appendChild(el);
+    el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('show'); });
+  }
+  const cur = myAvaId(), frames = COSMETICS.filter((c) => c.kind === 'frame');
+  const balls = unlockedIds().sort((a, b) => TIER_ORDER.indexOf(DEF_BY_ID[a].tier) - TIER_ORDER.indexOf(DEF_BY_ID[b].tier));
+  el.innerHTML = `<div class="sheet bagsheet"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">🖼 Ảnh đại diện & Khung</h2><button class="btn sm" data-close="avaModal">✕</button></div>
+    <div class="avaprev">${avaImgHtml(110, 220)}</div>
+    <h4>Khung viền</h4><div class="avaframes">
+      <button class="avafr ${Save.cos.frame ? '' : 'on'}" data-fr=""><span class="frsw" style="background:rgba(255,255,255,.15)"></span>Không khung</button>
+      ${frames.map((c) => { const own = Save.cos.own.includes(c.id);
+        return own ? `<button class="avafr ${Save.cos.frame === c.id ? 'on' : ''}" data-fr="${c.id}"><span class="frsw" style="background:${c.css}"></span>${c.name}</button>`
+          : `<div class="avafr lock"><span class="frsw" style="background:${c.css}"></span>${c.name}<span class="shact">${priceBtn(`data-cos="${c.id}"`, c.gold, c.star)}</span></div>`; }).join('')}
+    </div>
+    <h4>Ảnh đại diện <small>(chọn từ bóng bạn sở hữu)</small></h4>
+    <div class="avagrid"><button class="avaopt ${Save.ava ? '' : 'on'}" data-av=""><span class="avauto">⚔</span><small>Theo bóng trang bị</small></button>
+      ${balls.map((id) => { const d = DEF_BY_ID[id]; return `<button class="avaopt ${Save.ava === id ? 'on' : ''}" data-av="${id}" style="--ring:${TIERS[d.tier].ring}" title="${escapeHtml(d.name)}"><img src="${portraitUrl(d, 96)}" alt=""><small>${escapeHtml(d.name)}</small></button>`; }).join('')}
+    </div></div>`;
+  el.classList.add('show');
+}
+function refreshAva() { renderAppbar(); applyFrame(); if (UI.view === 'hall') renderPage(); persist(); hallPresence(); }
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-ava]')) { openAva(); return; }
+  const a = e.target.closest('#avaModal [data-av]');
+  if (a) { Save.ava = a.dataset.av; refreshAva(); openAva(); toast('🖼 Đã đổi ảnh đại diện'); return; }
+  const f = e.target.closest('#avaModal [data-fr]');
+  if (f) { Save.cos.frame = f.dataset.fr; refreshAva(); openAva(); toast(f.dataset.fr ? '✨ Đã đổi khung viền' : 'Đã bỏ khung viền'); return; }
+  if (e.target.closest('#avaModal [data-cos]')) setTimeout(() => { if (Save.cos.own.length) { refreshAva(); openAva(); } }, 0);
+  const bb = e.target.closest('[data-bball]');
+  if (bb) { openBall(bb.dataset.bball); return; }
+});
 
 // ----- CỬA HÀNG TRỰC TUYẾN: Ngoại Trang · Chợ Mảnh · Bổ Trợ Chiến Thuật · Nâng Cấp & Tài Nguyên · Nạp (khoá) -----
 const SHOP_TABS = [
