@@ -7434,7 +7434,10 @@ function onEnter() {
 }
 
 /** Nút "Về Phòng Chờ" (sau trận / trong đấu trường). */
+/** Đang trong trận Xếp Hạng (đếm ngược hoặc đang đấu). An toàn khi gọi lúc trang mới tải. */
+function rankedLive() { try { return isRankedMatch() && (G.phase === 'count' || (G.phase === 'run' && !G.koDone)); } catch { return false; } }
 function goLobby() {
+  if (rankedLive()) { toast('Đang đấu Xếp Hạng – không thể rời trận.'); return; }
   UI.meReady = false;
   if (NET.role === 'host') { hostBackToLobby(); showLobby(); return; }
   if (NET.role === 'client' && G.phase !== 'idle' && !G.koDone) { toast('Trận đang diễn ra – chờ kết thúc hoặc rời phòng.'); return; }
@@ -7649,6 +7652,9 @@ function syncButtons() {
   $('btnPause').disabled = client || G.phase !== 'run' || G.koDone;
   $('btnPause').textContent = G.paused ? '▶ Tiếp Tục' : '⏸ Tạm Dừng';
   $('btnRestart').disabled = client;
+  // đang đấu Xếp Hạng: không cho về Phòng Chờ / Sảnh hay chơi lại giữa trận
+  const rkLive = rankedLive();
+  $('btnToLobby').hidden = rkLive; $('btnRestart').hidden = rkLive;
   $('speed').disabled = client;
   $('btnSound').textContent = Sound.on ? '🔊' : '🔇';
   $('modeSeg').querySelectorAll('button').forEach((b) => (b.disabled = client));

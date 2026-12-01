@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Không rời trận Xếp Hạng giữa chừng
+- Trong lúc đấu Xếp Hạng (đếm ngược / đang đấu) ẩn nút "🏟 Về Phòng Chờ" và "↺ Chơi Lại"; gọi về phòng chờ lúc này chỉ báo "không thể rời trận".
+
 ## Đấu Trường – Nút ĐẤU HẠNG không tự ghép trận
 - Bấm ĐẤU HẠNG ở Sảnh mở tab Xếp Hạng trong Phòng Đấu để chọn Đơn 1v1 / Đội 2v2 rồi mới tìm trận.
 
