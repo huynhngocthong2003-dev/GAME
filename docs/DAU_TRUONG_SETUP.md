@@ -19,6 +19,7 @@ nên các migration của Đấu Trường cần chạy tay trong Supabase (gi�
 7. **Không giới hạn trận đấu máy có điểm**: chạy **`supabase/dau-truong-bo-gioi-han-may.sql`**.
 8. **Quà ra mắt – 1 quả cầu bậc S cho toàn server**: chạy **`supabase/dau-truong-qua-ra-mat-s.sql`** (gửi thư cho mọi tài khoản hiện có + tài khoản mới tới 31/01/2027; chạy lại không gửi trùng).
 9. **Khung BXH tuần cho top 10**: chạy **`supabase/dau-truong-khung-bxh-tuan.sql`** (đặt lịch Chủ nhật 23:59 giờ VN tự gửi khung vào Hòm thư cho top 10 Bảng Xếp Hạng; cần tiện ích pg_cron – nếu báo lỗi quyền, bật ở Database → Extensions rồi chạy lại).
+10. **Quà sau cập nhật – 1 quả cầu bậc S + 5.000 Vàng cho toàn server**: chạy **`supabase/dau-truong-qua-cap-nhat.sql`** (file tự đủ; gửi thư cho mọi tài khoản hiện có + tài khoản mới tới 31/01/2027; chạy lại không gửi trùng).
    (Giống file gốc `supabase/migrations/20261217000001_orb_ranked.sql`; tự chụp bản sao lưu tất cả người chơi trước khi chạy.)
    Tạo bảng hạng `orb_rank`, trận `orb_ranked_matches`, lịch sử `orb_rank_history`, cấu hình `orb_ranked_config` và các hàm tính điểm.
    File đã gồm cả phần đối thủ máy (`20261218000001_orb_ranked_bot.sql`); đã chạy bản cũ thì chỉ cần **chạy lại cả file** (an toàn khi chạy lại).

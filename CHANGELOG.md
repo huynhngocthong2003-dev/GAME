@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Quà sau cập nhật
+- `supabase/dau-truong-qua-cap-nhat.sql`: gửi Hòm thư toàn server "1 quả cầu bậc S ngẫu nhiên chưa có + 5.000 Vàng" (đủ S → 190 Tinh Tú), kèm nội dung bản cập nhật; tài khoản mới tới 31/01/2027 cũng nhận; chạy lại không gửi trùng.
+
 ## Đấu Trường – Biểu tượng game mới
 - Biểu tượng game (icon tab trình duyệt, icon màn hình chính, PWA 192/512) và ảnh xem trước khi chia sẻ link dùng ảnh slime vương miện do chủ game cung cấp.
 
