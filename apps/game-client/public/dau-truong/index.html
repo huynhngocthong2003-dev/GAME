@@ -1162,6 +1162,24 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .avatarwrap .avaw img { width: 100% !important; height: 100% !important; }
   .avatarwrap .avaw.rkf img, .avatarwrap .avaw[style*="padding:"] img { box-shadow: none; }
   @media (max-width: 560px) { .avatarwrap .avaw { --sz: 64px; } }
+  /* Khung chat phòng: nút nổi kéo được + hộp chat thu gọn */
+  #chatFab { position: fixed; right: 12px; bottom: calc(var(--navH, 78px) + 14px); z-index: 25; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 6px; touch-action: none; }
+  #chatFab[hidden] { display: none; }
+  .chatbtn { position: relative; width: 52px; height: 52px; border-radius: 50%; font-size: 24px; border: 2px solid #c9a24a; background: linear-gradient(180deg, #2a6fc0, #0c2a5c); box-shadow: 0 4px 14px rgba(0,0,0,.5), 0 0 12px rgba(56,189,248,.35); cursor: grab; }
+  .chatbtn .nbadge { position: absolute; top: -4px; right: -4px; margin: 0; }
+  #chatFab.open .chatbtn { box-shadow: 0 0 0 3px rgba(253,224,71,.5), 0 4px 14px rgba(0,0,0,.5); }
+  .chatbox { width: min(300px, calc(100vw - 24px)); height: min(340px, 52vh); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(18,32,70,.97), rgba(7,13,32,.98)); border: 1.5px solid #c9a24a; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+  .chatbox[hidden] { display: none; }
+  .chathead { display: flex; align-items: center; gap: 4px; padding: 8px 10px; background: rgba(42,111,192,.35); cursor: grab; color: #fde68a; font-size: 13px; }
+  .chathead .muted { color: #9fb3dc; font-size: 11px; }
+  .chatx { margin-left: auto; border: 0; background: none; color: #e2e8f0; font-size: 16px; padding: 0 4px; }
+  .chatlist { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; overscroll-behavior: contain; }
+  .cmsg { max-width: 85%; padding: 5px 9px; border-radius: 10px; background: rgba(255,255,255,.07); align-self: flex-start; word-break: break-word; }
+  .cmsg b { display: block; font-size: 10.5px; color: #7dd3fc; }
+  .cmsg.me { align-self: flex-end; background: rgba(42,111,192,.45); } .cmsg.me b { color: #fde68a; text-align: right; }
+  .chatemo { display: flex; gap: 2px; padding: 0 6px; flex-wrap: wrap; } .chatemo button { border: 0; background: none; font-size: 18px; padding: 2px 4px; }
+  .chatform { display: flex; gap: 6px; padding: 6px 8px 8px; } .chatform input { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 9px; border: 1px solid rgba(125,170,255,.3); background: rgba(6,12,30,.8); color: #fff; font: inherit; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -1212,6 +1230,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
     <div class="box">
       <h3>Đội hình</h3>
       <div class="slots lobbyslots" id="slots"></div>
+      <div id="tierInfo"></div>
       <div class="hint" id="netStatus" style="margin-top:8px"></div>
       <div class="hint" style="margin-top:4px">Chơi với máy: bấm ô của bạn để chọn bóng, máy ngẫu nhiên cùng bậc · Phòng bạn bè: bóng ngẫu nhiên cùng bậc, chỉ cần ✅ Sẵn sàng · ô trống: ＋ Mời / 🤖 Thêm máy · ✕ bỏ máy.</div>
     </div>
@@ -4977,7 +4996,13 @@ function bladeAura(o) {
   for (const [b, col] of [[o, 'rgba(56,189,248,0.7)'], [m, 'rgba(244,63,94,0.7)']]) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 5 + Math.sin(G.time * 6) * 2, 0, TAU); ctx.stroke(); }
   ctx.restore();
 }
-const SUDDEN_AT = 90;
+const SUDDEN_AT = 60;
+/** Đột Tử: mỗi giây sau SUDDEN_AT sát thương tăng thêm. */
+const SUDDEN_RAMP = 0.08;
+/** Vòng Độc: sau POISON_AT giây mọi bóng mất % máu tối đa mỗi giây (xuyên khiên), tăng dần → trận chắc chắn kết thúc. */
+const POISON_AT = 90;
+const suddenMul = () => (G.time > SUDDEN_AT ? 1 + (G.time - SUDDEN_AT) * SUDDEN_RAMP : 1);
+const poisonPct = () => (G.time > POISON_AT ? 0.02 + Math.floor((G.time - POISON_AT) / 10) * 0.015 : 0);
 const PURGE_SEC = 8; // thời gian Ấn Thanh Tẩy
 function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (!t.alive || amount <= 0) return 0;
@@ -4989,7 +5014,7 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (src && src.upVs && src !== t && (TIER_ORDER.indexOf(t.def.tier) < TIER_ORDER.indexOf(src.def.tier) || src.def.tier === 'S')) dmg *= 1 + src.upVs;
   if (t.evo && src !== t) dmg *= 0.9; // Hào Quang Tiến Hoá (S 5★)
   // ⚡ Đột Tử: sau SUDDEN_AT giây, mọi sát thương tăng dần để trận luôn kết thúc
-  if (G.time > SUDDEN_AT) dmg *= 1 + (G.time - SUDDEN_AT) * 0.05;
+  if (G.time > SUDDEN_AT) dmg *= suddenMul();
   if (G.time < t.shieldUntil) dmg -= Math.min(dmg * (1 - t.shieldMul) * (1 - (opts.pierceShield || 0)), t.def.shieldAbsorbCap || Infinity); // khiên (có thể giới hạn lượng chặn mỗi đòn)
   if (G.time < t.corrodeUntil) dmg *= 1.15;          // bị axit ăn mòn giáp
   if (G.time < (t.charmUntil || 0)) dmg *= 1.3;
@@ -5930,6 +5955,16 @@ function step(dt) {
   for (const t of G.timers) if (G.time >= t.at) { t.done = true; t.fn(); }
   G.timers = G.timers.filter((t) => !t.done);
   for (const o of G.orbs) stepOrb(o, dt);
+  // ☠ Vòng Độc: mất % máu tối đa mỗi giây, xuyên mọi khiên / giảm sát thương (chủ phòng tính, máy khách nhận theo ảnh chụp)
+  if (G.phase === 'run' && G.time > POISON_AT && NET.role !== 'client') {
+    const pct = poisonPct(), alive = G.orbs.filter((o) => o.alive), prev = new Map(alive.map((o) => [o, o.hp / o.maxHp]));
+    for (const o of alive) o.hp -= o.maxHp * pct * dt;
+    const dying = alive.filter((o) => o.hp <= 0.001);
+    // độc hạ cùng lúc mọi bóng còn lại → bóng còn nhiều máu hơn (theo %) trụ lại để có người thắng, không hoà
+    if (dying.length && dying.length === alive.length) { const s = dying.reduce((a, o) => (prev.get(o) > prev.get(a) ? o : a)); s.hp = 1; dying.splice(dying.indexOf(s), 1); }
+    for (const o of dying) { o.hp = 0; kill(o, o.lastHitBy || null); }
+    if (Math.floor(G.time * 2) !== Math.floor((G.time - dt) * 2)) for (const o of G.orbs) if (o.alive) G.particles.push({ x: o.x + rand(-o.r, o.r) * 0.6, y: o.y, vx: 0, vy: -40, life: 0.6, max: 0.6, size: 4, color: '#a3e635', kind: 'dot' });
+  }
   for (let i = 0; i < G.orbs.length; i++)
     for (let j = i + 1; j < G.orbs.length; j++)
       if (G.orbs[i].alive && G.orbs[j].alive) collide(G.orbs[i], G.orbs[j]);
@@ -6913,7 +6948,7 @@ function render(realT) {
     const k = 0.35 + 0.25 * Math.sin(realT * 6);
     ctx.save(); ctx.strokeStyle = `rgba(239,68,68,${k})`; ctx.lineWidth = 10; ctx.strokeRect(PAD - 10, PAD - 10, W - 2 * PAD + 20, H - 2 * PAD + 20);
     ctx.font = '900 22px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(254,202,202,${0.6 + k})`;
-    ctx.fillText(`⚡ ĐỘT TỬ · sát thương ×${(1 + (G.time - SUDDEN_AT) * 0.05).toFixed(1)}`, W / 2, PAD + 26); ctx.restore();
+    ctx.fillText(G.time > POISON_AT ? `☠ VÒNG ĐỘC · −${Math.round(poisonPct() * 100)}% máu/giây · sát thương ×${suddenMul().toFixed(1)}` : `⚡ ĐỘT TỬ · sát thương ×${suddenMul().toFixed(1)}`, W / 2, PAD + 26); ctx.restore();
   }
   drawFields();
   cosUnder(); // ngoại trang: vệt di chuyển & hào quang bóng của bạn
@@ -7186,7 +7221,23 @@ function lobbySeats() {
   return UI.slots.map((b, i) => ({ b, kind: UI.kinds[i], name: UI.kinds[i] === 'me' ? 'Bạn' : '', picked: UI.kinds[i] !== 'me' || UI.mePicked, ready: UI.kinds[i] !== 'me' || UI.meReady }));
 }
 
+/** Phòng bạn bè: bậc nào có thể ra (mọi người chơi trong phòng đều có bóng bậc đó) + ai đang thiếu bậc nào. */
+function friendTierInfoHtml() {
+  if (!NET.room || !NET.lob || NET.lob.ranked) return '';
+  const rows = [];
+  NET.lob.seats.forEach((st) => {
+    if (!st || !st.p) return;
+    let ids = null, nm = st.n || 'Người chơi';
+    if (st.p === NET.me) { ids = unlockedIds(); nm = 'Bạn'; }
+    else { const pr = NET.peers.find((x) => x.peer === st.p); ids = pr && pr.presence && Array.isArray(pr.presence.own) ? pr.presence.own.filter((id) => DEF_BY_ID[id]) : null; }
+    if (ids && ids.length) rows.push({ nm, tiers: new Set(ids.map((id) => DEF_BY_ID[id].tier)) });
+  });
+  const miss = rows.map((r) => ({ nm: r.nm, lack: TIER_ORDER.filter((t) => !r.tiers.has(t)) })).filter((r) => r.lack.length);
+  return `<div class="hint tierinfo" style="text-align:left">🎲 Mỗi loạt bốc 3 bậc khác nhau: ${TIER_ORDER.map((t) => `<span class="badge sm ${t}">${t}</span>`).join(' ')}
+    ${miss.length ? `<br>Bậc chưa có bóng thì ván đó dùng tạm bóng ngẫu nhiên của bậc ấy · ${miss.map((r) => `<b>${escapeHtml(r.nm)}</b>: ${r.lack.join(', ')}`).join(' · ')}` : ''}</div>`;
+}
 function renderSlots() {
+  { const ti = $('tierInfo'); if (ti) ti.innerHTML = friendTierInfoHtml(); }
   const el = $('slots');
   const mode = NET.room && NET.lob ? NET.lob.mode : G.mode;
   const m = MODES[mode];
@@ -8930,18 +8981,115 @@ function leaveRoom(toView = 'lobby') {
 }
 
 /** Trạng thái của chính mình (người chơi thường) – gửi nguyên khối. */
+// ----- KHUNG CHAT TRONG PHÒNG: nút 💬 nổi ở góc (kéo di chuyển được), bấm mở / thu gọn; nhắn với mọi người trong phòng -----
+//   Gửi qua trạng thái phòng (mỗi người kèm 5 tin mới nhất của mình) → máy khác ghép lại thành khung chat.
+const CHAT = { list: [], seen: new Set(), open: false, unread: 0, mine: [], lastAt: 0, room: null };
+const CHAT_MAX_LEN = 120;
+function chatEl() {
+  let fab = $('chatFab');
+  if (fab) return fab;
+  fab = document.createElement('div'); fab.id = 'chatFab'; fab.hidden = true;
+  fab.innerHTML = `<button class="chatbtn" id="chatToggle" aria-label="Chat phòng">💬<span class="nbadge" id="chatBadge" hidden>0</span></button>
+    <div class="chatbox" id="chatBox" hidden>
+      <div class="chathead" id="chatHead"><b>💬 Chat phòng</b><span class="muted" id="chatWho"></span><button class="chatx" id="chatClose" aria-label="Thu gọn">✕</button></div>
+      <div class="chatlist" id="chatList"></div>
+      <div class="chatemo" id="chatEmo"></div>
+      <form class="chatform" id="chatForm"><input id="chatInput" maxlength="${CHAT_MAX_LEN}" placeholder="Nhắn cho cả phòng…" autocomplete="off"><button class="btn sm primary" type="submit">Gửi</button></form>
+    </div>`;
+  document.body.appendChild(fab);
+  try { const p = JSON.parse(localStorage.getItem('orb_chat_pos') || 'null'); if (p) { fab.style.left = p.x + 'px'; fab.style.top = p.y + 'px'; fab.style.right = 'auto'; fab.style.bottom = 'auto'; } } catch { /* bỏ qua */ }
+  // kéo nút / thanh tiêu đề để di chuyển; chạm nhẹ = mở / đóng
+  let drag = null;
+  const down = (e) => { const t = e.target; if (!(t.closest('#chatToggle') || (t.closest('#chatHead') && !t.closest('#chatClose')))) return;
+    const r = fab.getBoundingClientRect(); drag = { sx: e.clientX, sy: e.clientY, x: r.left, y: r.top, moved: false, btn: !!t.closest('#chatToggle') }; fab.setPointerCapture && fab.setPointerCapture(e.pointerId); };
+  const move = (e) => { if (!drag) return; const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return; drag.moved = true;
+    const w = fab.offsetWidth, h = fab.offsetHeight;
+    const x = Math.max(4, Math.min(innerWidth - w - 4, drag.x + dx)), y = Math.max(4, Math.min(innerHeight - h - 4, drag.y + dy));
+    Object.assign(fab.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' }); e.preventDefault(); };
+  const up = () => { if (!drag) return; const was = drag.moved, btn = drag.btn; drag = null;
+    if (was) { const r = fab.getBoundingClientRect(); try { localStorage.setItem('orb_chat_pos', JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch { /* bỏ qua */ } chatClamp(); return; }
+    if (btn) chatShow(!CHAT.open); };
+  fab.addEventListener('pointerdown', down); fab.addEventListener('pointermove', move); fab.addEventListener('pointerup', up); fab.addEventListener('pointercancel', () => (drag = null));
+  fab.querySelector('#chatClose').onclick = () => chatShow(false);
+  fab.querySelector('#chatForm').onsubmit = (e) => { e.preventDefault(); const i = $('chatInput'); chatSend(i.value); i.value = ''; };
+  fab.querySelector('#chatEmo').onclick = (e) => { const b = e.target.closest('[data-cemo]'); if (b) chatSend(b.dataset.cemo); };
+  return fab;
+}
+/** Giữ khung chat trong màn hình (khi mở / xoay máy). */
+function chatClamp() {
+  const fab = $('chatFab'); if (!fab || fab.hidden) return;
+  const r = fab.getBoundingClientRect();
+  if (r.right > innerWidth - 4 || r.bottom > innerHeight - 4 || r.left < 4 || r.top < 4) {
+    const x = Math.max(4, Math.min(innerWidth - r.width - 4, r.left)), y = Math.max(4, Math.min(innerHeight - r.height - 4, r.top));
+    Object.assign(fab.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' });
+  }
+}
+addEventListener('resize', chatClamp);
+function chatShow(on) {
+  CHAT.open = on; chatEl();
+  $('chatBox').hidden = !on; $('chatFab').classList.toggle('open', on);
+  if (on) { CHAT.unread = 0; chatRender(); requestAnimationFrame(() => { chatClamp(); const l = $('chatList'); l.scrollTop = l.scrollHeight; }); }
+  chatBadge();
+}
+function chatBadge() { const b = $('chatBadge'); if (b) { b.hidden = !CHAT.unread; b.textContent = CHAT.unread > 9 ? '9+' : CHAT.unread; } }
+function chatRender() {
+  const l = $('chatList'); if (!l) return;
+  l.innerHTML = CHAT.list.length ? CHAT.list.map((m) => `<div class="cmsg ${m.me ? 'me' : ''}"><b>${escapeHtml(m.n)}</b><span>${escapeHtml(m.m)}</span></div>`).join('')
+    : '<div class="muted" style="text-align:center;padding:10px">Chưa có tin nhắn – chào cả phòng nhé! 👋</div>';
+  l.scrollTop = l.scrollHeight;
+  $('chatEmo').innerHTML = myEmotes().slice(0, 8).map((e) => `<button type="button" data-cemo="${e}">${e}</button>`).join('');
+  const n = NET.peers ? NET.peers.length : 0; $('chatWho').textContent = n ? ` · ${n + 1} người` : '';
+}
+function chatAdd(m) {
+  CHAT.list.push(m); if (CHAT.list.length > 60) CHAT.list.shift();
+  if (!CHAT.open && !m.me) { CHAT.unread++; chatBadge(); }
+  if (CHAT.open) chatRender();
+}
+function chatSend(txt) {
+  txt = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX_LEN);
+  if (!txt || !NET.room) return;
+  if (Date.now() - CHAT.lastAt < 700) { toast('Nhắn chậm lại một chút nhé.'); return; }
+  CHAT.lastAt = Date.now();
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  CHAT.mine = [...CHAT.mine, { i: id, m: txt }].slice(-5);
+  chatAdd({ n: 'Bạn', m: txt, me: true });
+  sendMyPresence(); // chủ phòng: hostPublish; người chơi: gửi trạng thái – đều kèm CHAT.mine
+}
+/** Nhận tin mới từ trạng thái của những người khác trong phòng. */
+function chatIngest(peers) {
+  for (const pr of peers || []) {
+    if (!pr || pr.isMe || pr.peer === NET.me) continue; // tin của chính mình đã hiện lúc gửi
+    const p = pr.presence; if (!p || !Array.isArray(p.chat)) continue;
+    for (const c of p.chat) {
+      if (!c || typeof c.i !== 'string' || typeof c.m !== 'string') continue;
+      const key = pr.peer + ':' + c.i; if (CHAT.seen.has(key)) continue;
+      CHAT.seen.add(key);
+      chatAdd({ n: String(p.nm || 'Người chơi').slice(0, 20), m: c.m.slice(0, CHAT_MAX_LEN), me: false });
+    }
+  }
+}
+/** Chỉ hiện khi đang ở trong phòng; đổi phòng thì xoá lịch sử chat. */
+setInterval(() => {
+  const inRoom = !!NET.room;
+  const key = inRoom ? NET.code : null;
+  if (key !== CHAT.room) { CHAT.room = key; CHAT.list = []; CHAT.seen.clear(); CHAT.mine = []; CHAT.unread = 0; chatBadge(); if (CHAT.open) chatRender(); }
+  const fab = inRoom ? chatEl() : $('chatFab');
+  if (fab && fab.hidden === inRoom) { fab.hidden = !inRoom; if (!inRoom) chatShow(false); else chatClamp(); }
+}, 500);
+
 function sendMyPresence() {
   if (!NET.room) return;
   if (NET.role === 'host') { hostPublish(); return; }
   const d = {};
   for (const i of G.mine) if (G.dirs[i]) d[i] = [Math.round(G.dirs[i][0]), Math.round(G.dirs[i][1])];
-  NET.room.presence({ nm: myName(), f: Save.fid, w: NET.myWant, d, pk: UI.mePicked ? 1 : 0, rd: UI.meReady ? 1 : 0, dp: NET.myPick || null, own: unlockedIds(), bs: myStarMap(), rt: myRankTier() }).catch(() => undefined);
+  NET.room.presence({ nm: myName(), f: Save.fid, w: NET.myWant, d, pk: UI.mePicked ? 1 : 0, rd: UI.meReady ? 1 : 0, dp: NET.myPick || null, own: unlockedIds(), bs: myStarMap(), rt: myRankTier(), chat: CHAT.mine }).catch(() => undefined);
 }
 
 // ----- phía chủ phòng -----
 function hostPublish() {
   if (!NET.room || NET.role !== 'host') return;
-  const p = { h: 1, nm: myName(), lob: NET.lob, ph: NET.ph, sq: NET.sq, sp: G.speed, pz: G.paused ? 1 : 0 };
+  const p = { h: 1, nm: myName(), lob: NET.lob, ph: NET.ph, sq: NET.sq, sp: G.speed, pz: G.paused ? 1 : 0, own: unlockedIds(), chat: CHAT.mine };
   if (NET.ph === 'count' || NET.ph === 'run') p.spec = NET.spec;
   if (NET.ph === 'draft' && NET.draftPub) p.draft = { ...NET.draftPub, wait: NET.draft ? Math.max(0, NET.draft.until - Date.now()) : 0 };
   if (NET.ph === 'run' && G.phase === 'run') p.sn = encodeSnap();
@@ -9009,7 +9157,7 @@ function hostSeatsSeries() {
       const ids = pr && pr.presence && Array.isArray(pr.presence.own) ? pr.presence.own.filter((id) => DEF_BY_ID[id]) : [];
       return ids.length ? ids : null;
     });
-    NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked, owned);
+    NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked, owned, !lob.ranked);
     if (!lob.ranked) NET.series.friend = 1;
   }
   return seats;
@@ -9147,6 +9295,7 @@ function applySnap(sn) {
 
 // ----- nhận trạng thái từ phòng -----
 function onPeers(peers) {
+  chatIngest(peers);
   NET.peers = Array.isArray(peers) ? peers : [];
   const meP = NET.peers.find((p) => p.isMe);
   if (meP) NET.me = meP.peer;
@@ -11873,12 +12022,13 @@ const RANK_BO_WIN = 2;
 /** Loạt đấu: nSeats ô, nTeams đội (thắng ván tính theo đội); single = chỉ 1 ván (Hỗn Chiến). */
 /** Trọng số bốc bậc ở Hỗn Chiến (phòng trực tuyến): S 5 · A 15 · B 25 · C 25 · D 30. */
 const FFA_TIER_W = { S: 5, A: 15, B: 25, C: 25, D: 30 };
-function rankSeriesNew(nSeats = 2, nTeams = 2, single = false, owned = []) {
+function rankSeriesNew(nSeats = 2, nTeams = 2, single = false, owned = [], borrow = false) {
   // owned[i]: danh sách bóng người chơi ở ô i sở hữu (null = máy, dùng mọi bóng)
   const own = [...Array(nSeats).keys()].map((i) => (owned[i] ? new Set(owned[i]) : null));
   const has = (i, d) => !own[i] || own[i].has(d.id);
   // chỉ chọn bậc mà mọi người chơi đều có bóng (thiếu thì cho lặp bậc)
-  let cand = TIER_ORDER.filter((t) => own.every((o, i) => !o || ROSTER.some((d) => d.tier === t && has(i, d))));
+  // đấu bạn bè (borrow): bốc đủ mọi bậc – ai chưa có bóng bậc đó thì ván ấy dùng tạm bóng ngẫu nhiên của bậc đó
+  let cand = borrow ? [...TIER_ORDER] : TIER_ORDER.filter((t) => own.every((o, i) => !o || ROSTER.some((d) => d.tier === t && has(i, d))));
   if (!cand.length) cand = [...TIER_ORDER];
   const need = single ? 1 : 3;
   const sh = [...cand].sort(() => Math.random() - 0.5);

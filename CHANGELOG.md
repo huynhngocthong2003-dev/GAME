@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Đấu bạn bè đủ mọi bậc, chat phòng, trận không kéo dài
+- Đấu bạn bè: mỗi loạt bốc 3 bậc khác nhau trong S/A/B/C/D; ai chưa có bóng bậc đó thì ván ấy dùng tạm bóng ngẫu nhiên của bậc (không thêm vào tài khoản). Phòng Chờ hiện dòng "Mỗi loạt bốc 3 bậc…" và ai dùng tạm bậc nào. Xếp Hạng giữ luật cũ.
+- Khung chat trong phòng: nút 💬 nổi ở góc (kéo di chuyển được, nhớ vị trí), bấm mở / thu gọn, chấm báo tin chưa đọc, biểu cảm nhanh; gửi qua trạng thái phòng.
+- Trận không kéo dài: Đột Tử từ giây 60 (trước 90), sát thương +8%/giây (trước 5%); Vòng Độc từ giây 90 – mọi bóng mất 2% máu tối đa/giây, +1,5% mỗi 10 giây, xuyên khiên (vd 2 Mai Giáp Huyền Vũ trước đấu mãi không xong, nay kết thúc ~giây 119); độc hạ cùng lúc thì bóng nhiều máu hơn trụ lại – không hoà.
+
 ## Đấu Trường – Cấp mật khẩu tạm theo email
 - Trang admin › Người chơi: ô "🔑 Quên mật khẩu – cấp mật khẩu tạm theo email", dùng được cho tài khoản chung với game Câu Cá (kể cả người chưa từng vào Đấu Trường). Máy chủ: hàm `orb_admin_reset_password_email` trong `supabase/dau-truong-mat-khau.sql`.
 
