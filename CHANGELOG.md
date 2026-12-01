@@ -1,7 +1,7 @@
 # Changelog
 
 ## Đấu Trường – 5 bóng mới: trinh sát diệt khổng lồ (thiết kế nguyên bản)
-- S **Binh Trưởng Dây Móc**: không lăn như bóng thường – cứ ~1 giây móc 2 dây vào một bức tường bất kỳ rồi đu theo dây. Chiêu *Song Móc Xoáy Lưng*: móc tường sau đối thủ, đu ra sau lưng, xoáy chém 3 nhát chí mạng (26 mỗi nhát).
+- S **Binh Trưởng Dây Móc**: không lăn như bóng thường – cứ ~1 giây móc 2 dây vào một bức tường bất kỳ rồi đu theo dây. Chiêu *Song Móc Xoáy Lưng*: móc tường sau đối thủ, đu ra sau lưng, xoáy chém 3 nhát chí mạng (26 mỗi nhát). *Móc Dây Né Chiêu* (bị động): trúng sát thương kỹ năng thì đu dây sang tường né trọn đòn (hồi 5 giây).
 - S **Chiến Binh Hoá Khổng Lồ**: *Hoá Thân Khổng Lồ* – sét giáng, to gần nửa sân (×3,5), nhận ít hơn 60% sát thương trong 5 giây; *Ý Chí Bất Khuất*: máu dưới 30% tự hoá thân 1 lần/trận.
 - A **Nữ Kiếm Khăn Đỏ** (song đao lốc xoáy, hộ vệ đồng đội), A **Khổng Lồ Thiết Giáp** (húc giáp, da thép), B **Thiếu Niên Mưu Lược** (pháo hiệu đón đầu, làm chậm).
 - Cân bằng bằng mô phỏng: Dây Móc ~66% / Khổng Lồ ~72% trước bóng S, các bóng phụ ở mức bậc của mình.

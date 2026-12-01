@@ -1778,7 +1778,7 @@ const ROSTER = [
   {
     id: 'hookcaptain', tier: 'S', name: 'Binh Trưởng Dây Móc', inspire: 'Đội trưởng trinh sát cơ động dây móc (nguyên bản)', glyph: '🪝', color: '#7dd3fc', color2: '#15803d',
     hp: 300, atk: 15, spd: 270, cd: 5.5, ult: 'Song Móc Xoáy Lưng',
-    skill: '<b>Song Móc Xoáy Lưng</b>: bắn 2 dây móc cắm vào tường phía sau đối thủ gần nhất, đu vòng ra <b>sau lưng</b> rồi xoáy chém 3 nhát <b>chí mạng</b> (mỗi nhát 26 sát thương), sau đó bật lùi. <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm.',
+    skill: '<b>Song Móc Xoáy Lưng</b>: bắn 2 dây móc cắm vào tường phía sau đối thủ gần nhất, đu vòng ra <b>sau lưng</b> rồi xoáy chém 3 nhát <b>chí mạng</b> (mỗi nhát 26 sát thương), sau đó bật lùi. <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).',
     cast(o) {
       const t = nearestEnemy(o); if (!t) return;
       const d = Math.hypot(t.x - o.x, t.y - o.y) || 1, ux = (t.x - o.x) / d, uy = (t.y - o.y) / d, a = Math.atan2(uy, ux);
@@ -1815,6 +1815,18 @@ const ROSTER = [
       hookSwing(o, dt);
     },
     critFn(o) { return o.data.swing ? 0.2 : 0; },
+    // Móc Dây Né Chiêu: trúng sát thương kỹ năng → bắn dây sang tường hướng ra xa kẻ tấn công, đu né trọn đòn (hồi 5 giây)
+    preHurt(o, dmg, src, kind) {
+      if (kind !== 'skill' || !src || src === o || G.time < (o.data.dodgeAt || 0) || o.data.hk) return false;
+      o.data.dodgeAt = G.time + 5;
+      const a = Math.atan2(o.y - src.y, o.x - src.x) + (srnd() - 0.5) * 1.2;
+      const p1 = wallPoint(o.x, o.y, a - 0.12), p2 = wallPoint(o.x, o.y, a + 0.12);
+      o.data.swing = { p1, p2, until: G.time + 0.45 };
+      o.vx = Math.cos(a) * 640; o.vy = Math.sin(a) * 640;
+      G.particles.push({ x: o.x, y: o.y, r: o.r, life: 0.35, max: 0.35, color: '#7dd3fc', kind: 'after' });
+      floatText(o.x, o.y - o.r - 18, 'NÉ!', '#7dd3fc', 20); Sound.play('dodge');
+      return true;
+    },
     drawFx(o) { hookWires(o); },
   },
   {
