@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Rùa Huyền Vũ mọc giáp chậm hơn (2026-12-01)
+- Rùa Huyền Vũ: mai mọc thêm 1 tấm giáp mỗi **10 giây** (trước 4 giây); vẫn bắt đầu với 2 tấm, tối đa 3.
+- Mô phỏng 1v1 với các bóng bậc D: tỉ lệ thắng trung bình 52% → 33%. Các kèo trước đây không đánh nổi (100%) giảm còn: Ironclad 95%, Lee 85%, Rubber 80%, Naofumi 70%, Scarab 30%.
+
 ## Đấu Trường – loạt 3 ván mọi chế độ, cuộn Nhiệm vụ, cân bằng Slime, mời lại bạn bè (2026-12-01)
 - **Loạt 3 ván ở mọi chế độ.** Chơi Ngay với máy, Phòng Chờ đấu máy (1v1 / 2v2 / 4v4 / Hỗn Chiến) và Hỗn Chiến phòng bạn bè: bốc 3 bậc, mỗi ván chọn 1 trong 4 bóng cùng bậc.
   - Đấu đội: thắng 2 ván là thắng loạt.
