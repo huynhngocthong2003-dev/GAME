@@ -2892,7 +2892,7 @@ const ROSTER = [
   {
     id: 'aquaslime', tier: 'S', myth: true, power: true, name: 'Slime Xanh Biển Nhạt', inspire: 'Nhân vật chính – Slime cầm kiếm linh khí', glyph: '💧', color: '#7dd3fc', color2: '#0c4a6e',
     hp: 330, atk: 14, spd: 255, cd: 999, ult: 'Kiếm Linh Khí',
-    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (10 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới (Rồng Phượng Hoàng Lửa · Ma Vương Bóng Tối · Hộ Vệ Thánh Quang) chiến đấu cùng (máu bằng 55%). Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: toả hào quang màu của bóng bị nuốt và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,5</b> đến hết trận.',
+    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (10 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới (Rồng Phượng Hoàng Lửa · Ma Vương Bóng Tối · Hộ Vệ Thánh Quang) chiến đấu cùng (máu bằng 55%). Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,5</b> đến hết trận.',
     cast() { /* chưa nuốt sức mạnh: chỉ có Kiếm Linh Khí */ },
     update(o, dt) { aquaUpdate(o, dt); },
     onCollide(o) { aquaSlash(o); },
@@ -3890,7 +3890,8 @@ function aquaDevour(o, T) {
   const B = aquaBase();
   o.def = {
     ...B, cd: T.cd, ult: T.ult, devoured: T,
-    cast: T.cast, skillMul: (T.skillMul || 1) * 1.5, meleeMulFn: T.meleeMulFn, speedMul: T.speedMul, massMul: T.massMul, onHurt: T.onHurt, preHurt: T.preHurt, drawOver: T.drawOver,
+    cast: T.cast, skillMul: (T.skillMul || 1) * 1.5, meleeMulFn: T.meleeMulFn, speedMul: T.speedMul, massMul: T.massMul, onHurt: T.onHurt, preHurt: T.preHurt, color: T.color,
+    drawOver(oo) { aquaTint(oo, T.color); if (T.drawOver) T.drawOver(oo); },
     update(oo, dt) { if (T.update) T.update(oo, dt); aquaUpdate(oo, dt); },
     onCollide(oo, e) { aquaSlash(oo); if (T.onCollide) T.onCollide(oo, e); },
     onWall(oo) { aquaSlash(oo); if (T.onWall) T.onWall(oo); },
@@ -3900,10 +3901,35 @@ function aquaDevour(o, T) {
   ringFx(o.x, o.y, o.r + 50, T.color, 0.7, 10); burst(o.x, o.y, T.color, 40, 320); shake(8); G.flash = 0.25;
   announce(o, 'Nuốt sức mạnh: ' + T.name); Sound.play('purple');
 }
+/** Ánh sáng của bóng bị nuốt: hào quang lớn nhấp nháy + tia sáng xoay + đốm sáng bay ra. */
 function aquaAura(o, col) {
-  const g = ctx.createRadialGradient(o.x, o.y, o.r * 0.8, o.x, o.y, o.r * 2.3);
-  g.addColorStop(0, rgba(col, 0.55)); g.addColorStop(1, rgba(col, 0));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 2.3, 0, TAU); ctx.fill();
+  const pl = 0.75 + 0.25 * Math.sin(G.time * 5), R = o.r * (2.6 + 0.25 * Math.sin(G.time * 3));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(o.x, o.y, o.r * 0.7, o.x, o.y, R);
+  g.addColorStop(0, rgba(col, 0.75 * pl)); g.addColorStop(0.5, rgba(col, 0.3 * pl)); g.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, R, 0, TAU); ctx.fill();
+  for (let k = 0; k < 6; k++) {
+    const a = G.time * 1.2 + k * TAU / 6;
+    ctx.fillStyle = rgba(col, 0.28 * pl);
+    ctx.beginPath(); ctx.moveTo(o.x + Math.cos(a - 0.12) * o.r, o.y + Math.sin(a - 0.12) * o.r);
+    ctx.lineTo(o.x + Math.cos(a) * o.r * 2.9, o.y + Math.sin(a) * o.r * 2.9); ctx.lineTo(o.x + Math.cos(a + 0.12) * o.r, o.y + Math.sin(a + 0.12) * o.r); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  if (Math.random() < 0.35 && G.particles.length < 700) { const a = Math.random() * TAU; G.particles.push({ x: o.x + Math.cos(a) * o.r, y: o.y + Math.sin(a) * o.r, vx: Math.cos(a) * 60, vy: Math.sin(a) * 60 - 30, life: 0.7, max: 0.7, size: rand(2, 4.5), color: col, kind: 'dot' }); }
+}
+/** Nhuộm thân slime theo màu bóng bị nuốt (vẽ đè lên thân). */
+function aquaTint(o, col) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, TAU); ctx.clip();
+  ctx.globalCompositeOperation = 'color';
+  ctx.fillStyle = rgba(col, 0.55); ctx.fillRect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(o.x - o.r * 0.3, o.y - o.r * 0.35, 0, o.x, o.y, o.r);
+  g.addColorStop(0, rgba(col, 0.35 + 0.15 * Math.sin(G.time * 5))); g.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = g; ctx.fillRect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = rgba(col, 0.9); ctx.lineWidth = 4; ctx.shadowColor = col; ctx.shadowBlur = 16;
+  ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 3, 0, TAU); ctx.stroke(); ctx.restore();
 }
 function aquaUpdate(o, dt) {
   // vào trận 2 giây: triệu hồi 1 bóng dị giới (một lần)

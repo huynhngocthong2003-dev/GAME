@@ -1,5 +1,8 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Slime mang ánh sáng bóng bị nuốt] – 2026-12-01
+- Slime Xanh Biển Nhạt sau khi nuốt sức mạnh: thân **nhuộm màu** bóng bị nuốt, viền phát sáng, hào quang lớn nhấp nháy, tia sáng xoay và đốm sáng cùng màu bay ra liên tục (tím – Ma Vương, vàng – Hộ Vệ Thánh Quang, cam lửa – Rồng Phượng Hoàng).
+
 ## [Đấu Trường Quả Cầu Anime – Slime Xanh Biển Nhạt & 3 bóng dị giới (ảnh của chủ game)] – 2026-12-01
 - Thêm 4 bóng dùng **ảnh vẽ do chủ game cung cấp** (đã tách nền, nhúng trong game – hiện ở thẻ bóng, vòng quay và trong trận):
   - **Slime Xanh Biển Nhạt (S)** – nhân vật chính: ban đầu chỉ có **Kiếm Linh Khí** (nảy tường / va chạm tung nhát chém năng lượng xuyên thấu). Vào trận 2 giây **triệu hồi** ngẫu nhiên 1 trong 3 bóng dị giới làm đồng đội (55% máu). Bóng triệu hồi bị hạ → slime **nuốt sức mạnh**: toả hào quang màu bóng đó và dùng kỹ năng của nó với **sức mạnh ×1,5** đến hết trận. Slime bị hạ thì bóng triệu hồi tan biến.
