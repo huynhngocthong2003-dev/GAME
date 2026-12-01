@@ -1,5 +1,13 @@
 # Changelog
 
+## Đấu Trường – Sảnh mới, gọn 1 màn hình, icon riêng, khung BXH tuần
+- Sảnh chính mới: trời sao + thiên hà, 2 quả cầu bay quanh vòng ấn ký sét, bệ pha lê (bấm vào → Bảng Xếp Hạng), nút CHƠI NGAY / ĐẤU HẠNG, cột Nhiệm vụ · Hòm thư · Túi đồ · Sự kiện · Câu cá · Cài đặt.
+- Thanh trên: ảnh đại diện + Lv (bấm → Hồ sơ / Bạn bè / Hòm thư / Đổi ảnh), thẻ Vàng · Tinh Tú · Vé Quay. Thanh dưới: Sảnh · Kho Bóng · Triệu Hồi · Cửa Hàng · Phòng Đấu.
+- Mọi mục vừa 1 màn hình: nội dung dài chia trang ‹ › (vuốt ngang); Cửa Hàng có cột mục dọc + thanh trượt; Phòng Đấu, Hồ sơ, thẻ bóng chia tab; Nhiệm vụ & Sự kiện thành bảng bật lên; Vòng Quay thu gọn.
+- Giao diện đồng bộ concept: đêm sao xanh thẫm, khung viền vàng, nút xanh/đỏ viền vàng; bộ icon SVG riêng thay emoji ở các nút chính.
+- Ngoại trang: thêm 4 khung viền và 7 nền ảnh đại diện. Khung BXH tuần (không bán): Top 1 vương miện + viền xoay phát sáng, Top 2, Top 3, Top 4–10 – máy chủ gửi qua Hòm thư mỗi Chủ nhật 23:59, dùng 7 ngày (supabase/dau-truong-khung-bxh-tuan.sql).
+- Bỏ nút "Quay ngay" dưới phần mua vé, bỏ phần "Chọn bóng ngẫu nhiên" của Vòng Quay, bỏ CSS/hàm thừa của sảnh cũ.
+
 ## Đấu Trường – Sân phản ứng theo trận
 - Bóng tung kỹ năng chủ động → tâm sân sáng bừng theo màu bóng + sóng năng lượng lan ra (bóng S sáng mạnh hơn).
 - Hạ gục → sóng lớn lan tới tường, viền sân loé sáng; đòn cộng hưởng của cặp kiếm sĩ → 2 sóng xanh – hồng.
