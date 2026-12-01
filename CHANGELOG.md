@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Slime: dây linh khí nối bóng triệu hồi
+- Bóng do Slime Xanh Biển Nhạt triệu hồi luôn cùng phe (đã kiểm tra 18 trận 1v1/FFA/2v2: không gây sát thương lên slime).
+- Thêm dây linh khí nét đứt màu xanh nối slime với bóng triệu hồi và vòng sáng quanh bóng triệu hồi để dễ nhận biết cùng phe.
+
 ## [Đấu Trường Quả Cầu Anime – Slime mang ánh sáng bóng bị nuốt] – 2026-12-01
 - Slime Xanh Biển Nhạt sau khi nuốt sức mạnh: thân **nhuộm màu** bóng bị nuốt, viền phát sáng, hào quang lớn nhấp nháy, tia sáng xoay và đốm sáng cùng màu bay ra liên tục (tím – Ma Vương, vàng – Hộ Vệ Thánh Quang, cam lửa – Rồng Phượng Hoàng).
 

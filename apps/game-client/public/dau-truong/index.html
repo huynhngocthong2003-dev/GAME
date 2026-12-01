@@ -3952,6 +3952,15 @@ function aquaSlash(o) {
   fireProjectileDir(o, o.vx / sp, o.vy / sp, { kind: 'aquaslash', r: 13, speed: 720, dmg: 10, color: '#7dd3fc', pierce: true, homing: 0, life: 0.6, knock: 90 });
 }
 function aquaDraw(o) {
+  // dây linh khí nối với bóng triệu hồi (cùng phe)
+  for (const m of G.orbs) {
+    if (m.summonOf !== o || !m.alive) continue;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(125,211,252,0.55)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -G.time * 60;
+    ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(m.x, m.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(125,211,252,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(m.x, m.y, m.r + 6, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
   // thanh kiếm linh khí lơ lửng
   const a = G.time * 2.2, sx = o.x + Math.cos(a) * (o.r + 16), sy = o.y + Math.sin(a) * (o.r + 16);
   ctx.save(); ctx.translate(sx, sy); ctx.rotate(a + Math.PI / 2);
