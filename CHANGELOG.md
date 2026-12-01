@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Số lượng bóng ngẫu nhiên khi tặng quà
+- Trang admin: ô "Số lượng" (1–20) cho quà bóng ngẫu nhiên theo bậc; khi nhận, máy chủ bốc đủ số quả khác nhau người chơi chưa có, thiếu thì mỗi quả đổi 190 Tinh Tú. Hòm thư hiện "🎲 N quả cầu bậc … ngẫu nhiên".
+
 ## Đấu Trường – Admin gửi quà hàng loạt, xoá thư đã đọc
 - Trang admin: bảng Người chơi có ô tích + "Chọn tất cả" + "🎁 Gửi quà cho người đã chọn"; tab Gửi quà có danh sách ô tích: vật phẩm (kèm số lượng), quả cầu cụ thể (lọc bậc, tìm tên), 1 bóng ngẫu nhiên theo bậc, ngoại trang (số ngày / vĩnh viễn), Tinh Tú; tóm tắt quà mỗi người nhận; lịch sử gửi ghi rõ quà.
 - Máy chủ: `supabase/dau-truong-admin-gui-qua.sql` – thư kèm Tinh Tú, vật phẩm, bóng cụ thể (đã có → 10 mảnh), ngoại trang vĩnh viễn; hàm `orb_admin_send_gift`, `orb_admin_mail_log2`.

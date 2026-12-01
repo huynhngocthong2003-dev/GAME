@@ -131,8 +131,8 @@
       <label>🔮 Quả cầu cụ thể <span class="muted">(tích nhiều bóng · người đã có bóng đó nhận 10 mảnh nâng sao)</span></label>
       <div class="selbar"><div class="seg2" id="gTier"></div><input id="gSearch" placeholder="Tìm tên bóng…" style="max-width:220px"><button class="btn sm" id="gBallAll">Tích tất cả đang hiện</button><button class="btn sm" id="gBallNone">Bỏ tích bóng</button></div>
       <div class="glist" id="gBalls"></div>
-      <label>🎲 1 quả cầu NGẪU NHIÊN chưa có <span class="muted">(tích các bậc được phép ra; đã đủ bóng → 190 Tinh Tú)</span></label>
-      <div class="seg2" id="gPool"></div>
+      <label>🎲 Quả cầu NGẪU NHIÊN chưa có <span class="muted">(tích các bậc được phép ra, nhập số lượng; thiếu bóng chưa có → 190 Tinh Tú/quả)</span></label>
+      <div class="selbar"><div class="seg2" id="gPool"></div><label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--text)">Số lượng <input id="gPoolN" type="number" min="1" max="20" value="1" style="width:74px"></label></div>
       <label>✨ Ngoại trang <span class="muted">(1 món mỗi thư)</span></label>
       <div class="row"><select id="gCos" class="grow"></select><div style="width:200px"><input id="gCosDays" type="number" min="0" max="365" value="0" title="0 = vĩnh viễn"></div></div>
       <div class="muted">Số ngày dùng ngoại trang: 0 = vĩnh viễn.</div>
@@ -345,7 +345,7 @@
     delete b.dataset.armed; b.textContent = '🎁 Gửi'; b.disabled = true;
     setMsg('sendMsg', 'Đang gửi…');
     const { data, error } = await sb.rpc('orb_admin_send_gift', { p_player_ids: all ? null : [...to], p_all: all, p_title: title, p_body: body, p_days: days,
-      p_gold: gold, p_stars: stars, p_items: g.items, p_balls: g.balls, p_ball_pool: g.pool, p_cos: g.cos, p_cos_days: g.cosDays });
+      p_gold: gold, p_stars: stars, p_items: g.items, p_balls: g.balls, p_ball_pool: g.pool, p_pool_n: g.poolN, p_cos: g.cos, p_cos_days: g.cosDays });
     if (error && /orb_admin_send_gift|does not exist|PGRST202|schema cache/i.test(error.message || '')) { b.disabled = false; return setMsg('sendMsg', 'Máy chủ chưa có chức năng gửi quà đầy đủ – chạy file supabase/dau-truong-admin-gui-qua.sql trong Supabase → SQL Editor.', false); }
     b.disabled = false;
     if (error) return setMsg('sendMsg', viErr(error), false);
@@ -358,7 +358,8 @@
     const items = {}; for (const [k, n] of Object.entries(G.items)) if (n > 0) items[k] = n;
     const pool = CATALOG.balls.filter(([, , t]) => G.pool.has(t)).map(([id]) => id);
     const cos = $('gCos').value || null;
-    return { items: Object.keys(items).length ? items : null, balls: G.balls.size ? [...G.balls] : null, pool: pool.length ? pool : null, cos, cosDays: cos ? Math.max(0, Math.floor(+$('gCosDays').value || 0)) : 0 };
+    const poolN = Math.max(1, Math.min(20, Math.floor(+$('gPoolN').value || 1)));
+    return { items: Object.keys(items).length ? items : null, balls: G.balls.size ? [...G.balls] : null, pool: pool.length ? pool : null, poolN, cos, cosDays: cos ? Math.max(0, Math.floor(+$('gCosDays').value || 0)) : 0 };
   }
   function giftText() {
     const g = giftPayload(), out = [];
@@ -366,7 +367,7 @@
     if (gold) out.push(`💰 ${num(gold)} Vàng`); if (stars) out.push(`⭐ ${num(stars)} Tinh Tú`);
     if (g.items) for (const [k, n] of Object.entries(g.items)) out.push(`${ITEM[k].i} ${ITEM[k].n} ×${n}`);
     if (g.balls) out.push(`🔮 ${g.balls.length} bóng: ${g.balls.map((id) => BALL[id].n).join(', ')}`);
-    if (g.pool) out.push(`🎲 1 bóng ngẫu nhiên bậc ${[...G.pool].join('/')}`);
+    if (g.pool) out.push(`🎲 ${g.poolN} bóng ngẫu nhiên bậc ${[...G.pool].join('/')}`);
     if (g.cos) out.push(`✨ ${COS[g.cos].n} (${g.cosDays ? g.cosDays + ' ngày' : 'vĩnh viễn'})`);
     return out.join(' · ');
   }
@@ -398,7 +399,7 @@
   $('gBallAll').onclick = () => { document.querySelectorAll('#gBalls [data-gb]').forEach((c) => G.balls.add(c.dataset.gb)); if (G.balls.size > 30) { setMsg('sendMsg', 'Tối đa 30 bóng cụ thể mỗi thư – đã giữ 30 bóng đầu.', false); G.balls = new Set([...G.balls].slice(0, 30)); } renderBalls(); renderGiftSum(); };
   $('gBallNone').onclick = () => { G.balls.clear(); renderBalls(); renderGiftSum(); };
   $('gPool').onclick = (e) => { const b = e.target.closest('[data-gp]'); if (!b) return; const t = b.dataset.gp; G.pool.has(t) ? G.pool.delete(t) : G.pool.add(t); renderPool(); renderGiftSum(); };
-  ['gCos', 'gCosDays', 'mGold', 'mStars'].forEach((id) => $(id).addEventListener('input', renderGiftSum));
+  ['gCos', 'gCosDays', 'gPoolN', 'mGold', 'mStars'].forEach((id) => $(id).addEventListener('input', renderGiftSum));
   renderItems(); renderBalls(); renderPool(); renderCos(); renderGiftSum();
 
   // ----- Lịch sử -----
@@ -407,7 +408,7 @@
     if (l.gold) out.push(`💰${num(l.gold)}`); if (g.stars) out.push(`⭐${num(g.stars)}`);
     if (g.items) for (const [k, n] of Object.entries(g.items)) out.push(`${(ITEM[k] || {}).i || k}×${n}`);
     if (g.balls) out.push(`🔮 ${g.balls.map((id) => (BALL[id] || {}).n || id).join(', ')}`);
-    if (g.pool) out.push(`🎲 bóng ngẫu nhiên`); if (g.cos) out.push(`✨ ${(COS[g.cos] || {}).n || g.cos}`);
+    if (g.pool) out.push(`🎲 ${g.pool_n || 1} bóng ngẫu nhiên`); if (g.cos) out.push(`✨ ${(COS[g.cos] || {}).n || g.cos}`);
     return out.join(' · ') || '—';
   }
   async function loadLog() {

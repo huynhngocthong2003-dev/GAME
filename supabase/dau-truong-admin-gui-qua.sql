@@ -2,6 +2,7 @@
 -- TRANG ADMIN GỬI QUÀ ĐẦY ĐỦ: ngoài Vàng, thư có thể kèm Tinh Tú, vật phẩm, bóng cụ thể, bóng ngẫu nhiên theo bậc, ngoại trang.
 --   · Bóng cụ thể người chơi đã có → đổi thành 10 mảnh của bóng đó (dùng nâng sao).
 --   · Ngoại trang: số ngày dùng (0 = vĩnh viễn).
+--   · Bóng ngẫu nhiên theo bậc: chọn số lượng (1–20); bốc các quả khác nhau người chơi chưa có, thiếu → 190 Tinh Tú/quả.
 -- File này tự đủ: gồm cả hàm Nhận quà mới nhất (quà ra mắt, khung BXH tuần vẫn hoạt động như cũ).
 
 -- 1) Các cột đính kèm của thư
@@ -12,6 +13,7 @@ alter table public.orb_mail add column if not exists cos_days int;
 alter table public.orb_mail add column if not exists stars int not null default 0;
 alter table public.orb_mail add column if not exists items jsonb;
 alter table public.orb_mail add column if not exists balls text[];
+alter table public.orb_mail add column if not exists pool_n int not null default 1; -- số bóng ngẫu nhiên bốc từ ball_pool
 
 -- 2) Ẩn thư: thư còn quà chưa nhận thì chưa cho xoá
 create or replace function public.orb_mail_hide(p_id bigint)
@@ -40,7 +42,7 @@ declare
   cos jsonb; own jsonb; ex jsonb;
   until_ms bigint := null; prev numeric;
   it jsonb; k text; v numeric;
-  b text; balls_new text[] := '{}'; shards jsonb; shard_add jsonb := '{}'::jsonb;
+  b text; i int; balls_new text[] := '{}'; shards jsonb; shard_add jsonb := '{}'::jsonb;
 begin
   if uid is null then raise exception 'Chưa đăng nhập'; end if;
   select * into m from public.orb_mail where id = p_id and user_id = uid for update;
@@ -57,11 +59,13 @@ begin
   newsave := jsonb_set(cur.save, '{gold}', to_jsonb(newgold));
   owned := coalesce((select array_agg(x) from jsonb_array_elements_text(
              case when jsonb_typeof(cur.save -> 'unlocked') = 'array' then cur.save -> 'unlocked' else '[]'::jsonb end) x), '{}'::text[]);
-  -- bóng ngẫu nhiên chưa sở hữu
+  -- bóng ngẫu nhiên chưa sở hữu (bốc pool_n quả khác nhau; thiếu bóng chưa có → mỗi quả thiếu đổi 190 Tinh Tú)
   if coalesce(cardinality(m.ball_pool), 0) > 0 then
-    select x into pick from unnest(m.ball_pool) x where not (x = any(owned)) order by random() limit 1;
-    if pick is not null then owned := owned || pick; balls_new := balls_new || pick;
-    else stars_add := stars_add + 190; end if;
+    for i in 1 .. greatest(1, least(coalesce(m.pool_n, 1), 20)) loop
+      select x into b from unnest(m.ball_pool) x where not (x = any(owned)) order by random() limit 1;
+      if b is not null then owned := owned || b; balls_new := balls_new || b; pick := coalesce(pick, b);
+      else stars_add := stars_add + 190; end if;
+    end loop;
   end if;
   -- bóng cụ thể: chưa có → mở khoá · đã có → +10 mảnh của bóng đó
   shards := case when jsonb_typeof(newsave -> 'shards') = 'object' then newsave -> 'shards' else '{}'::jsonb end;
@@ -120,10 +124,11 @@ revoke all on function public.orb_mail_hide(bigint), public.orb_mail_claim(bigin
 grant execute on function public.orb_mail_hide(bigint), public.orb_mail_claim(bigint, int) to authenticated;
 
 -- 4) Admin gửi thư kèm quà đầy đủ (gửi tất cả hoặc danh sách ID đã tích)
+drop function if exists public.orb_admin_send_gift(text[], boolean, text, text, int, int, int, jsonb, text[], text[], text, int);
 create or replace function public.orb_admin_send_gift(
   p_player_ids text[], p_all boolean, p_title text, p_body text, p_days int default 30,
   p_gold int default 0, p_stars int default 0, p_items jsonb default null,
-  p_balls text[] default null, p_ball_pool text[] default null, p_cos text default null, p_cos_days int default 0)
+  p_balls text[] default null, p_ball_pool text[] default null, p_cos text default null, p_cos_days int default 0, p_pool_n int default 1)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   bt uuid := gen_random_uuid();
@@ -143,6 +148,7 @@ begin
   if exists (select 1 from unnest(coalesce(p_balls, '{}') || coalesce(p_ball_pool, '{}')) x where x !~ '^[a-z0-9_]{2,24}$') then raise exception 'Mã bóng không hợp lệ'; end if;
   if p_cos is not null and p_cos !~ '^[a-z0-9_]{2,24}$' then raise exception 'Mã ngoại trang không hợp lệ'; end if;
   if coalesce(p_cos_days, 0) not between 0 and 365 then raise exception 'Số ngày ngoại trang 0–365'; end if;
+  if coalesce(p_pool_n, 1) not between 1 and 20 then raise exception 'Số bóng ngẫu nhiên 1–20'; end if;
   -- vật phẩm: chỉ các loại game có, mỗi loại 1–1000
   if p_items is not null and jsonb_typeof(p_items) = 'object' then
     for k, v in select key, (value #>> '{}')::numeric from jsonb_each(p_items) where jsonb_typeof(value) = 'number' loop
@@ -152,9 +158,9 @@ begin
     end loop;
   end if;
   if coalesce(p_all, false) then
-    insert into public.orb_mail (user_id, kind, title, body, gold, stars, items, balls, ball_pool, cos_item, cos_days, sender, batch_id, expires_at)
+    insert into public.orb_mail (user_id, kind, title, body, gold, stars, items, balls, ball_pool, pool_n, cos_item, cos_days, sender, batch_id, expires_at)
     select user_id, 'gift', trim(p_title), coalesce(p_body, ''), coalesce(p_gold, 0), coalesce(p_stars, 0), items,
-           nullif(p_balls, '{}'), nullif(p_ball_pool, '{}'), p_cos, coalesce(p_cos_days, 0), auth.uid(), bt, exp
+           nullif(p_balls, '{}'), nullif(p_ball_pool, '{}'), coalesce(p_pool_n, 1), p_cos, coalesce(p_cos_days, 0), auth.uid(), bt, exp
       from public.orb_saves;
     get diagnostics n = row_count;
     miss := '{}';
@@ -162,9 +168,9 @@ begin
     select array_agg(distinct upper(replace(trim(x), '#', ''))) into ids from unnest(coalesce(p_player_ids, '{}')) x where trim(x) <> '';
     if ids is null or array_length(ids, 1) is null then raise exception 'Chưa chọn người nhận'; end if;
     if array_length(ids, 1) > 2000 then raise exception 'Tối đa 2000 người nhận mỗi lần (dùng "gửi tất cả")'; end if;
-    insert into public.orb_mail (user_id, kind, title, body, gold, stars, items, balls, ball_pool, cos_item, cos_days, sender, batch_id, expires_at)
+    insert into public.orb_mail (user_id, kind, title, body, gold, stars, items, balls, ball_pool, pool_n, cos_item, cos_days, sender, batch_id, expires_at)
     select s.user_id, 'gift', trim(p_title), coalesce(p_body, ''), coalesce(p_gold, 0), coalesce(p_stars, 0), items,
-           nullif(p_balls, '{}'), nullif(p_ball_pool, '{}'), p_cos, coalesce(p_cos_days, 0), auth.uid(), bt, exp
+           nullif(p_balls, '{}'), nullif(p_ball_pool, '{}'), coalesce(p_pool_n, 1), p_cos, coalesce(p_cos_days, 0), auth.uid(), bt, exp
       from public.orb_saves s where s.player_id = any (ids);
     get diagnostics n = row_count;
     select coalesce(array_agg(x), '{}') into miss from unnest(ids) x where not exists (select 1 from public.orb_saves s where s.player_id = x);
@@ -173,11 +179,11 @@ begin
   values (auth.uid(), 'send_mail', jsonb_build_object('batch_id', bt, 'all', coalesce(p_all, false), 'to', to_jsonb(coalesce(ids, '{}'::text[])),
           'title', trim(p_title), 'gold', coalesce(p_gold, 0), 'sent', n, 'missing', to_jsonb(miss),
           'gift', jsonb_strip_nulls(jsonb_build_object('stars', nullif(coalesce(p_stars, 0), 0), 'items', items, 'balls', to_jsonb(nullif(p_balls, '{}')),
-                                   'pool', case when coalesce(cardinality(p_ball_pool), 0) > 0 then cardinality(p_ball_pool) end, 'cos', p_cos, 'cos_days', case when p_cos is not null then coalesce(p_cos_days, 0) end))));
+                                   'pool', case when coalesce(cardinality(p_ball_pool), 0) > 0 then cardinality(p_ball_pool) end, 'pool_n', case when coalesce(cardinality(p_ball_pool), 0) > 0 then coalesce(p_pool_n, 1) end, 'cos', p_cos, 'cos_days', case when p_cos is not null then coalesce(p_cos_days, 0) end))));
   return jsonb_build_object('ok', true, 'sent', n, 'batch_id', bt, 'missing', to_jsonb(miss));
 end $$;
-revoke all on function public.orb_admin_send_gift(text[], boolean, text, text, int, int, int, jsonb, text[], text[], text, int) from public, anon;
-grant execute on function public.orb_admin_send_gift(text[], boolean, text, text, int, int, int, jsonb, text[], text[], text, int) to authenticated;
+revoke all on function public.orb_admin_send_gift(text[], boolean, text, text, int, int, int, jsonb, text[], text[], text, int, int) from public, anon;
+grant execute on function public.orb_admin_send_gift(text[], boolean, text, text, int, int, int, jsonb, text[], text[], text, int, int) to authenticated;
 
 -- 5) Lịch sử gửi kèm mô tả quà
 create or replace function public.orb_admin_mail_log2(p_limit int default 50)

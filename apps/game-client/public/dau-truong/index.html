@@ -9370,7 +9370,7 @@ const mailClaimable = (m) => mailHasGift(m) && !m.claimed_at && !(m.expires_at &
 function mailBallTxt(m) {
   if (m.gift_ball && DEF_BY_ID[m.gift_ball]) return `🎉 ${DEF_BY_ID[m.gift_ball].name}`;
   const ts = [...new Set(m.ball_pool.map((id) => DEF_BY_ID[id] && DEF_BY_ID[id].tier).filter(Boolean))];
-  return `🎲 1 quả cầu ${ts.length === 1 ? 'bậc ' + ts[0] : ''} ngẫu nhiên`;
+  return `🎲 ${Math.max(1, m.pool_n | 0)} quả cầu ${ts.length === 1 ? 'bậc ' + ts[0] : ''} ngẫu nhiên`;
 }
 const mailNew = (m) => !m.read_at || mailClaimable(m);
 
@@ -9380,7 +9380,8 @@ async function loadMail() {
   if (!sb) return;
   try {
     const q = (cols) => sb.from('orb_mail').select(cols).is('hidden_at', null).order('created_at', { ascending: false }).limit(100);
-    let { data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, cos_item, cos_days, stars, items, balls, created_at, expires_at, read_at, claimed_at, hidden_at');
+    let { data, error } = await q('id, kind, title, body, gold, ball_pool, pool_n, gift_ball, cos_item, cos_days, stars, items, balls, created_at, expires_at, read_at, claimed_at, hidden_at');
+    if (error) ({ data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, cos_item, cos_days, stars, items, balls, created_at, expires_at, read_at, claimed_at, hidden_at'));
     if (error) ({ data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, cos_item, created_at, expires_at, read_at, claimed_at, hidden_at'));
     // máy chủ chưa chạy SQL khung BXH / quà bóng → đọc kiểu cũ
     if (error) ({ data, error } = await q('id, kind, title, body, gold, ball_pool, gift_ball, created_at, expires_at, read_at, claimed_at, hidden_at'));
