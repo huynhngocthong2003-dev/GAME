@@ -1158,6 +1158,11 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   /* nhiệm vụ / sự kiện trong bảng bật lên: tên + tiến độ 1 hàng, nút nhận bên dưới */
   .infosheet .quest { grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; text-align: left; }
   .infosheet .quest > .btn, .infosheet .quest > .st { grid-column: 1 / -1; justify-self: end; }
+  /* Hồ sơ: ảnh đại diện (kèm khung) vừa đúng ô */
+  .avatarwrap .avaw { width: 100% !important; height: 100% !important; --sz: 84px; }
+  .avatarwrap .avaw img { width: 100% !important; height: 100% !important; }
+  .avatarwrap .avaw.rkf img, .avatarwrap .avaw[style*="padding:"] img { box-shadow: none; }
+  @media (max-width: 560px) { .avatarwrap .avaw { --sz: 64px; } }
 </style>
 </head>
 <body>

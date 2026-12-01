@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Sửa ảnh đại diện trong Hồ sơ quá to
+- Ảnh đại diện (kèm khung) ở Hồ sơ vừa đúng ô 84px (điện thoại 64px), không còn tràn che tên và chỉ số.
+
 ## Đấu Trường – Sửa nút Sự kiện, thêm ✕ cho Vòng Quay
 - Chấm đỏ ở nút Sự kiện chỉ hiện khi có phần thưởng sự kiện chờ nhận (trước luôn hiện "!").
 - Bảng Sự kiện/Nhiệm vụ: tên + tiến độ một hàng, nút nhận bên dưới (không vỡ chữ); khung chia trang không ẩn nội dung khi chưa đo được chiều cao.
