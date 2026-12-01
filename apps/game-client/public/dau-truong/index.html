@@ -9572,10 +9572,10 @@ function ballEcoHtml(id, own) {
   if (!own) { const have = Save.shards[id] | 0, need = SHARD_NEED[d.tier];
     return `<div class="box enhbox"><b>🧩 Mảnh bóng: ${have}/${need}</b><div class="qbar"><i style="width:${(have / need) * 100}%"></i></div><div class="hint" style="text-align:left">Mua mảnh ở Cửa Hàng › Chợ Mảnh (đổi mới mỗi ngày) hoặc quay Vòng Quay Định Mệnh.</div>${starMilestonesHtml(d, 0)}</div>`; }
   const k = starOf(id), have = Save.shards[id] | 0;
-  const need = k < STAR_MAX ? STAR_COST[d.tier][k - 1] : 0, mat = starMatCost(k);
+  const need = k < STAR_MAX ? STAR_COST[d.tier][k - 1] : 0, mat = starMatCost(k, d.tier);
   return `<div class="box enhbox"><div class="enhrow"><b>🌟 Sao ${k}/${STAR_MAX}</b><span class="enhstars">${starTxt(k)}</span></div>
-    ${k < STAR_MAX ? `<div class="hint" style="text-align:left">🧩 ${have}/${need} mảnh · ${mat.core} 🔷 (có ${Save.items.core}) · ${mat.stone} 💎 (có ${Save.items.stone})</div><div class="qbar"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div>
-      <div class="row" style="justify-content:flex-start"><button class="btn sm gold" data-bstar="${id}" ${have >= need && Save.items.core >= mat.core && Save.items.stone >= mat.stone ? '' : 'disabled'}>🌟 Nâng lên ${k + 1}★</button><button class="btn sm" data-go="shop" data-close="ballModal">🧩 Chợ Mảnh</button></div>` : '<div class="st ok">✔ Đã đạt 5★ – mảnh nhận thêm tự đổi Tinh Tú</div>'}
+    ${k < STAR_MAX ? `<div class="hint" style="text-align:left">🧩 ${have}/${need} mảnh · ${mat.core} 🔷 (có ${Save.items.core}) · ${mat.stone} 💎 (có ${Save.items.stone}) · 💰 ${mat.gold.toLocaleString('vi-VN')}</div><div class="qbar"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn sm gold" data-bstar="${id}" ${have >= need && Save.items.core >= mat.core && Save.items.stone >= mat.stone && Save.gold >= mat.gold ? '' : 'disabled'}>🌟 Nâng lên ${k + 1}★</button><button class="btn sm" data-go="shop" data-close="ballModal">🧩 Chợ Mảnh</button></div>` : '<div class="st ok">✔ Đã đạt 5★ – mảnh nhận thêm tự đổi Tinh Tú</div>'}
     ${starMilestonesHtml(d, k)}</div>`;
 }
 function openBall(id) {
@@ -10092,14 +10092,17 @@ const STAR_MAX = 5;
 /** Mảnh cần cho từng bước 1→2, 2→3, 3→4, 4→5. */
 const STAR_COST = { D: [10, 20, 35, 55], C: [15, 30, 45, 70], B: [20, 40, 60, 90], A: [25, 50, 75, 110], S: [30, 60, 90, 140] };
 /** Tổng % chỉ số cơ bản (máu + sức mạnh) khi đạt 5★, chia đều 4 bước. */
-const STAR_TOTAL = { D: 30, C: 27, B: 24, A: 21, S: 18 };
+const STAR_TOTAL = { D: 24, C: 24, B: 24, A: 24, S: 24 }; // mọi bậc tăng đều nhau – bậc cao chỉ tốn tài nguyên hơn
 /** 3★: thêm sát thương khi đánh bóng bậc CAO hơn mình (Vượt Cấp) · bóng S: Uy Áp – thêm sát thương lên MỌI đối thủ. */
-const STAR_UPVS = { D: 12, C: 10, B: 8, A: 6, S: 6 };
+const STAR_UPVS = { D: 8, C: 8, B: 8, A: 8, S: 8 };
 /** 5★: giảm hồi chiêu theo bậc. */
-const STAR_CD = { D: 12, C: 11, B: 10, A: 9, S: 10 };
-const STAR_EXTRA = { D: 'giáp ảo khởi đầu (10% máu)', C: 'lực nảy +15%', B: 'vùng & đạn kỹ năng tồn tại lâu hơn 25%', A: '', S: 'Hào Quang Tiến Hoá: nhận ít hơn 10% sát thương' };
-/** Lõi + Đá cho bước lên sao k+1 (k = sao hiện tại). */
-const starMatCost = (k) => ({ core: k, stone: k * 2 });
+const STAR_CD = { D: 10, C: 10, B: 10, A: 10, S: 10 };
+const STAR_EXTRA = { D: 'giáp ảo khởi đầu (10% máu)', C: 'lực nảy +15%', B: 'vùng & đạn kỹ năng tồn tại lâu hơn 25%', A: 'va chạm thêm +8%', S: 'Hào Quang Tiến Hoá: nhận ít hơn 10% sát thương' };
+/** Bậc càng cao nâng sao càng tốn: hệ số Lõi/Đá và Vàng mỗi bước theo bậc. */
+const STAR_MAT_MUL = { D: 1, C: 1.5, B: 2, A: 3, S: 4 };
+const STAR_GOLD = { D: 100, C: 150, B: 250, A: 400, S: 600 };
+/** Chi phí bước lên sao k+1 (k = sao hiện tại) của bóng bậc tier. */
+const starMatCost = (k, tier = 'D') => ({ core: Math.ceil(k * STAR_MAT_MUL[tier]), stone: Math.ceil(k * 2 * STAR_MAT_MUL[tier]), gold: k * STAR_GOLD[tier] });
 /** Bóng trùng khi quay → mảnh của chính bóng đó (5★ rồi thì đổi Tinh Tú như cũ). */
 const DUP_SHARDS = { S: 10, A: 8, B: 6, C: 5, D: 4 };
 const starOf = (id) => (Save.unlocked.includes(id) ? Math.max(1, Math.min(STAR_MAX, (Save.bstar && Save.bstar[id]) | 0 || 1)) : 0);
@@ -10116,6 +10119,7 @@ function starBonus(tier, k) {
     if (tier === 'D') b.barrier = 10;
     if (tier === 'C') b.bounce = 15;
     if (tier === 'B') b.fxDur = 25;
+    if (tier === 'A') b.melee += 8;
     if (tier === 'S') b.evo = true;
   }
   return b;
@@ -10164,10 +10168,11 @@ function starUp(id) {
   ecoInit();
   const d = DEF_BY_ID[id], k = starOf(id);
   if (!d || !k || k >= STAR_MAX) return;
-  const need = STAR_COST[d.tier][k - 1], mat = starMatCost(k), have = Save.shards[id] | 0;
-  if (have < need || Save.items.core < mat.core || Save.items.stone < mat.stone) {
-    toast(`Cần ${need} mảnh (có ${have}) + ${mat.core} 🔷 Lõi + ${mat.stone} 💎 Đá để lên ${k + 1}★.`); return;
+  const need = STAR_COST[d.tier][k - 1], mat = starMatCost(k, d.tier), have = Save.shards[id] | 0;
+  if (have < need || Save.items.core < mat.core || Save.items.stone < mat.stone || Save.gold < mat.gold) {
+    toast(`Cần ${need} mảnh (có ${have}) + ${mat.core} 🔷 Lõi + ${mat.stone} 💎 Đá + ${mat.gold.toLocaleString('vi-VN')} Vàng để lên ${k + 1}★.`); return;
   }
+  addGold(-mat.gold);
   Save.shards[id] = have - need; if (!Save.shards[id]) delete Save.shards[id];
   Save.items.core -= mat.core; Save.items.stone -= mat.stone;
   Save.bstar[id] = k + 1;
@@ -10183,10 +10188,10 @@ function starMilestonesHtml(d, k) {
   const row = (n, txt) => `<li class="${k >= n ? 'on' : ''}"><b>${n}★</b> ${txt}</li>`;
   return `<ul class="starms">
     ${row(2, 'Bị động mạnh hơn: va chạm +12% sát thương')}
-    ${row(3, t === 'S' ? `Uy Áp: +${STAR_UPVS[t]}% sát thương lên mọi đối thủ` : `Vượt Cấp: +${STAR_UPVS[t]}% sát thương lên bóng bậc cao hơn`)}
+    ${row(3, t === 'S' ? `Uy Áp: +${STAR_UPVS[t]}% sát thương lên mọi đối thủ` : `Vượt Cấp: +${STAR_UPVS[t]}% sát thương lên bóng bậc cao hơn mình`)}
     ${row(4, 'Kỹ năng chủ động +15% sát thương')}
     ${row(5, `Hồi chiêu −${STAR_CD[t]}%${STAR_EXTRA[t] ? ' · ' + STAR_EXTRA[t] : ''} · mảnh dư → Tinh Tú`)}
-  </ul><div class="hint" style="text-align:left">Mỗi sao: +${per}% máu & sức mạnh (bậc ${t} tối đa +${STAR_TOTAL[t]}% ở 5★).</div>`;
+  </ul><div class="hint" style="text-align:left">Mỗi sao: +${per}% máu & sức mạnh – như nhau ở mọi bậc (tối đa +${STAR_TOTAL[t]}% ở 5★). Bậc càng cao nâng càng tốn: bậc ${t} cần ${STAR_COST[t].reduce((a, b) => a + b, 0)} mảnh, ${[1, 2, 3, 4].reduce((a, k) => a + starMatCost(k, t).core, 0)} Lõi, ${[1, 2, 3, 4].reduce((a, k) => a + starMatCost(k, t).stone, 0)} Đá, ${[1, 2, 3, 4].reduce((a, k) => a + starMatCost(k, t).gold, 0).toLocaleString('vi-VN')} Vàng để lên 5★.</div>`;
 }
 /** Hào Quang Tiến Hoá (bóng S 5★) – vẽ dưới quả cầu cho mọi người xem. */
 function drawEvoAura(o) {
@@ -10209,7 +10214,7 @@ const TUT_STEPS = [
   { page: 'home', sel: '.appright', t: '💰 Vàng · ⭐ Tinh Tú', d: 'Vàng kiếm từ trận đấu, dùng mua Vé Triệu Hồi, mảnh bóng, nguyên liệu. Tinh Tú là tiền cao cấp: từ bóng trùng, thử thách tuần, thưởng mùa Xếp Hạng, sự kiện – dùng quay cao cấp và mua ngoại trang.' },
   { page: 'shop', sel: '.summonbar', t: '🎡 Vòng Quay Định Mệnh', d: 'Nơi triệu hồi bóng mới: 1 🎫 Vé (100 Vàng) hoặc 160 ⭐ mỗi lượt. Quay 60 lượt chưa ra bậc S thì lượt sau chắc chắn ra S. Bạn đã có sẵn vài Vé để thử!' },
   { page: 'shop', sel: '.shoptabs', t: '🛒 Cửa Hàng', d: 'Ngoại Trang (vệt di chuyển, hiệu ứng va chạm…), Chợ Mảnh (mua mảnh bóng cụ thể mỗi ngày), Bổ Trợ Chiến Thuật, Nâng Cấp & Tài Nguyên (Vé, Lõi, Đá).' },
-  { page: 'collection', sel: '[data-nav="collection"]', t: '🌟 Bộ Sưu Tập & Nâng Sao', d: 'Bấm vào một quả bóng để xem kỹ năng và Nâng Sao (1★–5★) bằng mảnh + Lõi + Đá. Bóng bậc thấp tăng nhiều % hơn nên bóng bạn thích nâng cao sao vẫn đánh được bóng mạnh ít sao; cùng số sao thì bậc S vẫn mạnh nhất.' },
+  { page: 'collection', sel: '[data-nav="collection"]', t: '🌟 Bộ Sưu Tập & Nâng Sao', d: 'Bấm vào một quả bóng để xem kỹ năng và Nâng Sao (1★–5★) bằng mảnh + Lõi + Đá + Vàng. Mỗi sao tăng sức mạnh như nhau ở mọi bậc; bậc càng cao nâng càng tốn tài nguyên. Bóng bạn thích nâng cao sao vẫn đánh được bóng mạnh ít sao.' },
   { page: 'battle', sel: '[data-nav="battle"]', t: '🏆 Phòng Đấu', d: 'Đấu Xếp Hạng: loạt Bo3, mỗi ván chọn 1 trong 4 bóng cùng bậc của bạn – thắng loạt +RP và +100 Vàng. Tạo phòng mời bạn bè, hoặc Hỗn Chiến 6 người.' },
   { page: 'home', sel: '#hdrProfile', t: '☁ Hồ Sơ & Lưu Tiến Độ', d: 'Đăng nhập để lưu tiến độ trên mọi thiết bị, kết bạn và chơi Xếp Hạng. Xem lại hướng dẫn bất cứ lúc nào trong ⚙ Cài đặt.' },
   { t: '🎉 Sẵn sàng chiến đấu!', d: 'Hãy đánh trận đầu tiên để nhận Vàng và mở khoá nhiệm vụ đầu tiên.', final: true },
@@ -10327,7 +10332,7 @@ function shopTacHtml() {
 function shopResHtml() {
   ecoInit();
   return `<div class="shsec"><h4>Nâng cấp & tài nguyên</h4><div class="shgrid">${RES_SHOP.filter((x) => ['ticket', 'core', 'stone'].includes(x.id)).map(resCard).join('')}</div>
-    <div class="hint" style="text-align:left">🌟 <b>Nâng sao bóng</b> (1★–5★): vào Bộ sưu tập → chọn bóng → Nâng sao. Cần mảnh của bóng + Lõi + Đá. Bóng bậc thấp tăng nhiều % hơn (D +30% · C +27% · B +24% · A +21% · S +18% ở 5★) nhưng cùng số sao thì bậc S vẫn mạnh nhất, có tác dụng ở mọi chế độ.</div></div>
+    <div class="hint" style="text-align:left">🌟 <b>Nâng sao bóng</b> (1★–5★): vào Bộ sưu tập → chọn bóng → Nâng sao. Cần mảnh của bóng + Lõi + Đá. Mỗi sao tăng như nhau ở mọi bậc (+24% máu & sức mạnh ở 5★) – bậc càng cao nâng càng tốn mảnh, Lõi, Đá, Vàng, có tác dụng ở mọi chế độ.</div></div>
     <div class="shsec"><h4>Gói tuần giới hạn</h4><div class="shgrid">${BUNDLES.filter((b) => b.id !== 'b_tac').map(bundleCard).join('')}</div></div>`;
 }
 function shopTopHtml() {

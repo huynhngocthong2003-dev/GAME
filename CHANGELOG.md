@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Nâng sao: sức mạnh đều nhau, bậc cao tốn hơn
+- Mỗi sao tăng **như nhau ở mọi bậc**: 5★ = +24% máu & sức mạnh; 3★ +8% (Vượt Cấp lên bóng bậc cao hơn · bóng S: Uy Áp lên mọi đối thủ); 4★ kỹ năng +15%; 5★ hồi chiêu −10% + thưởng riêng bậc (D giáp ảo · C lực nảy · B kỹ năng lâu hơn · A va chạm +8% · S Hào Quang Tiến Hoá).
+- **Bậc càng cao nâng càng tốn** (tổng lên 5★): D 120 mảnh · 10 Lõi · 20 Đá · 1.000 Vàng → C 160 · 15 · 30 · 1.500 → B 210 · 20 · 40 · 2.500 → A 260 · 30 · 60 · 4.000 → S 320 · 40 · 80 · 6.000.
+- Mô phỏng 1v1: cùng 5★ bậc S thắng A 92%; D 5★ thắng S 1★ 53%, A 5★ thắng S 1★ 92%.
+
 ## Đấu Trường – Nâng Sao 1★–5★ & Hướng dẫn người mới
 - **Nâng Sao** (mọi chế độ, kể cả Xếp Hạng): mảnh của bóng + Lõi + Đá. Mảnh mỗi bước: D 10/20/35/55 · C 15/30/45/70 · B 20/40/60/90 · A 25/50/75/110 · S 30/60/90/140. Lõi/Đá bước k: k Lõi + 2k Đá.
 - Tăng máu & sức mạnh ở 5★: D +30% · C +27% · B +24% · A +21% · S +18% (bù đắp phẩm chất có giới hạn để **cùng số sao thì bậc S vẫn mạnh nhất**).
