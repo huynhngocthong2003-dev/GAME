@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Đổi tên Slime
+- "Slime Xanh Biển Nhạt" đổi tên thành **Ma Vương Slime Lam** (giữ nguyên ID `aquaslime`, người chơi đã sở hữu vẫn giữ bóng).
+
 ## Đấu Trường – Slime: dây linh khí nối bóng triệu hồi
 - Bóng do Slime Xanh Biển Nhạt triệu hồi luôn cùng phe (đã kiểm tra 18 trận 1v1/FFA/2v2: không gây sát thương lên slime).
 - Thêm dây linh khí nét đứt màu xanh nối slime với bóng triệu hồi và vòng sáng quanh bóng triệu hồi để dễ nhận biết cùng phe.
