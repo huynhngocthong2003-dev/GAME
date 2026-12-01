@@ -1,5 +1,21 @@
 # Changelog
 
+## Đấu Trường – loạt 3 ván mọi chế độ, cuộn Nhiệm vụ, cân bằng Slime, mời lại bạn bè (2026-12-01)
+- **Loạt 3 ván ở mọi chế độ.** Chơi Ngay với máy, Phòng Chờ đấu máy (1v1 / 2v2 / 4v4 / Hỗn Chiến) và Hỗn Chiến phòng bạn bè: bốc 3 bậc, mỗi ván chọn 1 trong 4 bóng cùng bậc.
+  - Đấu đội: thắng 2 ván là thắng loạt.
+  - Hỗn Chiến: đấu tối đa 3 ván, ai thắng nhiều ván nhất thắng loạt. Bằng số ván thắng thì người thắng ván gần nhất trong số đó thắng.
+  - Đấu với máy: mỗi ván đều nhận Vàng như một trận thường.
+- **Màn VS nhiều bóng** (4v4, Hỗn Chiến): xếp lưới 2 cột để vừa màn hình điện thoại.
+- **Nhiệm vụ:** danh sách cuộn dọc có thanh cuộn và gợi ý "⬇ Lướt xuống". Vị trí cuộn được giữ nguyên sau khi nhận thưởng; mỗi dòng nhiệm vụ gọn hơn.
+- **Cân bằng Slime.**
+  - Vua Slime: máu 180 → 170, sát thương 11 → 10, slime con lớn lại sau 5 giây (trước 4 giây).
+  - Khắc chế của bóng triệu hồi của Ma Vương Slime Lam lên Vua Slime:
+    - Lửa: sát thương ×1,5 → ×1,1, chỉ chặn tách đôi 30% số đòn (trước chặn mọi đòn).
+    - Bóng tối: ×2,3 → ×1,4, Nuốt Hồn từ slime đời 5 (trước đời 3).
+    - Thánh quang: ×2 → ×1,25, chặn lớn lại 1,5 giây, tia lan chỉ trúng 2 slime gần nhất với 4 sát thương.
+  - Mô phỏng 1v1: Ma Vương thắng Vua Slime 85% → 70%; Vua Slime thắng các bóng S khác trung bình 75% → 61%.
+- **Mời bạn bè:** sau 10 giây bạn bè chưa vào phòng thì lời mời tự huỷ và nút đổi thành "📨 Mời lại". Mời lại thì bạn bè nhận thông báo lần nữa.
+
 ## Đấu Trường – chủ phòng thoát vẫn đấu tiếp, vào lại phòng, sửa lỗi ghép lại ra trận cũ (2026-12-01)
 - Sửa lỗi: đấu xong loạt (Xếp Hạng Đôi / phòng bạn bè), về Phòng Chờ rồi ghép lại thì bị tiếp tục loạt cũ (vào thẳng "Ván 2/3"). Giờ về Phòng Chờ luôn bắt đầu loạt mới từ ván 1.
 - Chủ phòng thoát giữa chừng: sau khoảng 3 giây, người chơi còn lại có mã nhỏ nhất tự lên làm chủ phòng mới. Trận và loạt đấu tiếp tục bình thường; nếu đang chọn bóng thì mọi người chọn lại.

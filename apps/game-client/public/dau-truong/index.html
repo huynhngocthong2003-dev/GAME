@@ -1156,7 +1156,9 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   #wheelModal .slottitle { margin: 0 44px; }
   /* nhiệm vụ / sự kiện trong bảng bật lên: tên + tiến độ 1 hàng, nút nhận bên dưới */
   .infosheet .quest { grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; text-align: left; }
-  .infosheet .quest > .btn, .infosheet .quest > .st { grid-column: 1 / -1; justify-self: end; }
+  .infosheet .quest > .btn, .infosheet .quest > .st { grid-column: 2; justify-self: end; }
+  .infosheet .quest .qn { grid-row: 1 / span 2; align-self: center; }
+  .infosheet .quest .qv { justify-self: end; }
   /* Hồ sơ: ảnh đại diện (kèm khung) vừa đúng ô */
   .avatarwrap .avaw { width: 100% !important; height: 100% !important; --sz: 84px; }
   .avatarwrap .avaw img { width: 100% !important; height: 100% !important; }
@@ -1184,6 +1186,21 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .swapask[hidden] { display: none; }
   .swapask .swapcard { background: #1e1b4b; border: 2px solid #a78bfa; border-radius: 14px; padding: 12px 16px; color: #fff; box-shadow: 0 8px 30px #0008; text-align: center; max-width: 92vw; }
   .swapask .row { justify-content: center; gap: 8px; margin-top: 8px; }
+  /* Nhiệm vụ: danh sách cuộn dọc có thanh cuộn */
+  .qscroll { max-height: min(60vh, 560px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 6px; margin-top: 6px; scrollbar-width: thin; scrollbar-color: #f5c542 rgba(255,255,255,.08); }
+  .qscroll::-webkit-scrollbar { width: 8px; }
+  .qscroll::-webkit-scrollbar-track { background: rgba(255,255,255,.08); border-radius: 8px; }
+  .qscroll::-webkit-scrollbar-thumb { background: linear-gradient(#fde68a, #f59e0b); border-radius: 8px; }
+  .qmore { text-align: center; font-size: 12px; color: #fde68a; padding: 6px 0 0; animation: qbob 1.2s ease-in-out infinite; }
+  .qmore[hidden] { display: none; }
+  @keyframes qbob { 50% { transform: translateY(3px); } }
+  /* Màn VS nhiều bóng (4v4, Hỗn Chiến): xếp lưới 2 cột cho vừa màn hình điện thoại */
+  .vsrow.many .vsside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; align-content: center; }
+  .vsrow.many .vsside .vslb { grid-column: 1 / -1; text-align: center; }
+  .vsrow.many .vsside:not(:has(.vsorb:nth-child(3))) { grid-template-columns: 1fr; }
+  .vsrow.many .vsorb img { width: min(13vw, 64px); height: min(13vw, 64px); }
+  .vsrow.many .vsnm { font-size: 11px; }
+  .vsrow.many .vsorb .cstar { display: none; }
 </style>
 </head>
 <body>
@@ -1235,7 +1252,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
       <div class="slots lobbyslots" id="slots"></div>
       <div id="tierInfo"></div>
       <div class="hint" id="netStatus" style="margin-top:8px"></div>
-      <div class="hint" style="margin-top:4px">Chơi với máy: bấm ô của bạn để chọn bóng, máy ngẫu nhiên cùng bậc · Phòng bạn bè: bóng ngẫu nhiên cùng bậc, chỉ cần ✅ Sẵn sàng · ô trống: ＋ Mời / 🤖 Thêm máy · ✕ bỏ máy.</div>
+      <div class="hint" style="margin-top:4px">Loạt 3 ván: mỗi ván bốc 1 bậc, ai cũng chọn 1 trong 4 bóng cùng bậc (đấu máy &amp; phòng bạn bè), chỉ cần ✅ Sẵn sàng · ô trống: ＋ Mời / 🤖 Thêm máy · ✕ bỏ máy.</div>
     </div>
 
     <div class="startrow">
@@ -2445,7 +2462,7 @@ const ROSTER = [
   },
   {
     id: 'slimeking', tier: 'S', toon: true, power: true, name: 'Vua Slime Phân Tách', inspire: 'Slime (hoạt hình)', glyph: '◕', color: '#34d399', color2: '#065f46',
-    hp: 180, atk: 11, spd: 240, cd: 5.5, ult: 'Phân Tách Vô Tận',
+    hp: 170, atk: 10, spd: 240, cd: 5.5, ult: 'Phân Tách Vô Tận',
     splitOnHit: true, regrow: true, ffaHpMul: 1.1,
     drawFx(o) { // vòng đếm ngược lớn lại
       if (!o.gen || !o.growAt) return;
@@ -2455,7 +2472,7 @@ const ROSTER = [
       if (p > 0.75) { ctx.globalAlpha = (p - 0.75) * 2; ctx.fillStyle = '#6ee7b7'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 6 + Math.sin(G.time * 30) * 3, 0, TAU); ctx.fill(); }
       ctx.restore();
     },
-    skill: '<b>Phân Tách Vô Tận</b>: mỗi lần nhận sát thương, slime <b>tách làm đôi</b> – mỗi nửa mang <b>một nửa số máu</b> hiện có, nhỏ lại và văng ra hai phía; mỗi slime con bị đánh lại tách đôi tiếp… liên tục <b>không giới hạn số đời</b>, cho tới khi không thể tách nữa (slime còn dưới 8 máu). Trong <b>Hỗn Chiến</b>: máu ban đầu ×1,1. Slime con nào <b>sống sót 4 giây</b> không bị giết sẽ <b>lớn lên 1 bậc</b> (lùi 1 lần tách: máu tối đa ×2, hồi đầy máu của bậc đó, to hơn 1 nấc); sống sót tiếp qua từng bậc mới <b>trở lại thành Vua Slime</b> – <b>không giới hạn số lần</b> (tối đa 12 slime cùng lúc trên sân). Mỗi slime con <b>giữ nguyên sát thương</b> của bản thể → mỗi lần tách, <b>tổng sát thương cả bầy nhân đôi</b>.',
+    skill: '<b>Phân Tách Vô Tận</b>: mỗi lần nhận sát thương, slime <b>tách làm đôi</b> – mỗi nửa mang <b>một nửa số máu</b> hiện có, nhỏ lại và văng ra hai phía; mỗi slime con bị đánh lại tách đôi tiếp… liên tục <b>không giới hạn số đời</b>, cho tới khi không thể tách nữa (slime còn dưới 8 máu). Trong <b>Hỗn Chiến</b>: máu ban đầu ×1,1. Slime con nào <b>sống sót 5 giây</b> không bị giết sẽ <b>lớn lên 1 bậc</b> (lùi 1 lần tách: máu tối đa ×2, hồi đầy máu của bậc đó, to hơn 1 nấc); sống sót tiếp qua từng bậc mới <b>trở lại thành Vua Slime</b> – <b>không giới hạn số lần</b> (tối đa 12 slime cùng lúc trên sân). Mỗi slime con <b>giữ nguyên sát thương</b> của bản thể → mỗi lần tách, <b>tổng sát thương cả bầy nhân đôi</b>.',
     cast() { /* không còn chiêu bắn từ xa – sức mạnh nằm ở tách đôi & lớn lại */ },
   },
   // ===== CẤP A =====
@@ -5025,9 +5042,9 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (src && G.time < (src.weakUntil || 0)) dmg *= 0.8;  // bị Lãnh Địa Hắc Ám làm suy yếu       // bị Mê Hồn (Cửu Vĩ Hồ Tiên)
   // Khắc chế Vua Slime (bóng do Ma Vương Slime Lam triệu hồi): lửa thiêu không cho tách, bóng tối nuốt mảnh nhỏ, thánh quang phong ấn lớn lại
   const sc = src && src !== t && t.def.splitOnHit && !opts.reflected ? src.def.slimeCounter : null;
-  if (sc === 'burn') dmg *= 1.5;
-  else if (sc === 'reap' && t.gen) dmg *= 2.3;
-  else if (sc === 'seal') dmg *= 2;
+  if (sc === 'burn') dmg *= 1.1;
+  else if (sc === 'reap' && t.gen) dmg *= 1.4;
+  else if (sc === 'seal') dmg *= 1.25;
   // Cộng hưởng cặp kiếm sĩ: Hắc Ảnh +10% sát thương · cả cặp nhận ít hơn 5%
   if (src && src !== t && src.def.id === 'darkblade' && bladePair(src)) dmg *= 1.1;
   if (BLADE_PAIR[t.def.id] && bladePair(t)) dmg *= 0.95;
@@ -5059,16 +5076,17 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   }
   if (t.hp <= 0.001 && t.def.onLethal && t.def.onLethal(t, src)) return dmg;
   if (t.hp <= 0.001 && t.teamRevive && NET.role !== 'client' && teamReviveCheck(t)) return dmg; // Bình Hồi Sinh Đội
-  if (sc === 'reap' && (t.gen || 0) >= 3 && t.hp > 0.001) { t.hp = 0; floatText(t.x, t.y - t.r - 16, 'NUỐT HỒN!', '#c084fc', 17); burst(t.x, t.y, '#7c3aed', 16, 220); }
+  if (sc === 'reap' && (t.gen || 0) >= 5 && t.hp > 0.001) { t.hp = 0; floatText(t.x, t.y - t.r - 16, 'NUỐT HỒN!', '#c084fc', 17); burst(t.x, t.y, '#7c3aed', 16, 220); }
   if (sc === 'seal') {
-    t.purgeUntil = G.time + PURGE_SEC;
-    // Thánh quang lan toả: hạ 1 slime → tia sáng đánh mọi slime cùng đàn trong 300px (không lan tiếp)
-    if (t.hp <= 0.001 && !opts.chain) for (const e of slimeFamily(t)) if (e !== t && Math.hypot(e.x - t.x, e.y - t.y) < 300) {
-      boltFx(t.x, t.y, e.x, e.y, '#fde68a'); dealDamage(e, 10, src, 'skill', { chain: true });
+    t.purgeUntil = Math.max(t.purgeUntil || 0, G.time + 1.5);
+    // Thánh quang lan toả: hạ 1 slime → tia sáng đánh 2 slime cùng đàn gần nhất trong 260px (không lan tiếp)
+    if (t.hp <= 0.001 && !opts.chain) for (const e of slimeFamily(t).filter((e) => e !== t && Math.hypot(e.x - t.x, e.y - t.y) < 260).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)).slice(0, 2)) {
+      boltFx(t.x, t.y, e.x, e.y, '#fde68a'); dealDamage(e, 4, src, 'skill', { chain: true });
     }
   }
-  if (sc === 'burn' && t.hp > 0.001 && Math.random() < 0.15) floatText(t.x, t.y - t.r - 16, 'THIÊU KÍN – KHÔNG TÁCH!', '#fb923c', 15);
-  if (t.def.splitOnHit && sc !== 'burn' && t.hp > 0.001 && NET.role !== 'client') splitSlime(t);
+  const burnBlock = sc === 'burn' && Math.random() < 0.3; // lửa thiêu: 30% đòn không cho tách (chủ phòng quyết định tách)
+  if (burnBlock && t.hp > 0.001 && Math.random() < 0.3) floatText(t.x, t.y - t.r - 16, 'THIÊU KÍN – KHÔNG TÁCH!', '#fb923c', 15);
+  if (t.def.splitOnHit && !(sc === 'burn' && burnBlock) && t.hp > 0.001 && NET.role !== 'client') splitSlime(t);
   if (src && src.def.purges && src !== t) t.purgeUntil = G.time + PURGE_SEC; // Ấn Thanh Tẩy (gắn sau khi tách)
   if (t.hp <= 0.001 && src && src.def.id === 'darkblade' && !opts.chain && bladePair(src)) { // nổ lan khi hạ địch
     for (const e of enemiesInRange(src, t.x, t.y, 90)) if (e !== t) dealDamage(e, 8, src, 'skill', { chain: true });
@@ -5197,7 +5215,7 @@ function addField(f) { if (f.owner && f.owner.fxDur > 1 && f.until > G.time) f.u
 // không giới hạn số đời: tách tới khi không thể tách (còn dưới SLIME_MIN_HP máu)
 const SLIME_MIN_HP = 8, SLIME_MIN_R = 9;
 /** Thời gian sống sót để lớn lại: 4 giây ở mọi chế độ. */
-const slimeRegrow = () => 4;
+const slimeRegrow = () => 5;
 const SLIME_CAP = 12, SLIME_REGROW_MAX = Infinity; // giây sống sót để lớn lại · số slime tối đa cùng lúc (giới hạn kỹ thuật cho máy yếu) · lớn lại không giới hạn
 const slimeFamily = (t) => G.orbs.filter((x) => x.alive && (x.family || x) === (t.family || t));
 const canSplitSlime = (t) => t.hp >= (t.def.splitMinHp || SLIME_MIN_HP) && G.time >= (t.splitReady || 0)
@@ -7613,8 +7631,7 @@ function onEnter() {
   if (why) { toast(why); return; }
   if (NET.role === 'client') return;
   if (NET.role === 'host') { hostStartMatch(); return; }
-  showView('arena');
-  startLocal();
+  startPractice();
 }
 
 /** Nút "Về Phòng Chờ" (sau trận / trong đấu trường). */
@@ -7740,8 +7757,49 @@ function previewOrbs() {
 }
 
 /** Chơi với máy: dàn trận và cho người chơi chọn hướng. */
+// ----- ĐẤU VỚI MÁY = LOẠT 3 VÁN: bốc 3 bậc, mỗi ván chọn 1 trong 4 bóng cùng bậc (Chơi Ngay, Phòng Chờ 1v1 / 2v2 / 4v4 / Hỗn Chiến) -----
+//   Đội: thắng 2 ván là thắng loạt · Hỗn Chiến: đấu đủ 3 ván (ai thắng 2 ván trước thì thắng sớm), hoà số ván → người thắng ván gần nhất.
+//   Mỗi ván đều nhận Vàng như một trận thường.
+function startPractice() {
+  if (NET.room) return;
+  Sound.ensure();
+  const seats = UI.kinds.map((k, i) => (k === 'empty' && MODES[G.mode].minStart ? -1 : i)).filter((i) => i >= 0);
+  if (UI.kinds.some((k, i) => k === 'empty' && seats.includes(i))) { toast('Còn ô trống – bấm 🤖 Thêm máy.'); return; }
+  const nTeams = MODES[G.mode].teams ? 2 : seats.length;
+  const b = rankSeriesNew(seats.length, nTeams, false, seats.map((i) => (UI.kinds[i] === 'me' ? unlockedIds() : null)), true);
+  b.practice = 1; b.seats = seats;
+  RANK.series = b;
+  UI.mePicked = true; UI.meReady = true;
+  $('victory').classList.remove('show');
+  showView('arena');
+  practiceRound();
+}
+function practiceRound() {
+  const b = RANK.series;
+  if (!b || !b.practice || NET.room) return;
+  $('victory').classList.remove('show');
+  showView('arena');
+  const me = b.seats.findIndex((si) => UI.kinds[si] === 'me');
+  const draft = () => openDraft(b, Math.max(0, me), (id) => {
+    b.opts[b.r].forEach((o, k) => { b.balls[b.r][k] = k === me ? id : o[Math.floor(Math.random() * o.length)]; });
+    setTimeout(() => { closeDraft(); startPracticeRound(); }, 500);
+  });
+  if (b.r === 0) rankReveal(b, draft); else draft();
+}
+function startPracticeRound() {
+  const b = RANK.series;
+  if (!b || !b.practice || NET.room) return;
+  Sound.ensure();
+  b.seats.forEach((si, k) => { UI.slots[si] = b.balls[b.r][k]; });
+  $('victory').classList.remove('show');
+  showView('arena');
+  startLocal(true);
+  G.practiceSid = b.sid;
+  G.countEnd += VS_MS; showVs(b);
+}
 function startLocal(anyBall = false) {
   Sound.ensure();
+  G.practiceSid = 0;
   if (UI.arenaRandom && !NET.room) { G.arena = randomArena(); toast('🗺 Bản đồ: <b>' + arenaLabel(G.arena) + '</b>'); }
   const bad = anyBall ? [] : localMine().filter((i) => !isUnlocked(UI.slots[i]));
   if (bad.length) { toast('🔒 Quả bóng của bạn chưa mở khóa.'); return; }
@@ -7811,7 +7869,7 @@ function onStart() {
   if (G.phase === 'run' && G.paused && !G.koDone) { togglePause(); return; }
   if (NET.role === 'client') return;
   if (NET.role === 'host') { hostStartMatch(); return; }
-  startLocal();
+  startPractice();
 }
 
 /** Đấu lại ngay (trong đấu trường, không cần về sảnh). */
@@ -7819,13 +7877,8 @@ function onRestart() {
   if (NET.role === 'client') { toast('Chỉ chủ phòng bắt đầu ván mới.'); return; }
   if (NET.role === 'host') { hostStartMatch(true); return; }
   // đấu lại với máy: đổi sang máy khác cùng bậc, không lặp lại bóng đã gặp
-  if (!isRankedMatch()) {
-    UI.faced = UI.faced || new Set();
-    UI.kinds.forEach((k, i) => { if (k === 'bot') UI.faced.add(UI.slots[i]); });
-    rerollBots();
-    renderSlots();
-  }
-  startLocal();
+  if (isRankedMatch()) { startLocal(); return; }
+  startPractice();
 }
 
 function syncButtons() {
@@ -7889,8 +7942,7 @@ function startBlocker() {
   const minS = MODES[G.mode].minStart;
   if (minS) { if (UI.kinds.length - emp < minS) return `Hỗn Chiến cần ít nhất ${minS} người chơi hoặc máy – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`; }
   else if (emp) return `Còn ${emp} ô trống – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`;
-  if (!UI.mePicked) return 'Hãy chọn quả bóng của bạn ở danh sách bên phải.';
-  if (!UI.meReady) return 'Bấm ✅ Sẵn sàng khi đã chọn xong.';
+  if (!UI.meReady) return 'Bấm ✅ Sẵn sàng – loạt 3 ván: mỗi ván bốc 1 bậc, bạn chọn 1 trong 4 bóng.';
   return '';
 }
 
@@ -8096,9 +8148,27 @@ function showRoundResult(b, w) {
     if (!RANK.series || RANK.series.sid !== sid || !activeSeries()) return;
     el.classList.remove('show');
     if (isRankedMatch() && RANK.cur && RANK.cur.bot && !RANK.cur.netDuo) rankedBotRound();
+    else if (b.practice && !NET.room) practiceRound();
     else if (NET.role === 'host' && NET.lob) { NET.series = { ...b, w: [...b.w], res: [...(b.res || [])] }; hostStartMatch(true); }
     // người vào phòng: chờ chủ phòng gửi ván mới
   }, 1000);
+}
+/** Thưởng vàng + nhiệm vụ của một trận (mỗi trận 1 lần). */
+function grantReward() {
+  if (G.rewarded) return null;
+  G.rewarded = true;
+  const rw = computeReward();
+  if (rw) {
+    Save.matches++; if (rw.won) Save.wins++;
+    pushHistory(rw);
+    questProgress('matches');
+    if (rw.won) { questProgress('wins'); if (G.mine.some((i) => ['C', 'D'].includes(G.orbs[i].def.tier))) questProgress('lowWins'); }
+    if (NET.room) questProgress('online');
+    if (rw.won && G.mode === 'ffa') questProgress('ffaWins');
+    addGold(rw.gold);
+    Sound.play('coin');
+  }
+  return rw;
 }
 function showVictory() {
   const w = G.winner;
@@ -8119,34 +8189,23 @@ function showVictory() {
     const wi = G.winTeam != null ? G.winTeam : (w.family || w).team;
     b.w[wi]++;
     b.res = [...(b.res || [])]; b.res[b.r] = wi;
-    if (!seriesDone(b) && b.r < b.tiers.length - 1) { showRoundResult(b, w); return; }
+    if (!seriesDone(b) && b.r < b.tiers.length - 1) {
+      if (b.practice) { const rw = grantReward(); if (rw) setTimeout(() => toast(`💰 Ván ${b.r}: <b>+${rw.gold} Vàng</b>`), 600); }
+      showRoundResult(b, w); return;
+    }
   }
   const d = w.def, t = TIERS[d.tier], m = MODES[G.mode];
   // thưởng vàng (một lần mỗi trận)
-  let rw = null;
-  if (!G.rewarded) {
-    G.rewarded = true;
-    rw = computeReward();
-    if (rw) {
-      Save.matches++; if (rw.won) Save.wins++;
-      pushHistory(rw);
-      questProgress('matches');
-      if (rw.won) { questProgress('wins'); if (G.mine.some((i) => ['C', 'D'].includes(G.orbs[i].def.tier))) questProgress('lowWins'); }
-      if (NET.room) questProgress('online');
-      if (rw.won && G.mode === 'ffa') questProgress('ffaWins');
-      addGold(rw.gold);
-      Sound.play('coin');
-    }
-  }
+  const rw = grantReward();
   let title = m.teams ? `🏆 ${TEAM[G.winTeam].name.toUpperCase()} CHIẾN THẮNG 🏆` : '👑 Vinh Danh Người Chiến Thắng 👑';
   const bo = activeSeries() && !RANK.series.single ? RANK.series : null;
   if (activeSeries() && !G.seriesQuest) {
     G.seriesQuest = true;
-    const sr = RANK.series, me = myTeamNow(), won = sr.w[me] >= Math.max(...sr.w);
+    const sr = RANK.series, me = myTeamNow(), won = seriesWinner(sr) === me;
     if (isRankedMatch()) { questProgress('rankPlays'); if (won) questProgress('rankWins'); }
     else if (sr.friend) questProgress('friendPlays');
   }
-  if (bo) { const me = myTeamNow(), nm = RANK.cur && RANK.cur.netDuo && isRankedMatch() ? 'XẾP HẠNG ĐÔI' : bo.friend ? 'LOẠT ĐẤU' : 'LOẠT XẾP HẠNG'; title = bo.w[me] >= Math.max(...bo.w) ? `🏆 BẠN THẮNG ${nm} 🏆` : `💔 BẠN THUA ${nm}`; }
+  if (bo) { const me = myTeamNow(), nm = RANK.cur && RANK.cur.netDuo && isRankedMatch() ? 'XẾP HẠNG ĐÔI' : bo.friend || bo.practice ? 'LOẠT ĐẤU' : 'LOẠT XẾP HẠNG'; title = seriesWinner(bo) === me ? `🏆 BẠN THẮNG ${nm} 🏆` : `💔 BẠN THUA ${nm}`; }
   const rows = [...G.orbs].sort((a, b) => (b === w) - (a === w) || (b.team === G.winTeam) - (a.team === G.winTeam) || b.stats.dmg - a.stats.dmg).map((o) => `
     <tr class="${o === w ? 'win' : ''}">
       <td>${m.teams ? `<i class="dot" style="background:${TEAM[o.team].color}"></i>` : ''}<span class="badge sm ${o.def.tier}">${o.def.tier}</span> ${o.def.name}${o.owner ? ` <small style="color:var(--muted)">(${escapeHtml(o.owner)})</small>` : ''}</td>
@@ -9359,7 +9418,7 @@ function hostSeatsSeries() {
       const ids = pr && pr.presence && Array.isArray(pr.presence.own) ? pr.presence.own.filter((id) => DEF_BY_ID[id]) : [];
       return ids.length ? ids : null;
     });
-    NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked, owned, !lob.ranked);
+    NET.series = rankSeriesNew(seats.length, nTeams, false, owned, !lob.ranked);
     if (!lob.ranked) NET.series.friend = 1;
     if (lob.duo) NET.series.duo = 1;
   }
@@ -9966,7 +10025,7 @@ const strArr = (a) => (Array.isArray(a) ? a.filter(fidOk).slice(0, 40) : []);
 const MODE_KEYS = ['v1', 'v2', 'v4', 'ffa'];
 
 /** Trạng thái kết nối Sảnh Chính (thấy ai đang online, lời mời kết bạn / vào phòng, phòng công khai để ghép trận). */
-const HALL = { room: null, peers: [], lastPres: '', myInv: {}, invAt: {}, seenInv: new Set(), dismissed: new Set(), notices: [], myEmote: null };
+const HALL = { room: null, peers: [], lastPres: '', myInv: {}, invAt: {}, invTimers: {}, seenInv: new Set(), dismissed: new Set(), notices: [], myEmote: null };
 /** Ghép trận ngẫu nhiên. */
 const MM = { searching: false, mode: 'v1', t0: 0, wait: 0, timer: 0, public: false };
 
@@ -10034,7 +10093,7 @@ function hallPresence() {
   for (const f of Object.keys(HALL.myInv)) if (now - (HALL.invAt[f] || 0) > 90000) { delete HALL.myInv[f]; delete HALL.invAt[f]; }
   const p = {
     f: Save.fid, n: myName(), st: Save.status, em: HALL.myEmote, rc: NET.room ? NET.code : '',
-    fr: Save.sent.map((x) => x.f).slice(0, 30), ac: Save.acc.slice(-30), iv: HALL.myInv, pf: myProfileCard(),
+    fr: Save.sent.map((x) => x.f).slice(0, 30), ac: Save.acc.slice(-30), iv: HALL.myInv, ivt: HALL.invAt, pf: myProfileCard(),
   };
   // phòng công khai đang chờ ghép trận
   if (MM.public && NET.role === 'host' && NET.lob && NET.ph === 'lobby') {
@@ -10061,7 +10120,7 @@ function onHallPeers(peers) {
       fr: strArr(pr.fr), ac: strArr(pr.ac), iv: pr.iv && typeof pr.iv === 'object' ? pr.iv : {},
       st: STATUSES[pr.st] ? pr.st : 'ready',
       em: Array.isArray(pr.em) && ALL_EMOTES.includes(pr.em[0]) && Number.isFinite(pr.em[1]) ? pr.em : null,
-      pf: cleanProfile(pr.pf), pub,
+      pf: cleanProfile(pr.pf), pub, ivt: pr.ivt && typeof pr.ivt === 'object' ? pr.ivt : null,
     });
   }
   let changed = false;
@@ -10080,7 +10139,7 @@ function onHallPeers(peers) {
     }
     // lời mời vào phòng từ bạn bè
     const code = p.iv[Save.fid];
-    const key = p.f + ':' + code;
+    const key = p.f + ':' + code + ':' + (p.ivt && Number.isFinite(p.ivt[Save.fid]) ? p.ivt[Save.fid] : '');
     if (fr && roomCodeOk(code) && !HALL.seenInv.has(key)) {
       HALL.seenInv.add(key);
       if (!(NET.room && NET.code === String(code)) && Save.status !== 'busy') pushNotice({ kind: 'room', f: p.f, n: p.n, code: String(code) });
@@ -10143,13 +10202,28 @@ async function inviteFriend(f) {
     await createRoom();
     if (!NET.room) { toast('Không mở được phòng trực tuyến.'); return; }
   }
+  if (HALL.myInv[f] === NET.code && Date.now() - (HALL.invAt[f] || 0) < INVITE_RESET_MS) { toast('Đã mời rồi – chờ bạn bè vào (10 giây)…'); return; }
   HALL.myInv = { ...HALL.myInv, [f]: NET.code };
   HALL.invAt[f] = Date.now();
   hallPresence();
-  const fr = Save.friends.find((x) => x.f === f);
-  toast(`📨 Đã mời <b>${escapeHtml(fr ? fr.n : '#' + f)}</b> vào ${roomLabel()}`);
+  const fr = Save.friends.find((x) => x.f === f), nm = escapeHtml(fr ? fr.n : '#' + f);
+  toast(`📨 Đã mời <b>${nm}</b> vào ${roomLabel()}`);
   renderInviteFriends();
+  // 10 giây bạn bè chưa vào phòng → huỷ lời mời, nút trở lại "Mời lại" để gửi lần nữa
+  clearTimeout(HALL.invTimers[f]);
+  HALL.invTimers[f] = setTimeout(() => {
+    delete HALL.invTimers[f];
+    if (HALL.myInv[f] == null) return;
+    const inRoom = !!(NET.lob && NET.lob.seats.some((s) => s.p && s.f === f));
+    delete HALL.myInv[f]; delete HALL.invAt[f];
+    HALL.reinv = { ...(HALL.reinv || {}), [f]: 1 };
+    hallPresence();
+    if (!inRoom && NET.room) toast(`⌛ <b>${nm}</b> chưa vào phòng – có thể bấm <b>📨 Mời lại</b>.`);
+    if ($('inviteFriends')) renderInviteFriends();
+    if (UI.view === 'hall' && UI.page === 'friends') renderPage();
+  }, INVITE_RESET_MS);
 }
+const INVITE_RESET_MS = 10000;
 
 async function joinFriendRoom(code) {
   if (NET.room && NET.code === String(code)) { enterLobby(); return; }
@@ -10708,9 +10782,20 @@ function infoModal(id, title, html) {
 }
 function openQuests() {
   const p = UI.qtab || 'daily';
-  infoModal('questModal', `${ic('quest')} Nhiệm vụ`, `<div id="questBox"><div class="hint" style="text-align:left">Làm mới sau <b id="resetIn">${resetCountdown(p)}</b></div>
+  // giữ vị trí cuộn khi vẽ lại cùng tab (vd vừa bấm Nhận thưởng)
+  const old = $('questScroll'), keep = old && old.dataset.tab === p ? old.scrollTop : 0;
+  const el = infoModal('questModal', `${ic('quest')} Nhiệm vụ`, `<div id="questBox"><div class="hint" style="text-align:left">Làm mới sau <b id="resetIn">${resetCountdown(p)}</b></div>
     <div class="tabs qtabs">${Object.entries(PERIODS).map(([k, v]) => { const n = questsReadyIn(k); return `<button data-qtab="${k}" class="${p === k ? 'on' : ''}">${v.icon} ${v.label}${n ? `<span class="nbadge">${n}</span>` : ''}</button>`; }).join('')}</div>
-    <div class="fitbox qfit" data-fitkey="${p}">${p === 'daily' ? newbieHint() : ''}${questListHtml()}</div></div>`);
+    <div class="qscroll" id="questScroll" data-tab="${p}">${p === 'daily' ? newbieHint() : ''}${questListHtml()}</div>
+    <div class="qmore" id="questMore" hidden>⬇ Lướt xuống để xem thêm nhiệm vụ</div></div>`);
+  const sc = $('questScroll'), more = $('questMore');
+  if (sc) {
+    sc.scrollTop = keep;
+    const upd = () => { if (more) more.hidden = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 8; };
+    sc.addEventListener('scroll', upd, { passive: true });
+    requestAnimationFrame(upd);
+  }
+  return el;
 }
 function openEventModal() { infoModal('eventModal', `${ic('gift')} Sự kiện`, `<div class="fitbox">${eventBoxHtml()}</div>`); }
 /** Đang mở bảng Nhiệm vụ / Sự kiện → vẽ lại sau khi nhận thưởng. */
@@ -10804,12 +10889,8 @@ function quickBot(mode) {
   if (!isUnlocked(UI.myBall)) UI.myBall = unlockedIds()[0];
   UI.slots[me] = UI.myBall;
   UI.kinds.forEach((k, i) => { if (k === 'empty') UI.kinds[i] = 'bot'; });
-  rerollBots();
-  UI.mePicked = false; UI.meReady = false;
-  UI.filter = 'all';
-  openPicker(me);
-  UI.quick = mode;
-  $('pickReady').hidden = false; pickHint();
+  UI.quick = '';
+  startPractice();
 }
 /** Bấm Sẵn sàng ở bảng chọn bóng (Chơi Ngay) → vào trận với máy cùng bậc. */
 function quickReady() {
@@ -10870,7 +10951,7 @@ function friendListHtml(compact) {
   return friends.map((x) => {
     const p = hallPeer(x.f);
     const inv = HALL.myInv[x.f] && NET.room && HALL.myInv[x.f] === NET.code;
-    const acts = (p ? `<button class="btn sm purple" data-fa="inv" data-f="${x.f}">${inv ? '✔ Đã mời' : '📨 Mời'}</button>` : '')
+    const acts = (p ? `<button class="btn sm purple" data-fa="inv" data-f="${x.f}">${inv ? '✔ Đã mời' : HALL.reinv && HALL.reinv[x.f] ? '📨 Mời lại' : '📨 Mời'}</button>` : '')
       + (!compact && p && p.rc && p.rc !== NET.code ? `<button class="btn sm" data-fa="join" data-c="${p.rc}">🚪 Vào cùng</button>` : '')
       + (!compact ? `<button class="btn sm" data-fa="view" data-f="${x.f}">👤</button><button class="btn sm ghost" data-fa="rm" data-f="${x.f}" title="Huỷ kết bạn">Huỷ</button>` : '');
     return friendRow(`${dot(!!p)}<div class="fname"><b>${escapeHtml(x.n)}</b> ${emo(p)}<span class="fcode">#${x.f}</span>${rkChip((p && p.pf) || x.pf)}<div class="fst">${statusOf(p)}</div></div>`, acts);
@@ -12286,10 +12367,18 @@ function rankSeriesNew(nSeats = 2, nTeams = 2, single = false, owned = [], borro
   return { sid: (Math.random() * 2 ** 31) | 0, tiers, opts, balls, r: 0, w: Array(nTeams).fill(0), single: single ? 1 : 0 };
 }
 const seriesDone = (b) => !!b && Math.max(...b.w) >= (b.single ? 1 : RANK_BO_WIN);
+/** Đội thắng cả loạt: nhiều ván thắng nhất; bằng nhau (Hỗn Chiến 1–1–1) → người thắng ván gần nhất trong số đó. */
+function seriesWinner(b) {
+  const m = Math.max(...b.w), tied = b.w.map((v, i) => (v === m ? i : -1)).filter((i) => i >= 0);
+  if (tied.length === 1) return tied[0];
+  const res = b.res || [];
+  for (let k = res.length - 1; k >= 0; k--) if (tied.includes(res[k])) return res[k];
+  return tied[0];
+}
 /** Đội của người chơi trong trận hiện tại. */
 const myTeamNow = () => { const o = G.orbs[G.mine[0]]; return o ? o.team : 0; };
 /** Loạt đang diễn ra (Xếp Hạng hoặc phòng bạn bè). */
-const activeSeries = () => (RANK.series && (isRankedMatch() || (NET.room && RANK.series.friend)) ? RANK.series : null);
+const activeSeries = () => (RANK.series && (isRankedMatch() || (NET.room && RANK.series.friend) || (!NET.room && RANK.series.practice && G.practiceSid === RANK.series.sid)) ? RANK.series : null);
 /** Màn "Chọn bóng ngẫu nhiên" đầu loạt Bo3: 3 quả cầu pha lê quay màu từng quả, dừng đúng màu bậc rồi hiện bóng của ván đó. */
 const REVEAL_MS = 5600;
 const REVEAL_COL = { S: '#ff9b3b', A: '#b46bff', B: '#3b8bff', C: '#2fd06b', D: '#a8b0bd' };
@@ -12298,7 +12387,7 @@ function rankReveal(b, onDone) {
   if (!el) { el = document.createElement('div'); el.id = 'rkReveal'; document.body.appendChild(el); }
   el.innerHTML = `<div class="rvbox">
     <div class="rvtitle">BẬC CỦA TỪNG VÁN</div>
-    <div class="rvsub">${b.single ? 'Mọi người chọn bóng cùng một bậc' : `Loạt Bo3 ${b.duo ? 'Xếp Hạng Đôi' : b.friend ? 'đấu bạn bè' : 'Xếp Hạng'} · thắng 2 ván là thắng loạt`} · mỗi ván chọn 1 trong 4 bóng</div>
+    <div class="rvsub">${b.single ? 'Mọi người chọn bóng cùng một bậc' : `Loạt 3 ván ${b.duo ? 'Xếp Hạng Đôi' : b.friend ? 'đấu bạn bè' : b.practice ? 'đấu với máy' : 'Xếp Hạng'} · ${b.w.length > 2 ? 'Hỗn Chiến: ai thắng nhiều ván nhất thắng loạt' : 'thắng 2 ván là thắng loạt'}`} · mỗi ván chọn 1 trong 4 bóng</div>
     <div class="rvpods${b.single ? ' one' : ''}">${b.tiers.map((t, k) => `<div class="rvpod" data-k="${k}">
       <div class="rvround">${b.single ? 'Trận đấu' : `Ván ${k + 1}`}</div>
       <div class="rvorb"><span class="rvq">?</span></div>
@@ -12401,7 +12490,7 @@ function showVs(b) {
   const mine = G.orbs.filter((o) => o.team === myT), them = G.orbs.filter((o) => o.team !== myT);
   el.innerHTML = `<div class="vsbox">
     <div class="vshead">${b && !b.single ? `VÁN ${b.r + 1}/3 · ` : ''}BẬC ${b ? b.tiers[b.r] : ''}</div>
-    <div class="vsrow"><div class="vsside me"><div class="vslb">ĐỘI BẠN</div>${side(mine)}</div>
+    <div class="vsrow${them.length > 3 || mine.length > 3 ? ' many' : ''}"><div class="vsside me"><div class="vslb">${MODES[G.mode].teams ? 'ĐỘI BẠN' : 'BẠN'}</div>${side(mine)}</div>
     <div class="vsmid">VS</div>
     <div class="vsside them"><div class="vslb">ĐỐI THỦ</div>${side(them)}</div></div></div>`;
   el.classList.add('show');
