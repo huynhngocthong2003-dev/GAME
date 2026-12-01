@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Thưởng vàng Xếp Hạng
+- Kết thúc loạt Bo3 Xếp Hạng (đấu người hoặc máy): **thắng loạt +100 Vàng**, thua loạt +20 Vàng (trước chỉ nhận vàng của ván cuối như trận thường). Ghi rõ trên thẻ Xếp Hạng và thông báo khi tìm thấy đối thủ.
+
 ## Đấu Trường – Đấu hạng với máy dễ thở hơn
 - Sức mạnh máy theo hạng người chơi: Tân Binh 85% · Đồng 90% · Bạc 95% · Vàng 100% · Bạch Kim 102% · Kim Cương 104% · Cao Thủ 106% · Thách Đấu 108% (trước: luôn 100–108%).
 - Thua loạt liên tiếp: máy yếu thêm 5% mỗi loạt (tối đa 15%), thắng 1 loạt thì trở lại bình thường.

@@ -6175,6 +6175,8 @@ const TEAM = [{ name: 'Đội Xanh', color: '#38bdf8' }, { name: 'Đội Đỏ',
 /** Thưởng vàng theo kết quả (Hỗn Chiến theo hạng). */
 const REWARD = { v1: [35, 12], v2: [45, 15], v4: [60, 20], ffa: [55, 25, 10, 10] };
 const UNDERDOG_BONUS = 20, SPIN_COST = 100;
+/** Vàng thưởng khi kết thúc loạt Xếp Hạng (thắng / thua). */
+const RANK_GOLD = { win: 100, loss: 20 };
 /** Quay trùng bóng đã có → hoàn Vàng theo bậc. */
 const DUP_REFUND_BY_TIER = { S: 120, A: 100, B: 80, C: 60, D: 40 };
 const dupRefund = (tier) => DUP_REFUND_BY_TIER[tier] || 40;
@@ -6972,6 +6974,14 @@ function computeReward() {
     won = G.winTeam === myTeam;
     gold = REWARD[G.mode][won ? 0 : 1];
     label = `${won ? 'Thắng' : 'Thua'} ${MODES[G.mode].label}`;
+  }
+  // Xếp Hạng: thưởng theo kết quả cả loạt
+  const sr = activeSeries();
+  if (sr && isRankedMatch()) {
+    const me = myTeamNow();
+    won = sr.w[me] >= Math.max(...sr.w);
+    gold = won ? RANK_GOLD.win : RANK_GOLD.loss;
+    label = won ? 'Thắng loạt Xếp Hạng' : 'Thua loạt Xếp Hạng';
   }
   // Vượt Cấp: bóng của bạn cấp thấp hơn đối thủ mạnh nhất mà vẫn thắng
   let underdog = false;
@@ -9977,7 +9987,7 @@ function rankCardHtml() {
     ${s.block ? `<div class="warn">🔒 ${escapeHtml(s.block)}</div>` : ''}
     ${HALL.room ? '' : '<div class="hint">⚠ Cần kết nối máy chủ trực tuyến.</div>'}
     <div class="row">${btn}<button class="btn sm" data-rk="board">📊 Bảng xếp hạng</button><button class="btn sm" data-rk="hist">📜 Lịch sử</button></div>
-    <div class="fst">1 đấu 1, ghép đối thủ gần trình độ (MMR). Thắng ~+15…35 RP, thua ~−12…25 RP tuỳ chênh lệch trình độ. Hạng càng cao đối thủ càng mạnh.</div>
+    <div class="fst">1 đấu 1, ghép đối thủ gần trình độ (MMR). Thắng ~+15…35 RP, thua ~−12…25 RP tuỳ chênh lệch trình độ. Hạng càng cao đối thủ càng mạnh. 💰 Thắng loạt <b>+${RANK_GOLD.win} Vàng</b>, thua loạt +${RANK_GOLD.loss} Vàng.</div>
   </div>`;
 }
 
@@ -10091,7 +10101,7 @@ async function startRankedBot() {
   RANK.botMul = mul;
   RANK.cur = { id: r.id, bot: true, oppName: r.bot_name || fakeName, opp: '', fids: [], ok: true, reported: false, res: null,
     before: s ? { rp: s.rp, ch: !!s.challenger, plc: s.placement < s.placement_games } : null };
-  toast(`⚔ Đã tìm thấy đối thủ: <b>${escapeHtml(r.bot_name || fakeName)}</b> – loạt 3 ván, thắng 2 ván là thắng!`);
+  toast(`⚔ Đã tìm thấy đối thủ: <b>${escapeHtml(r.bot_name || fakeName)}</b> – loạt 3 ván, thắng 2 ván là thắng! Thắng loạt <b>+${RANK_GOLD.win} Vàng</b>.`);
   rankedBotRound();
 }
 /** Một ván trong loạt Bo3 với máy: 2 bên nhận bóng ngẫu nhiên cùng bậc của ván đó. */
