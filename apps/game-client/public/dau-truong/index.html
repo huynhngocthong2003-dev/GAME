@@ -2892,7 +2892,7 @@ const ROSTER = [
   {
     id: 'aquaslime', tier: 'S', myth: true, power: true, name: 'Ma Vương Slime Lam', inspire: 'Nhân vật chính – Slime cầm kiếm linh khí', glyph: '💧', color: '#7dd3fc', color2: '#0c4a6e',
     hp: 330, atk: 14, spd: 255, cd: 999, ult: 'Kiếm Linh Khí',
-    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (10 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới (Rồng Phượng Hoàng Lửa · Ma Vương Bóng Tối · Hộ Vệ Thánh Quang) chiến đấu cùng (máu bằng 55%). Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,5</b> đến hết trận.',
+    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (10 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới (Rồng Phượng Hoàng Lửa · Ma Vương Bóng Tối · Hộ Vệ Thánh Quang) chiến đấu cùng (máu bằng 35%). Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,5</b> đến hết trận.',
     cast() { /* chưa nuốt sức mạnh: chỉ có Kiếm Linh Khí */ },
     update(o, dt) { aquaUpdate(o, dt); },
     onCollide(o) { aquaSlash(o); },
@@ -3941,7 +3941,7 @@ function aquaUpdate(o, dt) {
     const k = spick(AQUA_SUMMONS), D = DEF_BY_ID[k];
     const a = srand(0, TAU), x = clamp(o.x + Math.cos(a) * (o.r + 50), PAD + 30, W - PAD - 30), y = clamp(o.y + Math.sin(a) * (o.r + 50), PAD + 30, H - PAD - 30);
     const m = makeOrb(D, x, y, G.orbs.length, o.team);
-    Object.assign(m, { summonOf: o, family: o, owner: (o.owner ? o.owner + ' · ' : '') + 'Triệu hồi', baseR: m.baseR * 0.78, r: m.baseR * 0.78, maxHp: Math.round(m.maxHp * 0.55), powMul: o.powMul });
+    Object.assign(m, { summonOf: o, family: o, owner: (o.owner ? o.owner + ' · ' : '') + 'Triệu hồi', baseR: m.baseR * 0.78, r: m.baseR * 0.78, maxHp: Math.round(m.maxHp * 0.35), powMul: o.powMul });
     m.hp = m.maxHp; m.vx = Math.cos(a) * 300; m.vy = Math.sin(a) * 300;
     G.orbs.push(m);
     ringFx(x, y, 70, D.color, 0.6, 8); burst(x, y, D.color, 30, 280);

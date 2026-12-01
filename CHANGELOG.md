@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Giảm máu bóng triệu hồi
+- Bóng do Ma Vương Slime Lam triệu hồi: máu 55% → **35%** máu gốc.
+
 ## Đấu Trường – 3 bóng triệu hồi khắc chế Vua Slime
 - Rồng Phượng Hoàng Lửa – **Thiêu Kín**: đòn lên Vua Slime ×1,5 và slime **không tách đôi**.
 - Ma Vương Bóng Tối – **Nuốt Hồn**: slime con nhận ×2,3 sát thương, mảnh từ đời tách thứ 3 bị nuốt ngay.
