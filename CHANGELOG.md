@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Đấu bạn bè bốc đủ mọi bậc
+- Loạt đấu với bạn bè trước đây chỉ bốc bậc mà mọi người đều có bóng → người mới chỉ có bóng D thì cả 3 ván đều bậc D. Nay bốc ngẫu nhiên 3 bậc khác nhau trong S/A/B/C/D; bậc nào chưa có bóng thì được mượn bóng của bậc đó cho ván ấy. Xếp Hạng giữ nguyên.
+
 ## Đấu Trường – Cấp mật khẩu tạm theo email
 - Trang admin › Người chơi: ô "🔑 Quên mật khẩu – cấp mật khẩu tạm theo email", dùng được cho tài khoản chung với game Câu Cá (kể cả người chưa từng vào Đấu Trường). Máy chủ: hàm `orb_admin_reset_password_email` trong `supabase/dau-truong-mat-khau.sql`.
 

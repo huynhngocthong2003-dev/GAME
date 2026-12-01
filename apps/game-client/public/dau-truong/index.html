@@ -9009,7 +9009,7 @@ function hostSeatsSeries() {
       const ids = pr && pr.presence && Array.isArray(pr.presence.own) ? pr.presence.own.filter((id) => DEF_BY_ID[id]) : [];
       return ids.length ? ids : null;
     });
-    NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked, owned);
+    NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked, owned, !lob.ranked);
     if (!lob.ranked) NET.series.friend = 1;
   }
   return seats;
@@ -11873,12 +11873,13 @@ const RANK_BO_WIN = 2;
 /** Loạt đấu: nSeats ô, nTeams đội (thắng ván tính theo đội); single = chỉ 1 ván (Hỗn Chiến). */
 /** Trọng số bốc bậc ở Hỗn Chiến (phòng trực tuyến): S 5 · A 15 · B 25 · C 25 · D 30. */
 const FFA_TIER_W = { S: 5, A: 15, B: 25, C: 25, D: 30 };
-function rankSeriesNew(nSeats = 2, nTeams = 2, single = false, owned = []) {
+function rankSeriesNew(nSeats = 2, nTeams = 2, single = false, owned = [], borrow = false) {
   // owned[i]: danh sách bóng người chơi ở ô i sở hữu (null = máy, dùng mọi bóng)
   const own = [...Array(nSeats).keys()].map((i) => (owned[i] ? new Set(owned[i]) : null));
   const has = (i, d) => !own[i] || own[i].has(d.id);
   // chỉ chọn bậc mà mọi người chơi đều có bóng (thiếu thì cho lặp bậc)
-  let cand = TIER_ORDER.filter((t) => own.every((o, i) => !o || ROSTER.some((d) => d.tier === t && has(i, d))));
+  // đấu bạn bè (borrow): bốc đủ mọi bậc – bậc nào chưa có bóng thì được mượn bóng của bậc đó cho ván ấy
+  let cand = borrow ? [...TIER_ORDER] : TIER_ORDER.filter((t) => own.every((o, i) => !o || ROSTER.some((d) => d.tier === t && has(i, d))));
   if (!cand.length) cand = [...TIER_ORDER];
   const need = single ? 1 : 3;
   const sh = [...cand].sort(() => Math.random() - 0.5);
