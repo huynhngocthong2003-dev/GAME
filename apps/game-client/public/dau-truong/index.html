@@ -787,6 +787,64 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .accnote { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; font-size: 13px; border-color: rgba(56,189,248,.35); }
   footer { color: var(--muted); font-size: 11px; text-align: center; padding: 0 12px 18px; }
   .skboost { display: inline-block; font-size: 11px; font-weight: 800; color: #fde047; background: rgba(253,224,71,.12); border-radius: 999px; padding: 0 7px; margin-left: 4px; }
+  /* ===== Kinh tế mới: Tinh Tú, Cửa Hàng Trực Tuyến, Vòng Quay Định Mệnh ===== */
+  .starpill { background: linear-gradient(180deg, #312e81, #1e1b4b); border-color: #818cf8; color: #e0e7ff; }
+  #hdrAvatar.framed { border-radius: 50%; }
+  .pity { margin: 6px auto 2px; max-width: 420px; }
+  .pitytop { display: flex; justify-content: space-between; font-size: 13px; color: #e9d5ff; font-weight: 800; }
+  .pity i { display: block; height: 8px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 3px; }
+  .pity em { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, #ff3b3b); border-radius: 6px; transition: width .4s; }
+  .phbox { text-align: left; max-height: 320px; overflow: auto; }
+  .phrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; }
+  .phrow img { border-radius: 50%; }
+  .phrow .phn { margin-left: auto; color: #fde68a; } .phrow small { color: var(--muted); min-width: 78px; text-align: right; }
+  .phrow.S b { color: #ffb15c; } .phrow.A b { color: #d8b4fe; }
+  .shopwrap { display: flex; flex-direction: column; gap: 12px; }
+  .shoptitle { text-align: center; background: linear-gradient(180deg, #fde68a, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .04em; }
+  .shoptitle .btn { -webkit-text-fill-color: initial; color: var(--text, #fff); }
+  .summonbar { display: flex; align-items: center; gap: 12px; background: linear-gradient(100deg, rgba(124,58,237,.35), rgba(245,158,11,.18)); border: 1px solid rgba(250,204,21,.45); box-shadow: 0 0 24px rgba(250,204,21,.15) inset; }
+  .summonbar .smic { font-size: 34px; filter: drop-shadow(0 0 10px #facc15); }
+  .summonbar .smtx { flex: 1; display: flex; flex-direction: column; } .summonbar .smtx b { font-size: 17px; color: #fde68a; } .summonbar .smtx small { color: var(--muted); }
+  .shopbody { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: start; }
+  .shoptabs { display: flex; flex-direction: column; gap: 8px; }
+  .shoptabs button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 12px; border-radius: 14px; font-weight: 900; color: #e9d5ff; cursor: pointer;
+    background: linear-gradient(180deg, rgba(76,29,149,.55), rgba(30,27,75,.85)); border: 1px solid rgba(167,139,250,.45); }
+  .shoptabs button span { font-size: 20px; }
+  .shoptabs button.on { border-color: #facc15; color: #fde68a; box-shadow: 0 0 0 2px rgba(250,204,21,.35), 0 0 18px rgba(250,204,21,.25); background: linear-gradient(180deg, rgba(124,58,237,.8), rgba(49,46,129,.9)); }
+  .shoppane { background: rgba(15,10,40,.55); border: 1px solid rgba(167,139,250,.3); border-radius: 16px; padding: 12px; min-width: 0; }
+  .shsec + .shsec { margin-top: 14px; } .shsec h4 { margin: 0 0 8px; color: #fde68a; font-size: 15px; } .shsec h4 small { color: var(--muted); font-weight: 600; }
+  .shgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .shitem { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; padding: 10px 8px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(49,46,129,.7), rgba(17,12,46,.9)); border: 1px solid rgba(129,140,248,.35); }
+  .shitem.own { border-color: rgba(74,222,128,.5); } .shitem.on { box-shadow: 0 0 0 2px #a855f7, 0 0 16px rgba(168,85,247,.4); }
+  .shitem.shard { border-color: var(--ring); } .shitem.shard img { border-radius: 50%; box-shadow: 0 0 0 3px var(--ring); }
+  .shnm { font-weight: 900; font-size: 13.5px; } .shsub { font-size: 12px; color: var(--muted); }
+  .shico { font-size: 34px; filter: drop-shadow(0 0 8px rgba(147,197,253,.6)); }
+  .shact { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: auto; }
+  .shtag { color: #4ade80; font-weight: 800; }
+  .starbtn { background: linear-gradient(180deg, #6366f1, #4338ca); color: #fff; border-color: #a5b4fc; }
+  .shitem .qbar { width: 90%; }
+  .lockitem { opacity: .6; } .shsec.locked h4 { color: #cbd5e1; }
+  .shopwallet { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 10px; border-radius: 14px; background: rgba(15,10,40,.75); border: 1px solid rgba(250,204,21,.35); font-size: 14px; }
+  .shopwallet span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.06); } .shopwallet b { color: #fde68a; }
+  .cprev { width: 100%; height: 56px; border-radius: 10px; background: radial-gradient(ellipse at 50% 60%, rgba(255,255,255,.08), rgba(0,0,0,.25)); position: relative; overflow: hidden; display: grid; place-items: center; }
+  .cprev.trail i { position: absolute; left: 6%; right: 32%; top: 44%; height: 12px; border-radius: 8px; background: var(--g); filter: blur(1px); }
+  .cprev.trail b { position: absolute; right: 18%; top: 30%; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #93c5fd 60%, #1d4ed8); }
+  .cprev.hit { color: var(--c); font-size: 22px; letter-spacing: 4px; text-shadow: 0 0 10px var(--c); }
+  .cprev.aura b { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #93c5fd 60%, #1d4ed8); box-shadow: 0 0 0 4px var(--c), 0 0 22px 8px var(--c); }
+  .cprev.frame img { width: 40px; height: 40px; border-radius: 50%; padding: 3px; background: var(--g); }
+  .cprev.emo { font-size: 24px; }
+  .tog { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+  .enhbox { margin-top: 10px; text-align: left; } .enhrow { display: flex; justify-content: space-between; align-items: center; }
+  .enhstars { color: #facc15; letter-spacing: 2px; }
+  .evbox { border-color: rgba(56,189,248,.5); background: linear-gradient(180deg, rgba(14,116,144,.25), rgba(15,10,40,.6)); }
+  #dSwap { margin-top: 8px; }
+  @media (max-width: 720px) {
+    .shopbody { grid-template-columns: 1fr; }
+    .shoptabs { flex-direction: row; overflow-x: auto; }
+    .shoptabs button { flex: 0 0 auto; padding: 9px 11px; font-size: 13px; }
+    .shgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
@@ -799,6 +857,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   <div class="appright">
     <button class="btn iconbtn mailbtn" id="btnMail" title="Hòm thư" hidden>📬<span class="nbadge" id="mailBadge" hidden>0</span></button>
     <div class="goldpill" id="goldPill" title="Vàng hiện có">💰 <b id="gold">0</b></div>
+    <div class="goldpill starpill" id="starPill" title="Tinh Tú – tiền cao cấp">⭐ <b id="stars">0</b></div>
     <button class="btn iconbtn" id="btnSettings" title="Cài đặt">⚙</button>
   </div>
 </header>
@@ -905,7 +964,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
         1. Ở Phòng Chờ: chọn 1 quả bóng → bấm <b>✅ Sẵn sàng</b> → chủ phòng bấm <b>Bắt đầu trận</b>.<br>
         2. Đếm ngược 5 giây: bóng đứng yên; kéo từ quả bóng có mũi tên <b>BẠN</b> hoặc bấm <b>WASD / ← ↑ → ↓</b> để chọn hướng xuất phát. Hết giờ, mọi quả bóng cùng lao đi.<br>
         3. Quả cầu tự va chạm & tung chiêu. Còn một đội / một quả bóng là thắng.<br>
-        4. Thắng nhận Vàng → quay <b>Vòng May Mắn</b> mở khóa quả bóng mới.
+        4. Thắng nhận Vàng → mua 🎫 Vé → quay <b>Vòng Quay Định Mệnh</b> mở khóa quả bóng mới.
       </div>
     </div>
   </aside>
@@ -916,15 +975,21 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
     <div class="slothead"><div class="slottitle"><span>VÒNG QUAY ĐỊNH MỆNH</span></div><div class="slotsub"><span>CHỌN BÓNG NGẪU NHIÊN</span></div></div>
     <div class="slotinfo">
       <div class="slotchip"><span>📚 Bộ sưu tập</span><b id="slotOwn">0/0</b><i><em id="slotOwnBar"></em></i></div>
-      <div class="slotchip"><span>💰 Điểm Vàng</span><b id="slotGold">0</b></div>
+      <div class="slotchip"><span>🎫 Vé Triệu Hồi</span><b id="slotGold">0</b></div>
+      <div class="slotchip"><span>⭐ Tinh Tú</span><b id="slotStars">0</b></div>
     </div>
     <div class="wheelwrap"><canvas id="wheel"></canvas></div>
     <div class="odds"><span class="badge sm S">S</span> 5% · <span class="badge sm A">A</span> 10% · <span class="badge sm B">B</span> 20% · <span class="badge sm C">C</span> 30% · <span class="badge sm D">D</span> 35%</div>
-    <div class="hint">Quay 10 lần: S 7% · A 14% · B 21% · C 28% · D 30%</div>
+    <div class="hint">Quay 10 lần: S 7% · A 14% · B 21% · C 28% · D 30% · chắc chắn có ít nhất 1 bóng bậc A trở lên</div>
+    <div class="pity"><div class="pitytop"><span>🛡 Bảo Hiểm bậc S</span><b id="pityTxt">0/60</b></div><i><em id="pityBar"></em></i></div>
     <div class="row slotbtns">
-      <button class="btn slotgo" id="btnSpin">QUAY <small>100 Vàng</small></button>
-      <button class="btn gold x10btn" id="btnSpin10">🎰 Quay 10 lần (1.000 Vàng) <small>· S 7% · A 14%</small></button>
-      <button class="btn" id="wheelClose">Đóng</button>
+      <button class="btn slotgo" id="btnSpin">QUAY 1 LẦN <small>1 Vé</small></button>
+      <button class="btn gold x10btn" id="btnSpin10">🎰 QUAY 10 LẦN <small>10 Vé</small></button>
+    </div>
+    <div class="row slotbtns">
+      <button class="btn sm" id="wheelBuy">🎫 Mua Vé</button>
+      <button class="btn sm" id="wheelHist">📜 Lịch sử triệu hồi</button>
+      <button class="btn sm" id="wheelClose">Đóng</button>
     </div>
     <div id="wheelResult" class="wres"></div>
   </div>
@@ -4250,6 +4315,7 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
     floatText(t.x + rand(-10, 10), t.y - t.r, (kind === 'crit' ? '💥' : '') + Math.max(1, Math.round(dmg)), col, size);
   }
   if (t.hp <= 0.001 && t.def.onLethal && t.def.onLethal(t, src)) return dmg;
+  if (t.hp <= 0.001 && t.teamRevive && NET.role !== 'client' && teamReviveCheck(t)) return dmg; // Bình Hồi Sinh Đội
   if (sc === 'reap' && (t.gen || 0) >= 3 && t.hp > 0.001) { t.hp = 0; floatText(t.x, t.y - t.r - 16, 'NUỐT HỒN!', '#c084fc', 17); burst(t.x, t.y, '#7c3aed', 16, 220); }
   if (sc === 'seal') {
     t.purgeUntil = G.time + PURGE_SEC;
@@ -4915,6 +4981,7 @@ function hitOnCollision(src, t, impact) {
   const crit = srnd() < 0.12 + (src.def.critFn ? src.def.critFn(src) : 0);
   if (crit) dmg *= 1.8;
   dealDamage(t, dmg, src, crit ? 'crit' : 'normal');
+  cosHit(src, t);
   Sound.impact(src.def, t.def, impact / 400, crit);
   if (src.def.onCollide && src.alive && t.alive) src.def.onCollide(src, t);
 }
@@ -5158,7 +5225,7 @@ function step(dt) {
 function stepFx(dt) {
   for (const p of G.particles) {
     p.life -= dt;
-    if (p.kind === 'dot' || p.kind === 'flame' || p.kind === 'streak') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 3; p.vy *= 1 - dt * 3; }
+    if (p.kind === 'dot' || p.kind === 'flame' || p.kind === 'streak' || p.kind === 'cos') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 3; p.vy *= 1 - dt * 3; }
   }
   G.particles = G.particles.filter((p) => p.life > 0);
   for (const s of G.slashes) s.life -= dt;
@@ -5985,6 +6052,8 @@ function drawFx() {
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
       g.addColorStop(0, rgba(p.color, 0.55 * k)); g.addColorStop(1, rgba(p.color, 0));
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+    } else if (p.kind === 'cos') {
+      drawCosParticle(p);
     } else if (p.kind === 'after') {
       ctx.fillStyle = rgba(p.color, 0.45 * k); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.kind === 'spark') {
@@ -6050,6 +6119,7 @@ function render(realT) {
     ctx.fillText(`⚡ ĐỘT TỬ · sát thương ×${(1 + (G.time - SUDDEN_AT) * 0.05).toFixed(1)}`, W / 2, PAD + 26); ctx.restore();
   }
   drawFields();
+  cosUnder(); // ngoại trang: vệt di chuyển & hào quang bóng của bạn
   for (const o of G.orbs) if (o.alive) { ctx.save(); if (G.time < (o.airUntil || 0)) ctx.globalAlpha = 0.35; drawOrb(o); ctx.restore(); }
   drawBeams();
   drawProjectiles();
@@ -6188,8 +6258,10 @@ const localMine = () => UI.kinds.map((k, i) => (k === 'me' ? i : -1)).filter((i)
 
 // ----- lưu tiến độ bằng localStorage (bọc try/catch: trình duyệt có thể chặn) -----
 const SAVE_KEY = 'anime_orb_arena_save_v1';
+/** Mọi khoá tiến độ nhiệm vụ (khớp QKEYS) – dùng khi đọc bản lưu. */
+const QKEYS_ALL = ['matches', 'wins', 'spins', 'lowWins', 'online', 'ffaWins', 'unlocks', 'kos', 'skills', 'dmg', 'rankPlays', 'rankWins', 'friendPlays', 'spin10', 'unlockS', 'botWins'];
 const START_UNLOCKED = ['lee', 'naofumi', 'ironclad'];
-const Save = { gold: 100, unlocked: [...START_UNLOCKED], unlockAll: false, matches: 0, wins: 0, name: '', sound: true, wake: true, fid: '', main: '', fav: [], friends: [], sent: [], acc: [], status: 'ready', daily: null, weekly: null, monthly: null, title: '', history: [], renames: 0, owner: '', newbieA: false };
+const Save = { gold: 100, unlocked: [...START_UNLOCKED], unlockAll: false, matches: 0, wins: 0, name: '', sound: true, wake: true, fid: '', main: '', fav: [], friends: [], sent: [], acc: [], status: 'ready', daily: null, weekly: null, monthly: null, title: '', history: [], renames: 0, owner: '', newbieA: false, stars: 0, pity: 0, items: { ticket: 3 }, shards: {}, enh: {}, cos: { own: [] }, auto: { charm: true, revive: true }, pulls: [], shop: null, ecoGift: false, rkSeason: null, ev: null };
 const SAVE_DEFAULTS = JSON.parse(JSON.stringify(Save));
 function loadSave() {
   let d = null;
@@ -6221,6 +6293,25 @@ function applySaveObject(d) {
     if (['ready', 'farm', 'test', 'busy'].includes(d.status)) Save.status = d.status;
     if (typeof d.title === 'string') Save.title = d.title.slice(0, 8);
     Save.newbieA = !!d.newbieA;
+    // kinh tế mới: Tinh Tú, vật phẩm, mảnh, cường hoá, ngoại trang (lọc từng trường)
+    const nn = (x, max) => Math.max(0, Math.min(max, Math.floor(Number(x) || 0)));
+    Save.stars = nn(d.stars, 1e8); Save.pity = nn(d.pity, PITY_MAX); Save.ecoGift = !!d.ecoGift;
+    if (d.items && typeof d.items === 'object') { Save.items = {}; for (const k of Object.keys(ITEMS)) Save.items[k] = nn(d.items[k], 1e6); }
+    if (d.shards && typeof d.shards === 'object') for (const [k, v] of Object.entries(d.shards)) if (DEF_BY_ID[k]) Save.shards[k] = nn(v, 999);
+    if (d.enh && typeof d.enh === 'object') for (const [k, v] of Object.entries(d.enh)) if (DEF_BY_ID[k]) Save.enh[k] = nn(v, ENH_MAX);
+    if (d.cos && typeof d.cos === 'object') {
+      Save.cos = { own: Array.isArray(d.cos.own) ? d.cos.own.filter((x) => COS_BY_ID[x]).slice(0, 100) : [] };
+      for (const k of ['trail', 'hit', 'aura', 'frame']) if (Save.cos.own.includes(d.cos[k]) && COS_BY_ID[d.cos[k]].kind === k) Save.cos[k] = d.cos[k];
+    }
+    if (d.auto && typeof d.auto === 'object') Save.auto = { charm: d.auto.charm !== false, revive: d.auto.revive !== false };
+    if (Array.isArray(d.pulls)) Save.pulls = d.pulls.filter((x) => x && DEF_BY_ID[x.id] && Number.isFinite(x.t)).slice(0, 50).map((x) => ({ t: x.t, id: x.id, n: x.n ? 1 : 0 }));
+    const cnt = (o) => { const r = {}; if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (/^[a-z0-9_]{1,40}$/i.test(k)) r[k] = nn(v, 999); return r; };
+    if (d.shop && typeof d.shop === 'object') Save.shop = { day: String(d.shop.day || '').slice(0, 20), wk: String(d.shop.wk || '').slice(0, 20), d: cnt(d.shop.d), w: cnt(d.shop.w) };
+    if (d.rkSeason && typeof d.rkSeason === 'object') Save.rkSeason = { s: String(d.rkSeason.s || '').slice(0, 40), peak: nn(d.rkSeason.peak, 1e6), ch: !!d.rkSeason.ch, paid: !!d.rkSeason.paid };
+    if (d.ev && typeof d.ev === 'object' && typeof d.ev.id === 'string') {
+      Save.ev = { id: d.ev.id.slice(0, 30), claimed: Array.isArray(d.ev.claimed) ? d.ev.claimed.filter((x) => typeof x === 'string').slice(0, 30) : [] };
+      for (const k of QKEYS_ALL) Save.ev[k] = nn(d.ev[k], 1e9);
+    }
     // số lần đã đổi tên; người chơi cũ đã đặt tên rồi thì coi như đã dùng lượt miễn phí
     Save.renames = Number.isFinite(d.renames) ? Math.max(0, d.renames | 0) : (Save.name ? 1 : 0);
     if (Array.isArray(d.history)) Save.history = d.history.filter((h) => h && Number.isFinite(h.t) && MODES[h.m]).slice(0, 20)
@@ -6231,7 +6322,7 @@ function applySaveObject(d) {
       const q = d[p];
       if (!q || typeof q !== 'object' || typeof q.day !== 'string') continue;
       const st = { day: q.day.slice(0, 20), claimed: Array.isArray(q.claimed) ? q.claimed.filter((x) => typeof x === 'string').slice(0, 30) : [] };
-      for (const k of ['matches', 'wins', 'spins', 'lowWins', 'online', 'ffaWins', 'unlocks']) st[k] = Math.max(0, q[k] | 0);
+      for (const k of QKEYS_ALL) st[k] = Math.max(0, q[k] | 0);
       Save[p] = st;
     }
   } catch { /* bỏ qua dữ liệu hỏng */ }
@@ -6254,8 +6345,7 @@ function renderGold(delta = 0) {
     const el = $('goldPill');
     el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
   }
-  const sp = $('btnSpin');
-  if (sp) sp.disabled = Wheel.spinning || Save.gold < SPIN_COST;
+  wheelButtons();
 }
 function addGold(n) { Save.gold = Math.max(0, Save.gold + n); persist(); renderGold(n); }
 
@@ -6459,7 +6549,7 @@ function renderRoster() {
   el.innerHTML = list.map((d, k) => {
     const t = TIERS[d.tier];
     const locked = !isUnlocked(d.id);
-    const sep = k === 0 && !locked ? `<div class="rsep">🔓 Bóng bạn sở hữu (${nOwn})</div>` : (locked && (k === 0 || isUnlocked(list[k - 1].id))) ? `<div class="rsep lock">🔒 Chưa mở khóa (${list.length - nOwn}) – quay Vòng May Mắn để nhận</div>` : '';
+    const sep = k === 0 && !locked ? `<div class="rsep">🔓 Bóng bạn sở hữu (${nOwn})</div>` : (locked && (k === 0 || isUnlocked(list[k - 1].id))) ? `<div class="rsep lock">🔒 Chưa mở khóa (${list.length - nOwn}) – quay Vòng Quay Định Mệnh hoặc gom mảnh ở Chợ Mảnh</div>` : '';
     const idx = NET.room ? (mySeatBalls.includes(d.id) ? 0 : -1) : (UI.slots[UI.kinds.indexOf('me')] === d.id ? 0 : -1);
     const tag = locked ? '<span class="tag lock">🔒 Chưa mở khóa</span>' : idx >= 0 ? `<span class="tag">${NET.room ? 'Bóng của bạn' : 'Đã chọn'}</span>` : '';
     return `${sep}<button class="card${idx >= 0 ? ' picked' : ''}${locked ? ' locked' : ''}" data-id="${d.id}">
@@ -6487,7 +6577,7 @@ function onPickCard(id) {
   const idx = seats.findIndex((x) => x.kind === 'me');
   const s = seats[idx];
   if (!s) return;
-  if (s.kind === 'me' && !isUnlocked(id)) { toast('🔒 Quả bóng này chưa mở khóa – quay <b>Vòng May Mắn</b> để nhận! (Bot đối thủ thì chọn thoải mái.)'); return; }
+  if (s.kind === 'me' && !isUnlocked(id)) { toast('🔒 Quả bóng này chưa mở khóa – quay <b>Vòng Quay Định Mệnh</b> hoặc gom mảnh ở <b>Chợ Mảnh</b>! (Bot đối thủ thì chọn thoải mái.)'); return; }
   if (s.kind === 'me') { UI.mePicked = true; if (UI.meReady && UI.myBall !== id) { UI.meReady = false; toast('Đã đổi bóng – bấm Sẵn sàng lại.'); } }
   if (NET.room) {
     if (s.kind === 'me') {
@@ -6700,6 +6790,7 @@ function startLocal(anyBall = false) {
     balls: seats.map((i) => UI.slots[i]), owners: seats.map((i) => (UI.kinds[i] === 'me' ? 'Bạn' : '')),
     mine: seats.map((i, oi) => (UI.kinds[i] === 'me' ? oi : -1)).filter((oi) => oi >= 0),
   });
+  applyLoadout();
   startCount();
 }
 
@@ -6730,6 +6821,7 @@ function beginRun() {
     ringFx(o.x, o.y, 90, TIERS[o.def.tier].ring, 0.6, 6);
   });
   G.phase = 'run';
+  loadoutRun();
   Sound.play('start'); shake(6);
   floatText(W / 2, H / 2, 'BẮT ĐẦU!', '#ff6b3b', 72);
   if (NET.role === 'host') { NET.ph = 'run'; hostPublish(); }
@@ -7153,7 +7245,8 @@ function openWheel() {
   Sound.ensure();
   if (!Wheel.list.length) buildWheelList();
   $('wheelModal').classList.add('show');
-  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt quay ${SPIN_COST} Vàng · Trùng quả bóng đã sở hữu → hoàn Vàng theo bậc: ${DUP_REFUND_TXT}.</span>`;
+  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt: 1 🎫 Vé (mua bằng Vàng trong Cửa Hàng) hoặc ${STAR_PULL} ⭐ Tinh Tú · quay 10: 10 Vé hoặc ${STAR_PULL10.toLocaleString('vi-VN')} ⭐ · Bảo Hiểm: ${PITY_MAX} lượt chưa ra bậc S thì lượt kế chắc chắn S · Trùng bóng đã có → Tinh Tú: ${DUP_STARS_TXT}.</span>`;
+  wheelButtons();
   renderGold();
   SLOT.lastInfo = '';
   drawWheel();
@@ -7164,12 +7257,11 @@ function closeWheel() { if (!Wheel.spinning) $('wheelModal').classList.remove('s
 
 function spinWheel() {
   if (Wheel.spinning) return;
-  if (Save.gold < SPIN_COST) { toast(`Cần ${SPIN_COST} Vàng để quay. Hãy đấu thêm vài trận!`); return; }
   Sound.ensure();
   if (!Wheel.list.length) buildWheelList();
-  addGold(-SPIN_COST);
+  if (!payPulls(1)) return;
   questProgress('spins');
-  spinTo(rollSlot(), finishSpin);
+  spinTo(rollPity(), finishSpin);
 }
 
 /** Chọn cấp theo tỉ lệ, rồi chọn ngẫu nhiên một ô (quả bóng) trong cấp đó. */
@@ -7389,11 +7481,11 @@ function drawWheel() {
 function slotLoop() {
   if (!$('wheelModal').classList.contains('show')) { SLOT.loop = 0; return; }
   drawWheel();
-  const info = `${ownedCount()}/${ROSTER.length}|${Save.gold}`;
+  const info = `${ownedCount()}/${ROSTER.length}|${Save.stars}|${Save.items && Save.items.ticket}|${Save.pity}`;
   if (info !== SLOT.lastInfo) {
     SLOT.lastInfo = info;
     $('slotOwn').textContent = `${ownedCount()}/${ROSTER.length}`;
-    $('slotGold').textContent = Save.gold.toLocaleString('vi-VN');
+    wheelButtons();
     const n = ROSTER.length ? ownedCount() / ROSTER.length : 0;
     $('slotOwnBar').style.width = Math.round(n * 100) + '%';
   }
@@ -7435,7 +7527,7 @@ function spinTo(idx, done, dur = 4800) {
     if (!c.done && tk !== Wheel.lastTick) { Wheel.lastTick = tk; if ((tk & 1) === 0) Sound.play('tick'); }
     if (!all) { Wheel.raf = requestAnimationFrame(tick); return; }
     Wheel.spinning = false;
-    $('btnSpin').disabled = Save.gold < SPIN_COST; $('btnSpin10').disabled = false;
+    wheelButtons();
     SLOT.flash = 1; SLOT.flashCol = TIERS[tier].ring;
     const gm = SLOT.geom;
     if (gm) for (let n = 0; n < (tier === 'S' ? 110 : tier === 'A' ? 70 : 40); n++) {
@@ -7451,13 +7543,13 @@ function spinTo(idx, done, dur = 4800) {
 const SPIN10 = 10;
 function spinWheel10() {
   if (Wheel.spinning) return;
-  const cost = SPIN_COST * SPIN10;
-  if (Save.gold < cost) { toast(`Cần ${cost.toLocaleString('vi-VN')} Vàng để quay 10 lần (bạn có ${Save.gold.toLocaleString('vi-VN')}).`); return; }
   Sound.ensure();
   if (!Wheel.list.length) buildWheelList();
-  addGold(-cost);
+  if (!payPulls(SPIN10)) return;
   questProgress('spins', SPIN10);
-  const rolls = [...Array(SPIN10)].map(() => rollSlot(TIER_ODDS_X10));
+  const rolls = [...Array(SPIN10)].map(() => rollPity(TIER_ODDS_X10));
+  // bảo đảm quay 10: ít nhất 1 bóng bậc A trở lên
+  if (!rolls.some((i) => ['S', 'A'].includes(Wheel.list[i].tier))) { const c = Wheel.list.map((x, k) => (x.tier === 'A' ? k : -1)).filter((k) => k >= 0); rolls[9] = c[Math.floor(Math.random() * c.length)]; }
   const rank = (i) => TIER_ORDER.indexOf(Wheel.list[i].tier);
   const best = rolls.reduce((a, b) => (rank(b) < rank(a) ? b : a), rolls[0]);
   spinTo(best, () => finishSpin10(rolls), 3600);
@@ -7465,21 +7557,18 @@ function spinWheel10() {
 function finishSpin10(rolls) {
   let refund = 0, fresh = 0;
   const items = rolls.map((i) => {
-    const d = Wheel.list[i].d;
-    if (Save.unlocked.includes(d.id)) { refund += dupRefund(d.tier); return { d, isNew: false }; }
-    Save.unlocked.push(d.id); fresh++; questProgress('unlocks'); if (d.tier === 'S') questProgress('unlockS');
-    return { d, isNew: true };
+    const d = Wheel.list[i].d, g = grantPull(d);
+    if (g.isNew) fresh++; else refund += g.stars;
+    return { d, isNew: g.isNew };
   });
-  if (refund) addGold(refund);
-  persist();
   drawWheel();
   const top = items.filter((x) => x.isNew).some((x) => x.d.tier === 'S' || x.d.tier === 'A');
   Sound.play(top ? 'jackpot' : fresh ? 'win' : 'coin');
   // xếp kết quả: cấp cao trước
   items.sort((a, b) => TIER_ORDER.indexOf(a.d.tier) - TIER_ORDER.indexOf(b.d.tier));
-  $('wheelResult').innerHTML = `<div class="x10sum">🎉 <b>${fresh}</b> quả bóng mới${refund ? ` · ♻ ${rolls.length - fresh} quả trùng → <b>+${refund.toLocaleString('vi-VN')} Vàng</b>` : ''}</div>
+  $('wheelResult').innerHTML = `<div class="x10sum">🎉 <b>${fresh}</b> quả bóng mới${refund ? ` · ♻ ${rolls.length - fresh} quả trùng → <b>+${refund.toLocaleString('vi-VN')} ⭐ Tinh Tú</b>` : ''}</div>
     <div class="x10grid">${items.map(({ d, isNew }) => `<div class="x10 ${d.tier}${isNew ? ' new' : ''}" title="${d.name} – Cấp ${d.tier}">
-      ${isNew ? '<span class="x10tag">MỚI!</span>' : `<span class="x10tag dup">+${dupRefund(d.tier)}</span>`}
+      ${isNew ? '<span class="x10tag">MỚI!</span>' : `<span class="x10tag dup">+${DUP_STARS[d.tier]}⭐</span>`}
       <img src="${portraitUrl(d, 96)}" width="48" height="48" alt="">
       <div class="x10nm"><span class="badge sm ${d.tier}">${d.tier}</span> ${d.name}</div></div>`).join('')}</div>`;
   $('wheelResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -7489,15 +7578,12 @@ function finishSpin10(rolls) {
 
 function finishSpin() {
   const d = Wheel.list[Wheel.seg].d;
-  const owned = Save.unlocked.includes(d.id);
+  const g = grantPull(d);
   let msg;
-  if (owned) {
-    addGold(dupRefund(d.tier));
-    msg = `<div class="dup">♻ Đã sở hữu — Hoàn +${dupRefund(d.tier)} Vàng (bậc ${d.tier})</div>`;
+  if (!g.isNew) {
+    msg = `<div class="dup">♻ Đã sở hữu — đổi thành +${g.stars} ⭐ Tinh Tú (bậc ${d.tier})</div>`;
     Sound.play('coin');
   } else {
-    Save.unlocked.push(d.id); persist();
-    questProgress('unlocks'); if (d.tier === 'S') questProgress('unlockS');
     msg = `<div class="new">🎉 MỞ KHÓA MỚI! Có thể chọn đấu ngay.</div>`;
     Sound.play(d.tier === 'S' || d.tier === 'A' ? 'jackpot' : 'win');
   }
@@ -7687,6 +7773,7 @@ function writeLocalJson(key, v) { try { if (v === null) localStorage.removeItem(
 
 /** Vẽ lại mọi thứ phụ thuộc bản lưu sau khi đổi sang bản lưu khác. */
 function refreshAfterSaveSwap() {
+  ecoWelcome(); applyFrame(); renderStars();
   Sound.on = Save.sound;
   if (!Save.fid) Save.fid = newFid();
   UI.myBall = Save.main && isUnlocked(Save.main) ? Save.main : unlockedIds()[0];
@@ -8730,7 +8817,7 @@ function onHallPeers(peers) {
       f: pr.f, n: cleanName(pr.n) || 'Đấu Sĩ', rc: roomCodeOk(pr.rc) ? String(pr.rc) : '',
       fr: strArr(pr.fr), ac: strArr(pr.ac), iv: pr.iv && typeof pr.iv === 'object' ? pr.iv : {},
       st: STATUSES[pr.st] ? pr.st : 'ready',
-      em: Array.isArray(pr.em) && EMOTES.includes(pr.em[0]) && Number.isFinite(pr.em[1]) ? pr.em : null,
+      em: Array.isArray(pr.em) && ALL_EMOTES.includes(pr.em[0]) && Number.isFinite(pr.em[1]) ? pr.em : null,
       pf: cleanProfile(pr.pf), pub,
     });
   }
@@ -8871,7 +8958,7 @@ const STATUSES = { ready: '🟢 Sẵn sàng nhận lời mời', farm: '💰 Đa
 const EMOTES = ['👋', '😄', '🔥', '😎', '🎉', '😭'];
 function setStatus(k) { if (!STATUSES[k]) return; Save.status = k; persist(); hallPresence(); renderPage(); toast('Trạng thái: ' + STATUSES[k]); }
 function sendEmote(em) {
-  if (!EMOTES.includes(em)) return;
+  if (!myEmotes().includes(em)) return;
   HALL.myEmote = [em, Date.now()];
   hallPresence();
   const host = document.querySelector('.emofloat');
@@ -8939,6 +9026,9 @@ const QUESTS = {
     { id: 'w_rankwin2', name: 'Thắng 2 loạt Đấu Xếp Hạng', key: 'rankWins', goal: 2, reward: 150 },
     { id: 'w_friend2', name: 'Đánh 2 loạt đấu với bạn bè', key: 'friendPlays', goal: 2, reward: 120 },
     { id: 'w_skill60', name: 'Tung 60 chiêu thức', key: 'skills', goal: 60, reward: 80 },
+    { id: 'w_hard_win25', name: '⭐ Thử thách: Thắng 25 trận', key: 'wins', goal: 25, reward: 100, stars: 120 },
+    { id: 'w_hard_rank5', name: '⭐ Thử thách: Thắng 5 loạt Xếp Hạng', key: 'rankWins', goal: 5, reward: 100, stars: 100 },
+    { id: 'w_hard_ko60', name: '⭐ Thử thách: Hạ gục 60 đối thủ', key: 'kos', goal: 60, reward: 80, stars: 80 },
   ],
   monthly: [
     { id: 'm_play60', name: 'Chơi 60 trận', key: 'matches', goal: 60, reward: 300 },
@@ -8964,6 +9054,7 @@ const dailyState = () => questState('daily');
 /** Cộng tiến độ cho cả nhiệm vụ ngày, tuần và tháng. */
 function questProgress(key, n = 1) {
   for (const p of Object.keys(PERIODS)) { const st = questState(p); st[key] = (st[key] | 0) + n; }
+  if (eventOn()) { const e = eventState(); e[key] = (e[key] | 0) + n; }
   persist(); renderPage();
 }
 function claimQuest(id) {
@@ -8974,8 +9065,10 @@ function claimQuest(id) {
   if (st.claimed.includes(id) || (st[q.key] | 0) < q.goal) return;
   st.claimed.push(id);
   addGold(q.reward);
+  if (q.stars) addStars(q.stars);
   Sound.ensure(); Sound.play('coin');
   const items = [{ kind: 'gold', amount: q.reward, label: `Nhiệm vụ ${PERIODS[p].short}: ${q.name}` }];
+  if (q.stars) items.push({ kind: 'item', icon: '⭐', name: `+${q.stars} Tinh Tú` });
   // Quà tân thủ: lần đầu hoàn thành TẤT CẢ nhiệm vụ ngày → 1 quả bóng cấp A ngẫu nhiên (chưa sở hữu)
   if (p === 'daily' && !Save.newbieA && NEWBIE_Q.every((id) => st.claimed.includes(id))) {
     Save.newbieA = true;
@@ -9128,7 +9221,7 @@ function questListHtml(p = UI.qtab || 'daily') {
     const v = Math.min(d[q.key] | 0, q.goal), done = v >= q.goal, got = d.claimed.includes(q.id);
     return `<div class="quest${got ? ' got' : ''}"><div class="qn">${q.name}<div class="qbar"><i style="width:${(v / q.goal) * 100}%"></i></div></div>
       <span class="qv">${v.toLocaleString('vi-VN')}/${q.goal.toLocaleString('vi-VN')}</span>
-      ${got ? '<span class="st ok">✔ Đã nhận</span>' : `<button class="btn sm ${done ? 'gold' : ''}" data-q="${q.id}" ${done ? '' : 'disabled'}>💰 +${q.reward}</button>`}</div>`;
+      ${got ? '<span class="st ok">✔ Đã nhận</span>' : `<button class="btn sm ${done ? 'gold' : ''}" data-q="${q.id}" ${done ? '' : 'disabled'}>💰 +${q.reward}${q.stars ? ` · ⭐ +${q.stars}` : ''}</button>`}</div>`;
   }).join('');
 }
 /** Link sang game Đại Chiến Câu Cá (cùng kho GitHub: /dai-chien-cau-ca/). */
@@ -9141,7 +9234,8 @@ function nextStepHtml() {
   let ic, txt, btn;
   if (!Save.matches) { ic = '👆'; txt = '<b>Bước 1:</b> bấm <b>▶ CHƠI NGAY</b> → chọn quả bóng → <b>✅ Sẵn sàng</b> (máy đối thủ ngẫu nhiên cùng bậc). Trong 5 giây đầu kéo từ bóng có chữ <b>BẠN</b> để chọn hướng.'; btn = ''; }
   else if (ready) { ic = '🎁'; txt = `Có <b>${ready}</b> nhiệm vụ đã xong – nhận thưởng Vàng ở mục Nhiệm vụ bên dưới.`; btn = '<button class="btn sm gold" data-scroll="quests">Nhận</button>'; }
-  else if (Save.gold >= SPIN_COST && ownedCount() < 10) { ic = '🎰'; txt = `Bạn có <b>${Save.gold.toLocaleString('vi-VN')} Vàng</b> – quay <b>Vòng Quay Định Mệnh</b> để mở quả bóng mới.`; btn = '<button class="btn sm gold" data-go="shop">Quay</button>'; }
+  else if (((Save.items && Save.items.ticket) > 0 || Save.stars >= STAR_PULL) && ownedCount() < 10) { ic = '🎰'; txt = `Bạn có <b>${(Save.items.ticket | 0)} 🎫 Vé</b> – quay <b>Vòng Quay Định Mệnh</b> để mở quả bóng mới.`; btn = '<button class="btn sm gold" data-wheel="1">Quay</button>'; }
+  else if (Save.gold >= 100 && ownedCount() < 10) { ic = '🎫'; txt = `Bạn có <b>${Save.gold.toLocaleString('vi-VN')} Vàng</b> – mua 🎫 Vé Triệu Hồi trong Cửa Hàng để quay bóng mới.`; btn = '<button class="btn sm gold" data-go="shop">Cửa Hàng</button>'; }
   else if (Save.matches < 3) { ic = '⚔'; txt = `Đánh thêm <b>${3 - Save.matches}</b> trận nữa để kiếm Vàng và làm nhiệm vụ.`; btn = '<button class="btn sm primary" data-quick="v1">Chơi</button>'; }
   else { ic = '🏆'; txt = 'Sẵn sàng thử sức? Vào <b>Đấu Xếp Hạng</b> – loạt 3 ván, bóng ngẫu nhiên cùng bậc.'; btn = '<button class="btn sm primary" data-go="battle">Xếp Hạng</button>'; }
   return `<div class="box nextstep"><span class="nsic">${ic}</span><div class="nstxt">${txt}</div>${btn}</div>`;
@@ -9185,7 +9279,8 @@ function renderHome() {
       <div class="tabs qtabs">${Object.entries(PERIODS).map(([k, v]) => { const n = questsReadyIn(k); return `<button data-qtab="${k}" class="${(UI.qtab || 'daily') === k ? 'on' : ''}">${v.icon} ${v.label}${n ? `<span class="nbadge">${n}</span>` : ''}</button>`; }).join('')}</div>
       ${(UI.qtab || 'daily') === 'daily' ? newbieHint() : ''}
       ${questListHtml()}
-    </div>`;
+    </div>
+    ${eventBoxHtml()}`;
 }
 
 // ----- BATTLE – PHÒNG ĐẤU -----
@@ -9440,6 +9535,17 @@ function renderCollection() {
 }
 function openCollection() { goPage('collection'); }
 
+/** Khối cường hoá (bóng đã có) hoặc tiến độ mảnh (chưa có) trong thẻ chi tiết bóng. */
+function ballEcoHtml(id, own) {
+  ecoInit();
+  const d = DEF_BY_ID[id];
+  if (!own) { const have = Save.shards[id] | 0, need = SHARD_NEED[d.tier];
+    return `<div class="box enhbox"><b>🧩 Mảnh bóng: ${have}/${need}</b><div class="qbar"><i style="width:${(have / need) * 100}%"></i></div><div class="hint" style="text-align:left">Mua mảnh ở Cửa Hàng › Chợ Mảnh (đổi mới mỗi ngày) hoặc quay Vòng Quay Định Mệnh.</div></div>`; }
+  const lv = enhLv(id), c = enhCost(lv);
+  return `<div class="box enhbox"><div class="enhrow"><b>⚒ Cường hoá +${lv}/${ENH_MAX}</b><span class="enhstars">${'★'.repeat(lv)}${'☆'.repeat(ENH_MAX - lv)}</span></div>
+    <div class="hint" style="text-align:left">Hiện +${lv * ENH_PCT}% máu & sức mạnh khi <b>đấu với máy</b> (Xếp Hạng & trực tuyến dùng chỉ số gốc).</div>
+    ${lv < ENH_MAX ? `<div class="row" style="justify-content:flex-start"><button class="btn sm gold" data-benh="${id}">⚒ Lên +${lv + 1}: ${c.core} 🔷 + ${c.stone} 💎</button><span class="hint">Có ${Save.items.core} 🔷 · ${Save.items.stone} 💎</span></div>` : '<div class="st ok">✔ Đã cường hoá tối đa</div>'}</div>`;
+}
 function openBall(id) {
   const d = DEF_BY_ID[id];
   if (!d) return;
@@ -9454,10 +9560,11 @@ function openBall(id) {
     <div class="card" style="cursor:default;margin-top:10px"><div style="grid-column:1/-1" class="stats">
       ${statBar('HP', d.hp, 350, t.bar)}${statBar('Công', d.atk, 16, 'linear-gradient(90deg,#ef4444,#f97316)')}${statBar('Tốc', d.spd, 280, 'linear-gradient(90deg,#0ea5e9,#22d3ee)')}
     </div><div class="skill">✦ <b>${d.ult}</b> – ${d.skill}</div></div>
+    ${ballEcoHtml(id, own)}
     <div class="row" style="justify-content:center;margin-top:12px">
       ${own ? (id === UI.myBall ? '<span class="st ok" title="Luôn cần trang bị 1 quả cầu – chọn quả khác để đổi">⚔ Đang trang bị</span>' : `<button class="btn primary" data-bmain="${id}">⚔ Trang bị</button>`)
         + `<button class="btn ${Save.fav.includes(id) ? 'purple' : ''}" data-bfav="${id}">${Save.fav.includes(id) ? '💔 Bỏ yêu thích' : '❤ Yêu thích'}</button>`
-        : `<button class="btn gold" data-go="shop" data-close="ballModal">🎡 Quay Vòng May Mắn (${SPIN_COST} Vàng)</button>`}
+        : `<button class="btn gold" data-wheel="1" data-close="ballModal">🎡 Vòng Quay Định Mệnh</button><button class="btn" data-go="shop" data-close="ballModal">🧩 Chợ Mảnh</button>`}
       <button class="btn" data-close="ballModal">Đóng</button>
     </div>`;
   $('ballModal').classList.add('show');
@@ -9505,7 +9612,7 @@ function renderProfile() {
       <div class="fst" style="margin-top:6px">Mở thêm danh hiệu bằng cách hoàn thành thành tích.</div>
       <h3 style="margin-top:12px">Trạng thái</h3>
       <div class="statseg">${Object.entries(STATUSES).map(([k, l]) => `<button data-st="${k}" class="${Save.status === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <div class="emorow">Biểu cảm: ${EMOTES.map((e) => `<button data-em="${e}">${e}</button>`).join('')}</div>
+      <div class="emorow">Biểu cảm: ${myEmotes().map((e) => `<button data-em="${e}">${e}</button>`).join('')}</div>
     </div>
     <div class="box">
       <h3>🏅 Thành tích (${ACHIEVEMENTS.filter(achDone).length}/${ACHIEVEMENTS.length})</h3>
@@ -9556,38 +9663,527 @@ function saveName() {
 }
 
 // ----- SHOP – CỬA HÀNG -----
-function renderShop() {
-  const rows = TIER_ORDER.map((t) => `<tr><td><span class="badge sm ${t}">${t}</span> ${TIERS[t].label}</td>
-    <td>${Math.round(TIER_ODDS[t] * 100)}%</td><td class="up">${Math.round(TIER_ODDS_X10[t] * 100)}%</td><td class="gold">+${dupRefund(t)}</td></tr>`).join('');
-  $('pg-shop').innerHTML = `<h2 class="pgtitle"><button class="btn sm" data-go="home">←</button> ${svgIcon('shop', 'gi ttl')} Cửa hàng</h2>
-    <div class="box shopwheel">
-      <div class="swic">🎡</div>
-      <div><h3 style="margin:0">Vòng Quay May Mắn</h3>
-        <div class="hint" style="text-align:left">Mỗi lượt <b>${SPIN_COST} Vàng</b> (quay 10 lần: ${(SPIN_COST * 10).toLocaleString('vi-VN')}) · nhận ngẫu nhiên 1 trong ${ROSTER.length} quả cầu · trùng quả đã có → hoàn Vàng theo bậc (<b>${DUP_REFUND_TXT}</b>).</div>
-        <div class="odds" style="margin-top:6px"><span class="badge sm S">S</span> 5% · <span class="badge sm A">A</span> 10% · <span class="badge sm B">B</span> 20% · <span class="badge sm C">C</span> 30% · <span class="badge sm D">D</span> 35%</div>
-        <div class="hint" style="text-align:left;margin-top:4px">🎰 <b>Quay 10 lần</b> tỉ lệ cao hơn: S 7% · A 14% · B 21% · C 28% · D 30%</div>
-      </div>
-      <div class="row" style="flex-direction:column;align-items:stretch"><button class="btn gold big" id="btnShopSpin">🎰 Quay ngay</button><button class="btn gold x10btn" id="btnShopSpin10">🎰 Quay 10 lần · ${(SPIN_COST * 10).toLocaleString('vi-VN')} Vàng</button></div>
-    </div>
-    <div class="box">
-      <h3>📊 Tỉ lệ & hoàn Vàng</h3>
-      <table class="oddtbl"><thead><tr><th>Bậc</th><th>Quay lẻ</th><th>×10</th><th>Hoàn khi trùng</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="hint" style="text-align:left;margin-top:6px">Quả trùng với bóng đã có được đổi thành Vàng theo bậc.</div>
-    </div>
-    <div class="box">
-      <h3>💰 Cách kiếm Vàng</h3>
-      <div class="earn">
-        <div><span>⚔</span><b>Đấu 1 vs 1</b><small>Thắng +35 · thua +12</small></div>
-        <div><span>👥</span><b>2 vs 2 / 4 vs 4</b><small>+45/15 · +60/20</small></div>
-        <div><span>💥</span><b>Hỗn Chiến</b><small>Hạng 1 +55</small></div>
-        <div><span>⬆</span><b>Thắng Vượt Cấp</b><small>Thêm +20</small></div>
-        <div><span>📜</span><b>Nhiệm vụ</b><small>Ngày · tuần · tháng</small></div>
-        <div><span>${svgIcon('mail', 'gi sm')}</span><b>Hòm thư</b><small>Quà từ quản trị</small></div>
-      </div>
-    </div>`;
-  $('btnShopSpin').onclick = openWheel;
-  $('btnShopSpin10').onclick = () => { openWheel(); spinWheel10(); };
+// ---------------------------------------------------------------------
+// 17b. KINH TẾ MỚI: Tinh Tú (tiền cao cấp), Vé Triệu Hồi, mảnh bóng, vật phẩm, ngoại trang, cường hoá
+//   Vàng: kiếm từ trận đấu → mua Vé, mảnh, tài nguyên (giới hạn ngày/tuần).
+//   Tinh Tú: từ bóng trùng, mảnh dư, nhiệm vụ tuần, thưởng mùa Xếp Hạng, sự kiện → quay cao cấp & ngoại trang.
+// ---------------------------------------------------------------------
+const STAR_PULL = 160, STAR_PULL10 = 1500, PITY_MAX = 60;
+/** Bóng trùng khi quay → Tinh Tú (giá trị tương đương mức hoàn Vàng cũ ×1,6 vì 1 lượt = 100 Vàng = 160 Tinh Tú). */
+const DUP_STARS = { S: 190, A: 160, B: 130, C: 100, D: 65 };
+const DUP_STARS_TXT = 'S +190 · A +160 · B +130 · C +100 · D +65';
+/** Số mảnh cần để mở khoá 1 quả bóng · mảnh dư (bóng đã có) đổi 10 Tinh Tú/mảnh. */
+const SHARD_NEED = { S: 40, A: 30, B: 20, C: 15, D: 10 };
+const SHARD_STAR = 10;
+/** Vật phẩm tiêu hao / nguyên liệu. */
+const ITEMS = {
+  ticket: { name: 'Vé Triệu Hồi', icon: '🎫', desc: 'Quay Vòng Quay Định Mệnh 1 lần.' },
+  core: { name: 'Lõi Năng Lượng', icon: '🔷', desc: 'Nguyên liệu cường hoá bóng.' },
+  stone: { name: 'Đá Cường Hoá', icon: '💎', desc: 'Nguyên liệu cường hoá bóng.' },
+  charm: { name: 'Thẻ Bùa Lợi Khởi Đầu', icon: '🃏', desc: 'Đầu trận đấu máy: bóng của bạn nhận lá chắn bằng 15% máu và tăng tốc 3 giây.' },
+  swap: { name: 'Đá Đổi Hệ', icon: '🔮', desc: 'Khi chọn bóng trong loạt Xếp Hạng với máy: đổi 4 lựa chọn mới (cùng bậc, từ bóng của bạn).' },
+  revive: { name: 'Bình Hồi Sinh Đội', icon: '🧪', desc: 'Trận đấu máy: bóng đầu tiên của đội bạn bị hạ sẽ hồi sinh với 40% máu (1 lần/trận).' },
+};
+const ENH_MAX = 5, ENH_PCT = 3;
+const enhCost = (lv) => ({ core: lv + 1, stone: (lv + 1) * 2 });
+const enhLv = (id) => Math.min(ENH_MAX, (Save.enh && Save.enh[id]) | 0);
+/** Ngoại trang: vệt di chuyển, hiệu ứng va chạm, hào quang bóng, khung avatar, biểu cảm. */
+const COSMETICS = [
+  { id: 'tr_rainbow', kind: 'trail', name: 'Vệt Cầu Vồng', gold: 900, star: 0, cols: ['#f43f5e', '#f59e0b', '#facc15', '#22c55e', '#38bdf8', '#a855f7'] },
+  { id: 'tr_flame', kind: 'trail', name: 'Vệt Hoả Long', gold: 700, star: 0, cols: ['#fde68a', '#fb923c', '#dc2626'] },
+  { id: 'tr_frost', kind: 'trail', name: 'Vệt Băng Tinh', gold: 700, star: 0, cols: ['#e0f2fe', '#7dd3fc', '#2563eb'] },
+  { id: 'tr_sakura', kind: 'trail', name: 'Vệt Hoa Anh Đào', gold: 0, star: 420, cols: ['#fdf2f8', '#f9a8d4', '#db2777'] },
+  { id: 'tr_galaxy', kind: 'trail', name: 'Vệt Thiên Hà', gold: 0, star: 600, cols: ['#c4b5fd', '#818cf8', '#1e1b4b', '#fde68a'] },
+  { id: 'hit_star', kind: 'hit', name: 'Va Chạm Sao Băng', gold: 600, star: 0, col: '#fde68a', shape: 'star' },
+  { id: 'hit_heart', kind: 'hit', name: 'Va Chạm Trái Tim', gold: 600, star: 0, col: '#fb7185', shape: 'heart' },
+  { id: 'hit_bolt', kind: 'hit', name: 'Va Chạm Sấm Sét', gold: 0, star: 380, col: '#67e8f9', shape: 'bolt' },
+  { id: 'hit_coin', kind: 'hit', name: 'Va Chạm Mưa Vàng', gold: 0, star: 450, col: '#facc15', shape: 'coin' },
+  { id: 'au_gold', kind: 'aura', name: 'Hào Quang Hoàng Kim', gold: 1200, star: 0, col: '#facc15' },
+  { id: 'au_void', kind: 'aura', name: 'Hào Quang Hư Không', gold: 0, star: 520, col: '#a855f7' },
+  { id: 'au_jade', kind: 'aura', name: 'Hào Quang Ngọc Bích', gold: 0, star: 520, col: '#34d399' },
+  { id: 'fr_gold', kind: 'frame', name: 'Khung Hoàng Kim', gold: 800, star: 0, css: 'linear-gradient(135deg,#fde68a,#b45309,#fde68a)' },
+  { id: 'fr_neon', kind: 'frame', name: 'Khung Neon', gold: 0, star: 300, css: 'linear-gradient(135deg,#22d3ee,#a855f7,#f43f5e)' },
+  { id: 'fr_sakura', kind: 'frame', name: 'Khung Anh Đào', gold: 0, star: 300, css: 'linear-gradient(135deg,#fbcfe8,#db2777,#fbcfe8)' },
+  { id: 'em_pack1', kind: 'emote', name: 'Gói Biểu Cảm Vui Nhộn', gold: 500, star: 0, emotes: ['🤣', '😤', '😇'] },
+  { id: 'em_pack2', kind: 'emote', name: 'Gói Biểu Cảm Cao Thủ', gold: 0, star: 260, emotes: ['👑', '💀', '🤝'] },
+];
+const COS_BY_ID = Object.fromEntries(COSMETICS.map((c) => [c.id, c]));
+const COS_KIND = { trail: 'Vệt Di Chuyển', hit: 'Hiệu Ứng Va Chạm', aura: 'Ngoại Trang Bóng', frame: 'Khung Viền', emote: 'Biểu Cảm' };
+/** Cửa hàng tài nguyên: giá Vàng, giới hạn mua mỗi tuần. */
+const RES_SHOP = [
+  { id: 'ticket', gold: 100, wk: 0, give: { ticket: 1 } }, // wk 0 = không giới hạn
+  { id: 'core', gold: 220, wk: 10, give: { core: 1 } },
+  { id: 'stone', gold: 120, wk: 20, give: { stone: 1 } },
+  { id: 'charm', gold: 150, wk: 10, give: { charm: 1 } },
+  { id: 'swap', gold: 120, wk: 10, give: { swap: 1 } },
+  { id: 'revive', gold: 260, wk: 5, give: { revive: 1 } },
+];
+const BUNDLES = [
+  { id: 'b_enh', name: 'Gói Cường Hoá Tuần', icon: '⚒', gold: 900, wk: 2, give: { core: 3, stone: 6 }, note: 'Tiết kiệm ~30%' },
+  { id: 'b_tac', name: 'Gói Chiến Thuật Tuần', icon: '🎒', gold: 550, wk: 2, give: { charm: 2, swap: 1, revive: 1 }, note: 'Tiết kiệm ~20%' },
+  { id: 'b_tk10', name: 'Gói 10 Vé', icon: '🎟', gold: 900, wk: 0, give: { ticket: 10 }, note: 'Rẻ hơn 10%' },
+  { id: 'b_gold', name: 'Gói Vàng', icon: '💰', star: 300, wk: 3, give: { gold: 220 }, note: 'Đổi Tinh Tú lấy Vàng' },
+];
+/** Chợ mảnh: mỗi gói 5 mảnh · giá theo bậc · tối đa 2 gói/bóng/ngày. */
+const SHARD_PACK = 5, SHARD_DAY_MAX = 2;
+const SHARD_PRICE = { S: 600, A: 400, B: 250, C: 160, D: 100 };
+
+/** Đảm bảo các trường kinh tế tồn tại (bản lưu cũ). */
+function ecoInit() {
+  if (!Save.items || typeof Save.items !== 'object') Save.items = {};
+  for (const k of Object.keys(ITEMS)) Save.items[k] = Math.max(0, Save.items[k] | 0);
+  if (!Save.shards || typeof Save.shards !== 'object') Save.shards = {};
+  if (!Save.enh || typeof Save.enh !== 'object') Save.enh = {};
+  if (!Save.cos || typeof Save.cos !== 'object') Save.cos = {};
+  if (!Array.isArray(Save.cos.own)) Save.cos.own = [];
+  for (const k of ['trail', 'hit', 'aura', 'frame']) if (Save.cos[k] && !Save.cos.own.includes(Save.cos[k])) Save.cos[k] = '';
+  if (!Save.auto || typeof Save.auto !== 'object') Save.auto = { charm: true, revive: true };
+  if (!Array.isArray(Save.pulls)) Save.pulls = [];
+  Save.stars = Math.max(0, Save.stars | 0); Save.pity = Math.max(0, Save.pity | 0);
 }
+/** Quà ra mắt hệ thống mới (1 lần): 5 Vé + 300 Tinh Tú. */
+function ecoWelcome() {
+  ecoInit();
+  if (Save.ecoGift) return;
+  Save.ecoGift = true; Save.items.ticket += 5; Save.stars += 300; persist();
+  setTimeout(() => toast('🎁 Quà ra mắt <b>Cửa Hàng & Vòng Quay Định Mệnh mới</b>: +5 🎫 Vé Triệu Hồi · +300 ⭐ Tinh Tú!', 5000), 1500);
+}
+function addStars(n) { ecoInit(); Save.stars = Math.max(0, Save.stars + n); persist(); renderStars(n); }
+function addItems(give) {
+  ecoInit();
+  for (const [k, n] of Object.entries(give)) {
+    if (k === 'gold') addGold(n); else if (k === 'stars') addStars(n); else Save.items[k] = (Save.items[k] | 0) + n;
+  }
+  persist(); renderStars();
+}
+function renderStars(delta = 0) {
+  const el = $('stars');
+  if (el) el.textContent = (Save.stars | 0).toLocaleString('vi-VN');
+  const tk = $('tickets');
+  if (tk) tk.textContent = ((Save.items && Save.items.ticket) | 0).toLocaleString('vi-VN');
+  if (delta) { const p = $('starPill'); if (p) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }
+  if (typeof wheelButtons === 'function') wheelButtons();
+}
+const giveText = (give) => Object.entries(give).map(([k, n]) => k === 'gold' ? `💰 ${n}` : k === 'stars' ? `⭐ ${n}` : `${ITEMS[k].icon} ${ITEMS[k].name} ×${n}`).join(' · ');
+
+// ----- giới hạn mua theo ngày / tuần -----
+function shopState() {
+  ecoInit();
+  const day = ymd(PERIODS.daily.start(new Date())), wk = ymd(PERIODS.weekly.start(new Date()));
+  if (!Save.shop || typeof Save.shop !== 'object') Save.shop = {};
+  if (Save.shop.day !== day) { Save.shop.day = day; Save.shop.d = {}; }
+  if (Save.shop.wk !== wk) { Save.shop.wk = wk; Save.shop.w = {}; }
+  return Save.shop;
+}
+const boughtW = (k) => (shopState().w[k] | 0);
+const boughtD = (k) => (shopState().d[k] | 0);
+
+/** Chợ mảnh hôm nay: 1 bóng S, 1 bóng A, 2 bóng B (ưu tiên bóng chưa có), cố định trong ngày. */
+function shardMarket() {
+  const day = shopState().day;
+  let h = 2166136261;
+  for (const ch of day + (Save.fid || 'x')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rnd = mulberry32(h >>> 0);
+  const out = [];
+  for (const t of ['S', 'A', 'B', 'B']) {
+    const all = ROSTER.filter((d) => d.tier === t && !out.includes(d.id));
+    const fresh = all.filter((d) => !Save.unlocked.includes(d.id));
+    const pool = fresh.length ? fresh : all;
+    out.push(pool[Math.floor(rnd() * pool.length)].id);
+  }
+  return out;
+}
+/** Nhận mảnh: đủ mảnh → mở khoá bóng; bóng đã có → đổi Tinh Tú. */
+function gainShards(id, n) {
+  ecoInit();
+  const d = DEF_BY_ID[id];
+  if (Save.unlocked.includes(id)) { addStars(n * SHARD_STAR); return `♻ Đã có ${d.name} → +${n * SHARD_STAR} ⭐ Tinh Tú`; }
+  Save.shards[id] = (Save.shards[id] | 0) + n;
+  const need = SHARD_NEED[d.tier];
+  if (Save.shards[id] >= need) {
+    const extra = Save.shards[id] - need;
+    delete Save.shards[id];
+    Save.unlocked.push(id); questProgress('unlocks'); if (d.tier === 'S') questProgress('unlockS');
+    if (extra) addStars(extra * SHARD_STAR);
+    persist(); renderRoster();
+    Sound.play('jackpot');
+    return `🎉 Đủ mảnh – MỞ KHOÁ <b>${d.name}</b>!`;
+  }
+  persist();
+  return `🧩 ${d.name}: ${Save.shards[id]}/${need} mảnh`;
+}
+
+// ----- mua bán -----
+function payGold(n) { if (Save.gold < n) { toast(`Cần ${n.toLocaleString('vi-VN')} Vàng (bạn có ${Save.gold.toLocaleString('vi-VN')}).`); return false; } addGold(-n); return true; }
+function payStars(n) { ecoInit(); if (Save.stars < n) { toast(`Cần ${n.toLocaleString('vi-VN')} ⭐ Tinh Tú (bạn có ${Save.stars.toLocaleString('vi-VN')}).`); return false; } addStars(-n); return true; }
+function buyRes(id) {
+  const it = RES_SHOP.find((x) => x.id === id) || BUNDLES.find((x) => x.id === id);
+  if (!it) return;
+  if (it.wk && boughtW(id) >= it.wk) { toast('Đã hết lượt mua tuần này.'); return; }
+  if (it.star ? !payStars(it.star) : !payGold(it.gold)) return;
+  shopState().w[id] = boughtW(id) + 1;
+  addItems(it.give);
+  Sound.play('coin'); toast('✔ Đã mua: ' + giveText(it.give));
+  renderShop();
+}
+function buyShard(id) {
+  const d = DEF_BY_ID[id];
+  if (!d || !shardMarket().includes(id)) return;
+  if (boughtD('sh_' + id) >= SHARD_DAY_MAX) { toast('Hôm nay đã mua đủ mảnh của bóng này.'); return; }
+  if (!payGold(SHARD_PRICE[d.tier])) return;
+  shopState().d['sh_' + id] = boughtD('sh_' + id) + 1;
+  Sound.play('coin'); toast(gainShards(id, SHARD_PACK), 3500);
+  renderShop();
+}
+function buyCos(id, cur) {
+  const c = COS_BY_ID[id];
+  ecoInit();
+  if (!c || Save.cos.own.includes(id)) return;
+  const ok = cur === 'star' ? c.star && payStars(c.star) : c.gold && payGold(c.gold);
+  if (!ok) return;
+  Save.cos.own.push(id);
+  if (c.kind !== 'emote') Save.cos[c.kind] = id;
+  persist(); Sound.play('jackpot'); toast(`✨ Đã mua & trang bị <b>${c.name}</b>`);
+  applyFrame(); renderShop();
+}
+function equipCos(id) {
+  const c = COS_BY_ID[id];
+  if (!c || !Save.cos.own.includes(id) || c.kind === 'emote') return;
+  Save.cos[c.kind] = Save.cos[c.kind] === id ? '' : id;
+  persist(); applyFrame(); renderShop();
+}
+/** Biểu cảm đang dùng = 6 cơ bản + gói đã mua. */
+const myEmotes = () => [...EMOTES, ...COSMETICS.filter((c) => c.kind === 'emote' && Save.cos && Save.cos.own.includes(c.id)).flatMap((c) => c.emotes)];
+const ALL_EMOTES = [...EMOTES, ...COSMETICS.filter((c) => c.kind === 'emote').flatMap((c) => c.emotes)];
+function applyFrame() {
+  const im = $('hdrAvatar');
+  if (!im) return;
+  const c = Save.cos && COS_BY_ID[Save.cos.frame];
+  im.style.background = c ? c.css : '';
+  im.style.padding = c ? '3px' : '';
+  im.classList.toggle('framed', !!c);
+}
+function enhanceBall(id) {
+  ecoInit();
+  const lv = enhLv(id), c = enhCost(lv);
+  if (!isUnlocked(id) || lv >= ENH_MAX) return;
+  if (Save.items.core < c.core || Save.items.stone < c.stone) { toast(`Cần ${c.core} 🔷 Lõi Năng Lượng + ${c.stone} 💎 Đá Cường Hoá – mua trong Cửa Hàng › Nâng Cấp.`); return; }
+  Save.items.core -= c.core; Save.items.stone -= c.stone;
+  Save.enh[id] = lv + 1; persist();
+  Sound.play('jackpot'); toast(`⚒ Cường hoá <b>${DEF_BY_ID[id].name}</b> lên +${lv + 1} (+${(lv + 1) * ENH_PCT}% máu & sức mạnh khi đấu máy)`);
+  openBall(id);
+}
+
+// ----- áp vật phẩm vào trận đấu máy (không áp dụng Xếp Hạng & trực tuyến) -----
+const isPveLocal = () => !NET.room && !(RANK.cur && RANK.cur.bot);
+function applyLoadout() {
+  ecoInit();
+  if (!isPveLocal()) return;
+  const mine = G.mine.map((i) => G.orbs[i]).filter(Boolean);
+  const used = [];
+  for (const o of mine) {
+    const lv = enhLv(o.def.id);
+    if (lv) { const k = 1 + lv * ENH_PCT / 100; o.maxHp = Math.round(o.maxHp * k); o.hp = o.maxHp; o.powMul = (o.powMul || 1) * k; }
+  }
+  if (Save.auto.charm && Save.items.charm > 0 && mine.length) {
+    Save.items.charm--; used.push(ITEMS.charm.icon + ' Thẻ Bùa');
+    for (const o of mine) { o.barrier = (o.barrier || 0) + Math.round(o.maxHp * 0.15); o.charmBoost = true; }
+  }
+  if (Save.auto.revive && Save.items.revive > 0 && mine.length) {
+    Save.items.revive--; used.push(ITEMS.revive.icon + ' Bình Hồi Sinh');
+    for (const o of mine) o.teamRevive = true;
+  }
+  if (used.length) { persist(); toast('🎒 Dùng bổ trợ: ' + used.join(' · ')); }
+}
+/** Gọi khi bắt đầu chạy: Thẻ Bùa tăng tốc 3 giây. */
+function loadoutRun() { for (const o of G.orbs) if (o.charmBoost) o.boostUntil = G.time + 3; }
+/** Bình Hồi Sinh: bóng đầu tiên của đội bị hạ → hồi 40% máu (1 lần/trận). Trả true nếu đã cứu. */
+function teamReviveCheck(t) {
+  if (!t.teamRevive) return false;
+  for (const o of G.orbs) o.teamRevive = false;
+  t.hp = Math.round(t.maxHp * 0.4); t.invulnUntil = G.time + 1;
+  ringFx(t.x, t.y, 90, '#86efac', 0.6, 8); burst(t.x, t.y, '#bbf7d0', 30, 300);
+  floatText(t.x, t.y - t.r - 18, '🧪 HỒI SINH!', '#86efac', 22); Sound.play('grow');
+  return true;
+}
+
+// ----- ngoại trang trong trận (chỉ bóng của bạn, hiển thị trên máy bạn) -----
+function cosOf(kind) { const id = Save.cos && Save.cos[kind]; return id ? COS_BY_ID[id] : null; }
+function cosUnder() {
+  const tr = cosOf('trail'), au = cosOf('aura');
+  if (!tr && !au) return;
+  for (const i of G.mine) {
+    const o = G.orbs[i];
+    if (!o) continue;
+    if (tr) {
+      const pts = o._trail || (o._trail = []);
+      if (o.alive && G.phase === 'run') { pts.push(o.x, o.y); if (pts.length > 44) pts.splice(0, 2); }
+      const n = pts.length / 2;
+      if (n > 2) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalCompositeOperation = 'lighter';
+        for (let k = 1; k < n; k++) {
+          const f = k / n;
+          ctx.strokeStyle = tr.cols[Math.floor((k + G.time * 20) / 3) % tr.cols.length];
+          ctx.globalAlpha = f * 0.7; ctx.lineWidth = o.r * 1.2 * f;
+          ctx.beginPath(); ctx.moveTo(pts[(k - 1) * 2], pts[(k - 1) * 2 + 1]); ctx.lineTo(pts[k * 2], pts[k * 2 + 1]); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    if (au && o.alive) {
+      const p = 0.5 + 0.5 * Math.sin(G.time * 4);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(o.x, o.y, o.r * 0.8, o.x, o.y, o.r * 1.9);
+      g.addColorStop(0, rgba(au.col, 0.5)); g.addColorStop(1, rgba(au.col, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 1.9, 0, TAU); ctx.fill();
+      ctx.strokeStyle = rgba(au.col, 0.6 + 0.3 * p); ctx.lineWidth = 3;
+      for (let k = 0; k < 3; k++) { const a = G.time * 2 + k * TAU / 3; ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 9 + p * 3, a, a + 1.1); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+}
+function cosHit(src, t) {
+  const h = cosOf('hit');
+  if (!h || !G.mine.includes(src.idx)) return;
+  const x = (src.x + t.x) / 2, y = (src.y + t.y) / 2;
+  for (let k = 0; k < 10; k++) {
+    const a = rand(0, TAU), sp = rand(120, 320);
+    G.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.7, max: 0.7, color: h.col, kind: 'cos', shape: h.shape, size: rand(6, 11), rot: rand(0, TAU) });
+  }
+}
+/** Vẽ hạt ngoại trang (gọi từ drawFx của engine qua kind 'cos'). */
+function drawCosParticle(p) {
+  const k = p.life / p.max, s = p.size * (0.6 + 0.4 * k);
+  ctx.save(); ctx.globalAlpha = k; ctx.translate(p.x, p.y); ctx.rotate(p.rot + (1 - k) * 4);
+  ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  if (p.shape === 'heart') { ctx.moveTo(0, s * 0.6); ctx.bezierCurveTo(-s * 1.2, -s * 0.2, -s * 0.5, -s, 0, -s * 0.35); ctx.bezierCurveTo(s * 0.5, -s, s * 1.2, -s * 0.2, 0, s * 0.6); }
+  else if (p.shape === 'bolt') { ctx.moveTo(-s * 0.2, -s); ctx.lineTo(s * 0.5, -s * 0.1); ctx.lineTo(0, -s * 0.05); ctx.lineTo(s * 0.25, s); ctx.lineTo(-s * 0.5, 0.1 * s); ctx.lineTo(0, 0); ctx.closePath(); }
+  else if (p.shape === 'coin') { ctx.ellipse(0, 0, s * 0.7, s * 0.7 * Math.abs(Math.cos(p.rot + G.time * 8)) + 1, 0, 0, TAU); }
+  else { for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.42 : s; const a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); }
+  ctx.fill(); ctx.restore();
+}
+
+// ----- nguồn Tinh Tú: thưởng mùa Xếp Hạng (theo hạng cao nhất mùa trước) -----
+const SEASON_STARS = [50, 100, 200, 300, 450, 600, 800, 1000];
+function seasonRewardCheck(st) {
+  if (!st || !st.season) return;
+  const cur = { s: String(st.season), peak: st.peak_rp | 0, ch: !!st.challenger };
+  const last = Save.rkSeason;
+  if (last && last.s && last.s !== cur.s && !last.paid) {
+    const tier = rankInfo(last.peak, last.ch).tier, n = SEASON_STARS[tier] || 50;
+    addStars(n);
+    toast(`🏆 Thưởng mùa Xếp Hạng (${RANK_TIERS[tier].name}): <b>+${n} ⭐ Tinh Tú</b>`, 5000);
+  }
+  Save.rkSeason = { s: cur.s, peak: Math.max(cur.peak, last && last.s === cur.s ? last.peak | 0 : 0), ch: cur.ch, paid: false };
+  persist();
+}
+
+// ----- sự kiện: Lễ Hội Kiếm Khí (thưởng Tinh Tú & vật phẩm) -----
+const EVENT = {
+  id: 'ev_kiemkhi', name: 'Lễ Hội Kiếm Khí', icon: '⚔', start: '2026-12-01', end: '2027-01-15',
+  quests: [
+    { id: 'ev_play10', name: 'Chơi 10 trận bất kỳ', key: 'matches', goal: 10, give: { stars: 120 } },
+    { id: 'ev_win10', name: 'Thắng 10 trận', key: 'wins', goal: 10, give: { stars: 200, ticket: 2 } },
+    { id: 'ev_rank3', name: 'Thắng 3 loạt Xếp Hạng', key: 'rankWins', goal: 3, give: { stars: 250 } },
+    { id: 'ev_spin10', name: 'Quay Vòng Quay Định Mệnh 10 lần', key: 'spins', goal: 10, give: { stars: 150, revive: 1 } },
+  ],
+};
+const eventOn = () => { const d = new Date(), s = new Date(EVENT.start + 'T00:00:00'), e = new Date(EVENT.end + 'T23:59:59'); return d >= s && d <= e; };
+function eventState() {
+  if (!Save.ev || Save.ev.id !== EVENT.id) { Save.ev = { id: EVENT.id, claimed: [] }; for (const q of QKEYS) Save.ev[q] = 0; }
+  return Save.ev;
+}
+function claimEvent(id) {
+  const q = EVENT.quests.find((x) => x.id === id), st = eventState();
+  if (!q || !eventOn() || st.claimed.includes(id) || (st[q.key] | 0) < q.goal) return;
+  st.claimed.push(id); addItems(q.give); Sound.play('jackpot');
+  toast(`${EVENT.icon} ${EVENT.name}: ${giveText(q.give)}`);
+  renderPage();
+}
+
+// ----- Vòng Quay Định Mệnh: trả bằng Vé (ưu tiên) hoặc Tinh Tú · Bảo Hiểm bậc S · lịch sử -----
+function pullCostLabel(n) {
+  ecoInit();
+  if (Save.items.ticket >= n) return `${n} Vé`;
+  return `${(n === 1 ? STAR_PULL : STAR_PULL10).toLocaleString('vi-VN')} ⭐`;
+}
+function payPulls(n) {
+  ecoInit();
+  if (Save.items.ticket >= n) { Save.items.ticket -= n; persist(); renderStars(); return true; }
+  const c = n === 1 ? STAR_PULL : STAR_PULL10;
+  if (Save.stars >= c) { addStars(-c); return true; }
+  toast(`Cần ${n} 🎫 Vé Triệu Hồi hoặc ${c.toLocaleString('vi-VN')} ⭐ Tinh Tú. <b>Mua Vé bằng Vàng</b> trong Cửa Hàng › Tài Nguyên.`, 4000);
+  return false;
+}
+function wheelButtons() {
+  const a = $('btnSpin'), b = $('btnSpin10');
+  if (!a || !b) return;
+  ecoInit();
+  a.innerHTML = `QUAY 1 LẦN <small>${pullCostLabel(1)}</small>`;
+  b.innerHTML = `🎰 QUAY 10 LẦN <small>${pullCostLabel(10)}</small>`;
+  a.disabled = Wheel.spinning || (Save.items.ticket < 1 && Save.stars < STAR_PULL);
+  b.disabled = Wheel.spinning || (Save.items.ticket < 10 && Save.stars < STAR_PULL10);
+  const pt = $('pityTxt'), pb = $('pityBar');
+  if (pt) pt.textContent = `${Save.pity}/${PITY_MAX}`;
+  if (pb) pb.style.width = Math.min(100, (Save.pity / PITY_MAX) * 100) + '%';
+  const st = $('slotStars'); if (st) st.textContent = Save.stars.toLocaleString('vi-VN');
+  const tk = $('slotGold'); if (tk) tk.textContent = Save.items.ticket.toLocaleString('vi-VN');
+}
+/** Chọn bậc có Bảo Hiểm: đủ PITY_MAX lượt chưa ra S → lượt kế chắc chắn S. */
+function rollPity(odds) {
+  ecoInit();
+  Save.pity++;
+  let i;
+  if (Save.pity >= PITY_MAX) { const c = Wheel.list.map((x, k) => (x.tier === 'S' ? k : -1)).filter((k) => k >= 0); i = c[Math.floor(Math.random() * c.length)]; }
+  else i = rollSlot(odds);
+  if (Wheel.list[i].tier === 'S') Save.pity = 0;
+  return i;
+}
+/** Ghi kết quả quay vào bóng sở hữu: mới → mở khoá; trùng → Tinh Tú. Trả {isNew, stars}. */
+function grantPull(d) {
+  ecoInit();
+  let isNew = false, stars = 0;
+  if (Save.unlocked.includes(d.id)) { stars = DUP_STARS[d.tier]; Save.stars += stars; }
+  else {
+    isNew = true; Save.unlocked.push(d.id);
+    if (Save.shards[d.id]) { Save.stars += Save.shards[d.id] * SHARD_STAR; delete Save.shards[d.id]; }
+    questProgress('unlocks'); if (d.tier === 'S') questProgress('unlockS');
+  }
+  Save.pulls.unshift({ t: Date.now(), id: d.id, n: isNew ? 1 : 0 });
+  Save.pulls = Save.pulls.slice(0, 50);
+  persist(); renderStars(stars);
+  return { isNew, stars };
+}
+function openPullHistory() {
+  ecoInit();
+  const rows = Save.pulls.map((p) => { const d = DEF_BY_ID[p.id]; if (!d) return ''; const dt = new Date(p.t);
+    return `<div class="phrow ${d.tier}"><img src="${portraitUrl(d, 64)}" width="32" height="32" alt=""><span class="badge sm ${d.tier}">${d.tier}</span><b>${escapeHtml(d.name)}</b>
+      <span class="phn">${p.n ? '🎉 Mới' : `♻ +${DUP_STARS[d.tier]} ⭐`}</span><small>${pad2(dt.getHours())}:${pad2(dt.getMinutes())} ${dt.getDate()}/${dt.getMonth() + 1}</small></div>`; }).join('');
+  $('wheelResult').innerHTML = `<div class="box phbox"><h3 style="margin:0 0 6px">📜 Lịch sử triệu hồi (50 lượt gần nhất)</h3>${rows || '<div class="hint">Chưa có lượt quay nào.</div>'}</div>`;
+}
+
+// ----- CỬA HÀNG TRỰC TUYẾN: Ngoại Trang · Chợ Mảnh · Bổ Trợ Chiến Thuật · Nâng Cấp & Tài Nguyên · Nạp (khoá) -----
+const SHOP_TABS = [
+  { k: 'cos', icon: '✨', name: 'Ngoại Trang' },
+  { k: 'shard', icon: '🧩', name: 'Chợ Mảnh' },
+  { k: 'tac', icon: '🎒', name: 'Bổ Trợ Chiến Thuật' },
+  { k: 'res', icon: '⚒', name: 'Nâng Cấp & Tài Nguyên' },
+  { k: 'top', icon: '💳', name: 'Nạp Tinh Tú' },
+];
+const priceBtn = (attr, gold, star, owned) => owned ? '' : [
+  gold ? `<button class="btn sm gold" ${attr} data-cur="gold">💰 ${gold.toLocaleString('vi-VN')}</button>` : '',
+  star ? `<button class="btn sm starbtn" ${attr} data-cur="star">⭐ ${star.toLocaleString('vi-VN')}</button>` : '',
+].join('');
+/** Ô xem trước ngoại trang (vẽ bằng CSS). */
+function cosPreview(c) {
+  if (c.kind === 'trail') return `<div class="cprev trail" style="--g:linear-gradient(90deg,transparent,${c.cols.join(',')})"><i></i><b></b></div>`;
+  if (c.kind === 'hit') return `<div class="cprev hit" style="--c:${c.col}">${{ star: '✦ ✧ ✦', heart: '❤ ❥ ❤', bolt: 'ϟ ⚡ ϟ', coin: '◉ ◎ ◉' }[c.shape]}</div>`;
+  if (c.kind === 'aura') return `<div class="cprev aura" style="--c:${c.col}"><b></b></div>`;
+  if (c.kind === 'frame') return `<div class="cprev frame" style="--g:${c.css}"><img src="${$('hdrAvatar') ? $('hdrAvatar').src : ''}" alt=""></div>`;
+  return `<div class="cprev emo">${c.emotes.join(' ')}</div>`;
+}
+function shopCosHtml() {
+  ecoInit();
+  return Object.entries(COS_KIND).map(([kind, label]) => `<div class="shsec"><h4>${label}</h4><div class="shgrid">${COSMETICS.filter((c) => c.kind === kind).map((c) => {
+    const own = Save.cos.own.includes(c.id), on = Save.cos[c.kind] === c.id;
+    return `<div class="shitem ${own ? 'own' : ''} ${on ? 'on' : ''}">${cosPreview(c)}<div class="shnm">${c.name}</div>
+      <div class="shact">${own ? (c.kind === 'emote' ? '<span class="st ok">✔ Đã có</span>' : `<button class="btn sm ${on ? 'purple' : 'primary'}" data-cosq="${c.id}">${on ? '✔ Đang dùng' : 'Trang bị'}</button>`) : priceBtn(`data-cos="${c.id}"`, c.gold, c.star)}</div></div>`;
+  }).join('')}</div></div>`).join('') + '<div class="hint" style="text-align:left">Ngoại trang hiển thị cho bóng của bạn trên màn hình của bạn (vệt di chuyển, va chạm, hào quang); khung viền hiện ở ảnh đại diện; biểu cảm dùng được trong Sảnh.</div>';
+}
+function shopShardHtml() {
+  const ids = shardMarket(), st = shopState();
+  return `<div class="shsec"><h4>Mảnh bóng hôm nay <small>· đổi mới sau <b>${resetCountdown('daily')}</b></small></h4><div class="shgrid shards">${ids.map((id) => {
+    const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), have = (Save.shards && Save.shards[id]) | 0, need = SHARD_NEED[d.tier], left = SHARD_DAY_MAX - ((st.d['sh_' + id]) | 0);
+    return `<div class="shitem shard" style="--ring:${TIERS[d.tier].ring}"><img src="${portraitUrl(d, 120)}" width="64" height="64" alt="">
+      <div class="shnm"><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)}</div>
+      <div class="shsub">${own ? `Đã sở hữu · mảnh đổi ${SHARD_STAR} ⭐/mảnh` : `🧩 ${have}/${need} mảnh`}</div>
+      ${own ? '' : `<div class="qbar"><i style="width:${(have / need) * 100}%"></i></div>`}
+      <div class="shact"><button class="btn sm gold" data-shard="${id}" ${left > 0 ? '' : 'disabled'}>💰 ${SHARD_PRICE[d.tier]} · ${SHARD_PACK} mảnh</button></div>
+      <div class="shsub">Còn ${left}/${SHARD_DAY_MAX} lượt hôm nay</div></div>`;
+  }).join('')}</div></div>
+  <div class="hint" style="text-align:left">Đủ mảnh (S ${SHARD_NEED.S} · A ${SHARD_NEED.A} · B ${SHARD_NEED.B}) là mở khoá bóng ngay. Mỗi ngày bán 1 bóng S, 1 bóng A, 2 bóng B (ưu tiên bóng bạn chưa có).</div>`;
+}
+function resCard(it) {
+  const m = ITEMS[it.id], left = it.wk ? it.wk - boughtW(it.id) : Infinity;
+  return `<div class="shitem"><div class="shico">${m.icon}</div><div class="shnm">${m.name}</div><div class="shsub">${m.desc}</div>
+    <div class="shsub">Có: <b>${(Save.items[it.id] | 0).toLocaleString('vi-VN')}</b> · ${it.wk ? `còn ${left}/${it.wk} lượt tuần` : '<span class="shtag">Không giới hạn</span>'}</div>
+    <div class="shact"><button class="btn sm gold" data-res="${it.id}" ${left > 0 ? '' : 'disabled'}>💰 ${it.gold}</button></div></div>`;
+}
+function bundleCard(b) {
+  const left = b.wk ? b.wk - boughtW(b.id) : Infinity;
+  return `<div class="shitem bundle"><div class="shico">${b.icon}</div><div class="shnm">${b.name}</div><div class="shsub">${giveText(b.give)}</div>
+    <div class="shsub"><span class="shtag">${b.note}</span> · ${b.wk ? `còn ${left}/${b.wk} lượt tuần` : 'không giới hạn'}</div>
+    <div class="shact"><button class="btn sm ${b.star ? 'starbtn' : 'gold'}" data-res="${b.id}" ${left > 0 ? '' : 'disabled'}>${b.star ? '⭐ ' + b.star : '💰 ' + b.gold}</button></div></div>`;
+}
+function shopTacHtml() {
+  ecoInit();
+  const tog = (k) => `<label class="tog"><input type="checkbox" data-auto="${k}" ${Save.auto[k] ? 'checked' : ''}> Tự dùng khi đấu máy</label>`;
+  return `<div class="shsec"><h4>Bổ trợ chiến thuật</h4><div class="shgrid">${RES_SHOP.filter((x) => ['charm', 'swap', 'revive'].includes(x.id)).map(resCard).join('')}</div>
+    <div class="row" style="justify-content:flex-start;gap:14px;margin-top:8px">${ITEMS.charm.icon} ${tog('charm')} ${ITEMS.revive.icon} ${tog('revive')}</div>
+    <div class="hint" style="text-align:left">Thẻ Bùa & Bình Hồi Sinh tự dùng khi đấu với máy (không áp dụng Xếp Hạng & trực tuyến để công bằng). Đá Đổi Hệ dùng ở màn chọn bóng khi đấu Xếp Hạng với máy.</div></div>
+    <div class="shsec"><h4>Gói tuần giới hạn</h4><div class="shgrid">${bundleCard(BUNDLES.find((b) => b.id === 'b_tac'))}</div></div>`;
+}
+function shopResHtml() {
+  ecoInit();
+  return `<div class="shsec"><h4>Nâng cấp & tài nguyên</h4><div class="shgrid">${RES_SHOP.filter((x) => ['ticket', 'core', 'stone'].includes(x.id)).map(resCard).join('')}</div>
+    <div class="hint" style="text-align:left">⚒ <b>Cường hoá bóng</b>: vào Bộ sưu tập → chọn bóng → Cường hoá (tối đa +${ENH_MAX}, mỗi cấp +${ENH_PCT}% máu & sức mạnh khi đấu với máy).</div></div>
+    <div class="shsec"><h4>Gói tuần giới hạn</h4><div class="shgrid">${BUNDLES.filter((b) => b.id !== 'b_tac').map(bundleCard).join('')}</div></div>`;
+}
+function shopTopHtml() {
+  return `<div class="shsec locked"><h4>💳 Nạp Tinh Tú</h4>
+    <div class="shgrid">${[[300, '29.000đ'], [980, '89.000đ'], [2050, '179.000đ']].map(([n, p]) => `<div class="shitem lockitem"><div class="shico">⭐</div><div class="shnm">${n.toLocaleString('vi-VN')} Tinh Tú</div><div class="shsub">${p}</div><div class="shact"><button class="btn sm" disabled>🔒 Sắp ra mắt</button></div></div>`).join('')}</div>
+    <div class="hint" style="text-align:left">🔒 Chưa mở thanh toán. Hiện có thể nhận Tinh Tú miễn phí: bóng trùng khi quay, mảnh dư, nhiệm vụ tuần ⭐ Thử thách, thưởng mùa Xếp Hạng, sự kiện.</div></div>`;
+}
+function renderShop() {
+  ecoInit();
+  const tab = UI.shopTab || 'cos';
+  const body = { cos: shopCosHtml, shard: shopShardHtml, tac: shopTacHtml, res: shopResHtml, top: shopTopHtml }[tab]();
+  $('pg-shop').innerHTML = `<div class="shopwrap">
+    <h2 class="pgtitle shoptitle"><button class="btn sm" data-go="home">←</button> ${svgIcon('shop', 'gi ttl')} Cửa Hàng Trực Tuyến</h2>
+    <div class="box summonbar">
+      <div class="smic">🎡</div>
+      <div class="smtx"><b>Vòng Quay Định Mệnh</b><small>Nơi duy nhất triệu hồi bóng mới · 1 🎫 Vé hoặc ${STAR_PULL} ⭐ / lượt · Bảo Hiểm ${Save.pity}/${PITY_MAX} lượt</small></div>
+      <button class="btn gold" data-wheel="1">Triệu hồi ›</button>
+    </div>
+    <div class="shopbody">
+      <div class="shoptabs">${SHOP_TABS.map((t) => `<button data-shtab="${t.k}" class="${tab === t.k ? 'on' : ''}"><span>${t.icon}</span>${t.name}</button>`).join('')}</div>
+      <div class="shoppane">${body}</div>
+    </div>
+    <div class="shopwallet"><span>💰 Vàng <b>${Save.gold.toLocaleString('vi-VN')}</b></span><span>⭐ Tinh Tú <b>${Save.stars.toLocaleString('vi-VN')}</b></span><span>🎫 Vé <b>${Save.items.ticket.toLocaleString('vi-VN')}</b></span><span>🔷 <b>${Save.items.core}</b> 💎 <b>${Save.items.stone}</b></span></div>
+  </div>`;
+}
+/** Hộp sự kiện trên trang chủ. */
+function eventBoxHtml() {
+  if (!eventOn()) return '';
+  const st = eventState();
+  return `<div class="box evbox"><div class="sechead"><h3>${EVENT.icon} Sự kiện: ${EVENT.name}</h3><span class="hint">đến ${EVENT.end.split('-').reverse().join('/')}</span></div>
+    ${EVENT.quests.map((q) => { const v = Math.min(st[q.key] | 0, q.goal), done = v >= q.goal, got = st.claimed.includes(q.id);
+      return `<div class="quest${got ? ' got' : ''}"><div class="qn">${q.name}<div class="qbar"><i style="width:${(v / q.goal) * 100}%"></i></div></div>
+        <span class="qv">${v}/${q.goal}</span>${got ? '<span class="st ok">✔ Đã nhận</span>' : `<button class="btn sm ${done ? 'gold' : ''}" data-evq="${q.id}" ${done ? '' : 'disabled'}>${giveText(q.give)}</button>`}</div>`; }).join('')}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const w = e.target.closest('[data-wheel]');
+  if (w) { openWheel(); return; }
+  const t = e.target.closest('[data-shtab]');
+  if (t) { UI.shopTab = t.dataset.shtab; renderShop(); return; }
+  const c = e.target.closest('[data-cos]');
+  if (c) { buyCos(c.dataset.cos, c.dataset.cur); return; }
+  const cq = e.target.closest('[data-cosq]');
+  if (cq) { equipCos(cq.dataset.cosq); return; }
+  const r = e.target.closest('[data-res]');
+  if (r) { buyRes(r.dataset.res); return; }
+  const sh = e.target.closest('[data-shard]');
+  if (sh) { buyShard(sh.dataset.shard); return; }
+  const ev = e.target.closest('[data-evq]');
+  if (ev) { claimEvent(ev.dataset.evq); return; }
+  const en = e.target.closest('[data-benh]');
+  if (en) { enhanceBall(en.dataset.benh); return; }
+});
+document.addEventListener('change', (e) => {
+  const a = e.target.closest('[data-auto]');
+  if (a) { ecoInit(); Save.auto[a.dataset.auto] = a.checked; persist(); }
+});
 
 // ----- chuyển màn hình -----
 function goHall() {
@@ -9667,6 +10263,8 @@ $('speed').oninput = (e) => { G.speed = +e.target.value; $('speedVal').textConte
 $('btnSpin').onclick = spinWheel;
 $('btnSpin10').onclick = spinWheel10;
 $('wheelClose').onclick = closeWheel;
+$('wheelHist').onclick = openPullHistory;
+$('wheelBuy').onclick = () => { Wheel.spinning || ($('wheelModal').classList.remove('show'), UI.shopTab = 'res', goPage('shop')); };
 $('wheelModal').addEventListener('click', (e) => { if (e.target === $('wheelModal')) closeWheel(); });
 $('devTools').hidden = !DEV_MODE;
 $('btnSettings').onclick = () => { $('chkUnlockAll').checked = Save.unlockAll; $('settingsModal').classList.add('show'); };
@@ -9696,6 +10294,7 @@ window.addEventListener('beforeunload', () => { if (NET.room) NET.room.leave().c
 
 loadSave();
 if (!Save.fid) { Save.fid = newFid(); persist(); }
+ecoWelcome(); applyFrame(); renderStars();
 Sound.on = Save.sound;
 UI.myBall = Save.main && isUnlocked(Save.main) ? Save.main : unlockedIds()[0];
 UI.slots = defaultSlots(G.mode);
@@ -9803,6 +10402,7 @@ async function loadRank(force) {
   try {
     await pushNow(); // máy chủ đọc điều kiện mở khoá từ bản lưu tài khoản
     RANK.st = await rankRpc('orb_ranked_status'); RANK.err = '';
+    seasonRewardCheck(RANK.st);
   } catch (e) { RANK.err = rankErr(e); }
   RANK.loading = false;
   HALL.lastPres = ''; hallPresence();
@@ -9908,6 +10508,7 @@ function openDraft(b, seat, onPick, leftMs = DRAFT_MS) {
       <div class="dst"><span>❤ ${Math.round(d.hp)}</span><span>⚔ ${d.atk}</span><span>➤ ${d.spd}</span></div></button>`; }).join('')}</div>
     <div class="dbar"><i id="dBar"></i></div>
     <div class="dhint" id="dHint">Bấm để chọn · hết giờ sẽ tự chọn ngẫu nhiên</div>
+    ${RANK.cur && RANK.cur.bot && Save.items && Save.items.swap > 0 ? `<button class="btn sm" id="dSwap">🔮 Đá Đổi Hệ: đổi 4 lựa chọn (còn ${Save.items.swap})</button>` : ''}
   </div>`;
   el.classList.add('show');
   DRAFT.done = false;
@@ -9923,6 +10524,17 @@ function openDraft(b, seat, onPick, leftMs = DRAFT_MS) {
     onPick(id);
   };
   el.querySelectorAll('.dcard').forEach((c) => (c.onclick = () => pick(c.dataset.pick)));
+  const sw = $('dSwap');
+  if (sw) sw.onclick = () => {
+    if (DRAFT.done || !(Save.items.swap > 0)) return;
+    let pool = unlockedIds().filter((x) => DEF_BY_ID[x].tier === t && !opts.includes(x));
+    if (!pool.length) pool = unlockedIds().filter((x) => DEF_BY_ID[x].tier === t);
+    if (!pool.length) { toast('Bạn không còn bóng bậc này để đổi.'); return; }
+    Save.items.swap--; persist();
+    b.opts[r][seat] = pool.sort(() => Math.random() - 0.5).slice(0, 4);
+    toast('🔮 Đã đổi lựa chọn mới!');
+    openDraft(b, seat, onPick, Math.max(1500, end - performance.now()));
+  };
   DRAFT.timer = setInterval(() => {
     const left = end - performance.now();
     const bar = $('dBar'); if (bar) bar.style.width = Math.max(0, (left / Math.max(1500, leftMs)) * 100) + '%';

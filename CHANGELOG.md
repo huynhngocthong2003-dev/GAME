@@ -1,5 +1,13 @@
 # Changelog
 
+## Đấu Trường – Cửa Hàng Trực Tuyến & Vòng Quay Định Mệnh mới
+- **Tinh Tú ⭐** (tiền cao cấp) hiện ở thanh trên cùng. Nguồn: bóng trùng khi quay (S 190 · A 160 · B 130 · C 100 · D 65), mảnh dư (10/mảnh), nhiệm vụ tuần ⭐ Thử thách (300/tuần), thưởng mùa Xếp Hạng theo hạng cao nhất (50–1.000), sự kiện **Lễ Hội Kiếm Khí** (01/12/2026–15/01/2027). Nạp tiền: khoá "Sắp ra mắt".
+- **Vòng Quay Định Mệnh**: quay bằng 🎫 Vé (mua 100 Vàng, không giới hạn) hoặc 160 ⭐ (×10: 10 Vé / 1.500 ⭐). Bảo Hiểm: 60 lượt chưa ra S → lượt kế chắc chắn S. Quay 10 chắc có ≥1 bóng A+. Lịch sử 50 lượt gần nhất.
+- **Cửa Hàng** 5 mục: Ngoại Trang (vệt di chuyển, hiệu ứng va chạm, hào quang bóng, khung avatar, gói biểu cảm) · Chợ Mảnh (mỗi ngày 1 S, 1 A, 2 B; đủ mảnh mở khoá bóng) · Bổ Trợ Chiến Thuật (Thẻ Bùa Lợi Khởi Đầu, Đá Đổi Hệ, Bình Hồi Sinh Đội) · Nâng Cấp & Tài Nguyên (Vé, Lõi Năng Lượng, Đá Cường Hoá, gói tuần) · Nạp Tinh Tú (khoá).
+- **Cường hoá bóng** +1…+5 (Lõi + Đá) trong thẻ chi tiết bóng: +3%/cấp máu & sức mạnh khi đấu với máy. Cường hoá, Thẻ Bùa, Bình Hồi Sinh không áp dụng Xếp Hạng & trực tuyến.
+- Quà ra mắt 1 lần: +5 Vé, +300 Tinh Tú. Người chơi mới có sẵn 3 Vé.
+- Sửa lỗi cũ: tiến độ nhiệm vụ (hạ gục, chiêu, sát thương, xếp hạng…) bị mất khi tải lại trang.
+
 ## Đấu Trường – Thưởng vàng Xếp Hạng
 - Kết thúc loạt Bo3 Xếp Hạng (đấu người hoặc máy): **thắng loạt +100 Vàng**, thua loạt +20 Vàng (trước chỉ nhận vàng của ván cuối như trận thường). Ghi rõ trên thẻ Xếp Hạng và thông báo khi tìm thấy đối thủ.
 
