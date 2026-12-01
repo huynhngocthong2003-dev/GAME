@@ -3530,8 +3530,8 @@ const ROSTER = [
   // ===== Bóng nhân vật chính & 3 bóng dị giới (ảnh do chủ game cung cấp) =====
   {
     id: 'aquaslime', tier: 'S', myth: true, power: true, name: 'Ma Vương Slime Lam', inspire: 'Nhân vật chính – Slime cầm kiếm linh khí', glyph: '💧', color: '#7dd3fc', color2: '#0c4a6e',
-    hp: 380, atk: 14, spd: 255, cd: 999, ult: 'Kiếm Linh Khí',
-    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (10 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới chiến đấu cùng (máu bằng 35%): <b>Rồng Phượng Hoàng Lửa</b> – khắc chế Vua Slime (đòn lửa khiến slime không tách được) · <b>Ma Vương Bóng Tối</b> – siêu hút máu, hồi máu cho cả chủ nhân · <b>Hộ Vệ Thánh Quang</b> – hồi máu & buff giáp cho chủ nhân. Gặp Vua Slime, bóng triệu hồi nào cũng giúp Ma Vương có cơ hội ngang ngửa. Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,5</b> đến hết trận.',
+    hp: 330, atk: 14, spd: 255, cd: 999, ult: 'Kiếm Linh Khí',
+    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (8 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới chiến đấu cùng (<b>80 máu</b>): <b>Rồng Phượng Hoàng Lửa</b> – khắc chế Vua Slime (đòn lửa khiến slime không tách được) · <b>Ma Vương Bóng Tối</b> – siêu hút máu, hồi máu cho cả chủ nhân · <b>Hộ Vệ Thánh Quang</b> – hồi máu & buff giáp cho chủ nhân. Gặp Vua Slime, bóng triệu hồi nào cũng giúp Ma Vương có cơ hội ngang ngửa. Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,2</b> đến hết trận.',
     cast() { /* chưa nuốt sức mạnh: chỉ có Kiếm Linh Khí */ },
     update(o, dt) { aquaUpdate(o, dt); },
     onCollide(o) { aquaSlash(o); },
@@ -3542,7 +3542,7 @@ const ROSTER = [
   {
     id: 'flamedragon', slimeCounter: 'burn', tier: 'A', myth: true, power: true, name: 'Rồng Phượng Hoàng Lửa', inspire: 'Thần thú lửa – dị giới', glyph: '🐉', color: '#f97316', color2: '#7f1d1d',
     hp: 325, atk: 14.5, spd: 248, cd: 6, ult: 'Hơi Thở Rồng',
-    skill: 'Mỗi 6 giây phun <b>Hơi Thở Rồng</b> 1,2 giây thành <b>hình nón lửa</b> 260px về phía địch gần nhất: liên tục 3,5 sát thương mỗi 0,15 giây kèm thiêu đốt. Né ra khỏi hình nón là tránh được. <i>Khắc tinh Vua Slime: đòn của rồng gây thêm 45% sát thương lên slime và slime trúng đòn <b>không tách được</b>.</i>',
+    skill: 'Mỗi 6 giây phun <b>Hơi Thở Rồng</b> 1,2 giây thành <b>hình nón lửa</b> 260px về phía địch gần nhất: liên tục 3,5 sát thương mỗi 0,15 giây kèm thiêu đốt. Né ra khỏi hình nón là tránh được. <i>Khắc tinh Vua Slime: đòn của rồng gây thêm 35% sát thương lên slime và slime trúng đòn <b>không tách được</b>.</i>',
     cast(o) { const t = nearestEnemy(o); if (!t) return; o.data.breathUntil = G.time + 1.2; o.data.breathT = 0; o.data.breathA = Math.atan2(t.y - o.y, t.x - o.x); announce(o, 'Hơi Thở Rồng'); Sound.play('fire'); },
     update(o, dt) {
       if (G.time >= (o.data.breathUntil || 0)) return;
@@ -3583,7 +3583,7 @@ const ROSTER = [
   {
     id: 'holyguard', tier: 'A', myth: true, power: true, name: 'Hộ Vệ Thánh Quang', inspire: 'Hiệp sĩ ánh sáng có cánh – dị giới', glyph: '✨', color: '#fde68a', color2: '#b45309',
     hp: 360, atk: 14.5, spd: 240, cd: 6, ult: 'Cánh Thánh Quang',
-    skill: 'Mỗi 6 giây giương <b>Cánh Thánh Quang</b>: <b>hồi 6 máu</b>, tạo <b>lá chắn giáp 6</b> và <b>Giáp Thánh</b> (mỗi đòn nhận giảm thẳng 3 sát thương, 6,5 giây) cho mình và đồng minh trong 240px (chủ nhân nếu là bóng triệu hồi); được ban phước thì đánh <b>Vua Slime</b> mạnh gấp 2,2; bản thân thêm khiên giảm 50% sát thương trong 3 giây và đánh dấu địch gần nhất – 0,8 giây sau <b>cột sáng thánh</b> giáng xuống chỗ đánh dấu (80px): 28 sát thương và làm chậm. Né khỏi vòng sáng là tránh được.',
+    skill: 'Mỗi 6 giây giương <b>Cánh Thánh Quang</b>: <b>hồi 6 máu</b>, tạo <b>lá chắn giáp 6</b> và <b>Giáp Thánh</b> (mỗi đòn nhận giảm thẳng 3 sát thương, 6,5 giây) cho mình và đồng minh trong 240px (chủ nhân nếu là bóng triệu hồi); được ban phước thì đánh <b>Vua Slime</b> mạnh gấp 2,4; bản thân thêm khiên giảm 50% sát thương trong 3 giây và đánh dấu địch gần nhất – 0,8 giây sau <b>cột sáng thánh</b> giáng xuống chỗ đánh dấu (80px): 28 sát thương và làm chậm. Né khỏi vòng sáng là tránh được.',
     cast(o) {
       // hồi máu + giáp thánh cho mình và đồng minh trong 240px (chủ nhân nếu là bóng triệu hồi)
       for (const a of G.orbs) if (a.alive && a.team === o.team && (a === o || a === o.summonOf || Math.hypot(a.x - o.x, a.y - o.y) < 240)) {
@@ -4762,7 +4762,7 @@ function aquaDevour(o, T) {
   const B = aquaBase();
   o.def = {
     ...B, cd: T.cd, ult: T.ult, devoured: T,
-    slimeCounter: T.slimeCounter, lifesteal: T.lifesteal, cast: T.cast, skillMul: (T.skillMul || 1) * 1.5, meleeMulFn: T.meleeMulFn, speedMul: T.speedMul, massMul: T.massMul, onHurt: T.onHurt, preHurt: T.preHurt, color: T.color,
+    slimeCounter: T.slimeCounter, lifesteal: T.lifesteal, cast: T.cast, skillMul: (T.skillMul || 1) * 1.2, meleeMulFn: T.meleeMulFn, speedMul: T.speedMul, massMul: T.massMul, onHurt: T.onHurt, preHurt: T.preHurt, color: T.color,
     drawOver(oo) { aquaTint(oo, T.color); if (T.drawOver) T.drawOver(oo); },
     update(oo, dt) { if (T.update) T.update(oo, dt); aquaUpdate(oo, dt); },
     onCollide(oo, e) { aquaSlash(oo); if (T.onCollide) T.onCollide(oo, e); },
@@ -4810,7 +4810,7 @@ function aquaUpdate(o, dt) {
     const k = spick(AQUA_SUMMONS), D = DEF_BY_ID[k];
     const a = srand(0, TAU), x = clamp(o.x + Math.cos(a) * (o.r + 50), PAD + 30, W - PAD - 30), y = clamp(o.y + Math.sin(a) * (o.r + 50), PAD + 30, H - PAD - 30);
     const m = makeOrb(D, x, y, G.orbs.length, o.team);
-    Object.assign(m, { summonOf: o, family: o, owner: (o.owner ? o.owner + ' · ' : '') + 'Triệu hồi', baseR: m.baseR * 0.78, r: m.baseR * 0.78, maxHp: Math.round(m.maxHp * 0.35), powMul: o.powMul });
+    Object.assign(m, { summonOf: o, family: o, owner: (o.owner ? o.owner + ' · ' : '') + 'Triệu hồi', baseR: m.baseR * 0.78, r: m.baseR * 0.78, maxHp: 80, powMul: o.powMul });
     m.hp = m.maxHp; m.vx = Math.cos(a) * 300; m.vy = Math.sin(a) * 300;
     G.orbs.push(m);
     ringFx(x, y, 70, D.color, 0.6, 8); burst(x, y, D.color, 30, 280);
@@ -4821,7 +4821,7 @@ function aquaSlash(o) {
   if (G.time < (o.data.slashCd || 0)) return;
   o.data.slashCd = G.time + 0.5;
   const sp = Math.hypot(o.vx, o.vy) || 1;
-  fireProjectileDir(o, o.vx / sp, o.vy / sp, { kind: 'aquaslash', r: 13, speed: 720, dmg: 10, color: '#7dd3fc', pierce: true, homing: 0, life: 0.6, knock: 90 });
+  fireProjectileDir(o, o.vx / sp, o.vy / sp, { kind: 'aquaslash', r: 13, speed: 720, dmg: 8, color: '#7dd3fc', pierce: true, homing: 0, life: 0.6, knock: 90 });
 }
 function aquaDraw(o) {
   // dây linh khí nối với bóng triệu hồi (cùng phe)
@@ -5050,7 +5050,7 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (t.def.splitOnHit && t.gen && (kind === 'skill' || kind === 'burn')) dmg *= Math.max(0.3, Math.min(1, t.maxHp / Math.max(1, baseHpOf(t.def) * (t.powMul || 1))));
   // Khắc chế Vua Slime: chỉ Rồng Phượng Hoàng Lửa (bóng triệu hồi của Ma Vương Slime Lam) – lửa thiêu không cho tách
   const sc = src && src !== t && t.def.splitOnHit && !opts.reflected ? src.def.slimeCounter : null;
-  if (sc === 'burn') dmg *= 1.45;
+  if (sc === 'burn') dmg *= 1.35;
   // Cộng hưởng cặp kiếm sĩ: Hắc Ảnh +10% sát thương · cả cặp nhận ít hơn 5%
   if (src && src !== t && src.def.id === 'darkblade' && bladePair(src)) dmg *= 1.1;
   if (BLADE_PAIR[t.def.id] && bladePair(t)) dmg *= 0.95;
@@ -5062,7 +5062,7 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
     t.barrier -= ab; dmg -= ab;
     if (dmg <= 0) return 0;
   }
-  if (src && src !== t && t.def.splitOnHit && G.time < (src.armorUntil || 0)) dmg *= 2.2; // Ban Phước Thánh Quang: đánh Vua Slime mạnh gấp 2,2
+  if (src && src !== t && t.def.splitOnHit && G.time < (src.armorUntil || 0)) dmg *= 2.4; // Ban Phước Thánh Quang: đánh Vua Slime mạnh gấp 2,4
   if (G.time < (t.armorUntil || 0) && kind !== 'burn') dmg = Math.max(dmg * 0.25, dmg - (t.armorFlat || 0)); // Giáp Thánh: mỗi đòn nhận giảm thẳng 3
   if (t.def.preHurt && !opts.reflected && t.def.preHurt(t, dmg, src, kind)) return 0; // mai giáp Huyền Vũ chặn trọn đòn
   dmg = Math.min(dmg, t.hp);

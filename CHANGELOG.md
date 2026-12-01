@@ -1,5 +1,13 @@
 # Changelog
 
+## Đấu Trường – cân bằng Ma Vương Slime Lam (2026-12-01)
+- Máu 380 → 330 · nhát chém Kiếm Linh Khí 10 → 8 · nuốt sức mạnh bóng triệu hồi ×1,5 → ×1,2.
+- Bóng triệu hồi có **80 máu cố định** (trước 35% máu gốc).
+- Khắc chế Vua Slime: lửa Phượng Hoàng +35% (trước +45%) · Ban Phước Thánh Quang ×2,4 (trước ×2,2).
+- Mô phỏng 1v1:
+  - Ma Vương Slime Lam thắng trung bình bậc S 86% → 63%, bậc A 99% → 96%.
+  - Đấu Vua Slime theo bóng triệu hồi: Phượng Hoàng 55% · Bóng Tối 42% · Thánh Quang 63% (≈ 50/50 trong sai số).
+
 ## Đấu Trường – Ma Vương Slime Lam: mọi bóng triệu hồi đều ≈ 50/50 với Vua Slime (2026-12-01)
 - **Ma Vương Bóng Tối (đen):** hút 15% sát thương với mọi đối thủ; khi đánh Vua Slime hút tới 70%.
 - **Hộ Vệ Thánh Quang (trắng):** hồi 6 máu và lá chắn 6, thêm **Giáp Thánh** (mỗi đòn nhận giảm thẳng 3 sát thương, 6,5 giây) cho mình và chủ nhân. Được ban phước thì đánh Vua Slime mạnh gấp 2,2.
