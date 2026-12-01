@@ -1,5 +1,12 @@
 # Changelog
 
+## Đấu Trường – Bản đồ mới & tối ưu
+- Xoá 7 bản đồ cũ. Thêm **🍃 Sân Bốn Mùa** (Xuân → Hạ → Thu → Đông, mỗi mùa 15 giây, chuyển mờ dần, có biểu ngữ báo mùa) và **🔮 Sân Ấn Ký** (nền tối lưới mờ, vòng ấn ký cyan–tím, tia lửa ở rìa). Mặc định ngẫu nhiên 1 trong 2 sân mỗi trận; phòng trực tuyến đồng bộ sân.
+- Bỏ các vòng thừa quanh bóng: vòng nét đứt xoay của bóng S, vòng máu (đã có số máu trên thân), vòng vàng của bóng mình trong trận (chỉ còn lúc đếm ngược + mũi tên "Bạn").
+- Tối ưu vẽ: thân bóng tĩnh và các lớp sáng/bóng quanh quả cầu được vẽ sẵn thành ảnh; không vẽ khung đấu khi đang ở Sảnh/Cửa Hàng (đỡ tốn pin).
+- Dọn code thừa: 9 hàm không dùng, 86 luật CSS không dùng (~10 KB).
+- Xếp Hạng Đôi: 2 nút "Đồng đội máy" & "Mời bạn bè" ngang hàng.
+
 ## Đấu Trường – Xếp Hạng Đôi: 2 nút ngang hàng
 - Nút "🤖 Đồng đội máy" và "👥 Mời bạn bè" xếp ngang hàng, cùng kích thước.
 
