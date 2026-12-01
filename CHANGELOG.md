@@ -1,5 +1,12 @@
 # Changelog
 
+## Đấu Trường – vai mới cho 3 bóng triệu hồi của Ma Vương Slime Lam (2026-12-01)
+- **Rồng Phượng Hoàng Lửa** là bóng duy nhất khắc chế Vua Slime: đòn của rồng gây thêm 45% sát thương lên slime, và slime trúng đòn không tách được.
+  - Mô phỏng 160 trận: Ma Vương (khi gọi ra Phượng Hoàng) đấu Vua Slime ≈ 50/50.
+- **Ma Vương Bóng Tối (đen):** bỏ khắc chế slime, thêm Siêu Hút Máu – hồi 15% sát thương gây ra; là bóng triệu hồi thì chủ nhân cũng được hồi thêm một nửa lượng đó. Lãnh Địa Hắc Ám hút lại toàn bộ lượng máu rút được.
+- **Hộ Vệ Thánh Quang (trắng):** bỏ khắc chế slime; mỗi 6 giây hồi 6 máu và tạo lá chắn giáp 6 cho mình và đồng minh trong 240px (chủ nhân).
+- Hút máu không còn bị nhân thêm ×1,5 khi Ma Vương Slime Lam nuốt sức mạnh bóng triệu hồi.
+
 ## Đấu Trường – Vua Slime lớn lại nhanh hơn (2026-12-01)
 - Slime con lớn lại sau **4 giây** (trước 5 giây).
 - Mô phỏng 1v1 với bậc S: tỉ lệ thắng trung bình của Vua Slime 73% → 86%. Đổi Trọng Lực 0% → 70%, Ma Vương Slime Lam 40% → 95%; Thánh Hỏa Thanh Tẩy và Thu Hẹp Lãnh Địa vẫn 0%.
