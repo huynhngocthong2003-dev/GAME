@@ -3531,7 +3531,7 @@ const ROSTER = [
   {
     id: 'aquaslime', tier: 'S', myth: true, power: true, name: 'Ma Vương Slime Lam', inspire: 'Nhân vật chính – Slime cầm kiếm linh khí', glyph: '💧', color: '#7dd3fc', color2: '#0c4a6e',
     hp: 380, atk: 14, spd: 255, cd: 999, ult: 'Kiếm Linh Khí',
-    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (10 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới chiến đấu cùng (máu bằng 35%): <b>Rồng Phượng Hoàng Lửa</b> – khắc chế Vua Slime (đòn lửa khiến slime không tách được) · <b>Ma Vương Bóng Tối</b> – siêu hút máu, hồi máu cho cả chủ nhân · <b>Hộ Vệ Thánh Quang</b> – hồi máu & buff giáp cho chủ nhân. Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,5</b> đến hết trận.',
+    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (10 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới chiến đấu cùng (máu bằng 35%): <b>Rồng Phượng Hoàng Lửa</b> – khắc chế Vua Slime (đòn lửa khiến slime không tách được) · <b>Ma Vương Bóng Tối</b> – siêu hút máu, hồi máu cho cả chủ nhân · <b>Hộ Vệ Thánh Quang</b> – hồi máu & buff giáp cho chủ nhân. Gặp Vua Slime, bóng triệu hồi nào cũng giúp Ma Vương có cơ hội ngang ngửa. Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,5</b> đến hết trận.',
     cast() { /* chưa nuốt sức mạnh: chỉ có Kiếm Linh Khí */ },
     update(o, dt) { aquaUpdate(o, dt); },
     onCollide(o) { aquaSlash(o); },
@@ -3563,7 +3563,7 @@ const ROSTER = [
   {
     id: 'demonlord', lifesteal: 0.15, tier: 'A', myth: true, power: true, name: 'Ma Vương Bóng Tối', inspire: 'Ma vương hắc ám – dị giới', glyph: '😈', color: '#7c3aed', color2: '#1e1b4b',
     hp: 355, atk: 15, spd: 245, cd: 6, ult: 'Lãnh Địa Hắc Ám',
-    skill: '<b>Siêu Hút Máu</b> (bị động): mọi sát thương gây ra hồi lại <b>15%</b> thành máu (là bóng triệu hồi thì chủ nhân cũng được hồi thêm một nửa lượng đó). Mỗi 6 giây mở <b>Lãnh Địa Hắc Ám</b> 4 giây quanh mình (190px): địch bên trong mất 10 máu/giây, <b>gây ít hơn 20% sát thương</b>, và Ma Vương <b>hút lại toàn bộ</b> lượng máu đó.',
+    skill: '<b>Siêu Hút Máu</b> (bị động): mọi sát thương gây ra hồi lại <b>15%</b> thành máu – đánh <b>Vua Slime</b> hút tới <b>70%</b> (là bóng triệu hồi thì chủ nhân cũng được hồi thêm một nửa lượng đó). Mỗi 6 giây mở <b>Lãnh Địa Hắc Ám</b> 4 giây quanh mình (190px): địch bên trong mất 10 máu/giây, <b>gây ít hơn 20% sát thương</b>, và Ma Vương <b>hút lại toàn bộ</b> lượng máu đó.',
     cast(o) { o.data.auraUntil = G.time + 4; o.data.auraT = 0; announce(o, 'Lãnh Địa Hắc Ám'); Sound.play('domain'); ringFx(o.x, o.y, 190, '#a78bfa', 0.5, 6); },
     update(o, dt) {
       if (G.time >= (o.data.auraUntil || 0)) return;
@@ -3583,12 +3583,12 @@ const ROSTER = [
   {
     id: 'holyguard', tier: 'A', myth: true, power: true, name: 'Hộ Vệ Thánh Quang', inspire: 'Hiệp sĩ ánh sáng có cánh – dị giới', glyph: '✨', color: '#fde68a', color2: '#b45309',
     hp: 360, atk: 14.5, spd: 240, cd: 6, ult: 'Cánh Thánh Quang',
-    skill: 'Mỗi 6 giây giương <b>Cánh Thánh Quang</b>: <b>hồi 6 máu</b> và tạo <b>lá chắn giáp 6</b> cho mình và đồng minh trong 240px (chủ nhân nếu là bóng triệu hồi); bản thân thêm khiên giảm 50% sát thương trong 3 giây và đánh dấu địch gần nhất – 0,8 giây sau <b>cột sáng thánh</b> giáng xuống chỗ đánh dấu (80px): 28 sát thương và làm chậm. Né khỏi vòng sáng là tránh được.',
+    skill: 'Mỗi 6 giây giương <b>Cánh Thánh Quang</b>: <b>hồi 6 máu</b>, tạo <b>lá chắn giáp 6</b> và <b>Giáp Thánh</b> (mỗi đòn nhận giảm thẳng 3 sát thương, 6,5 giây) cho mình và đồng minh trong 240px (chủ nhân nếu là bóng triệu hồi); được ban phước thì đánh <b>Vua Slime</b> mạnh gấp 2,2; bản thân thêm khiên giảm 50% sát thương trong 3 giây và đánh dấu địch gần nhất – 0,8 giây sau <b>cột sáng thánh</b> giáng xuống chỗ đánh dấu (80px): 28 sát thương và làm chậm. Né khỏi vòng sáng là tránh được.',
     cast(o) {
       // hồi máu + giáp thánh cho mình và đồng minh trong 240px (chủ nhân nếu là bóng triệu hồi)
       for (const a of G.orbs) if (a.alive && a.team === o.team && (a === o || a === o.summonOf || Math.hypot(a.x - o.x, a.y - o.y) < 240)) {
         if (a !== o) ringFx(a.x, a.y, a.r + 18, '#fff7d6', 0.45, 5);
-        heal(a, 6); a.barrier = Math.max(a.barrier || 0, 6);
+        heal(a, 6); a.barrier = Math.max(a.barrier || 0, 6); a.armorFlat = 3; a.armorUntil = G.time + 6.5; // Giáp Thánh
       }
       setShield(o, 0.5, 3, 'holy'); announce(o, 'Cánh Thánh Quang'); Sound.play('shield');
       const t = nearestEnemy(o); if (!t) return;
@@ -5062,13 +5062,15 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
     t.barrier -= ab; dmg -= ab;
     if (dmg <= 0) return 0;
   }
+  if (src && src !== t && t.def.splitOnHit && G.time < (src.armorUntil || 0)) dmg *= 2.2; // Ban Phước Thánh Quang: đánh Vua Slime mạnh gấp 2,2
+  if (G.time < (t.armorUntil || 0) && kind !== 'burn') dmg = Math.max(dmg * 0.25, dmg - (t.armorFlat || 0)); // Giáp Thánh: mỗi đòn nhận giảm thẳng 3
   if (t.def.preHurt && !opts.reflected && t.def.preHurt(t, dmg, src, kind)) return 0; // mai giáp Huyền Vũ chặn trọn đòn
   dmg = Math.min(dmg, t.hp);
   t.hp -= dmg;
   t.hitFlash = 0.12;
   if (src && src !== t) { src.stats.dmg += dmg; t.lastHitBy = src; }
   if (src && src !== t && src.def.lifesteal && dmg > 0 && !opts.reflected) { // Siêu Hút Máu (Ma Vương Bóng Tối)
-    const ls = dmg * src.def.lifesteal / (src.def.skillMul || 1); // hút máu không nhân theo sức mạnh kỹ năng
+    const ls = dmg * (t.def.splitOnHit ? 0.7 : src.def.lifesteal) / (src.def.skillMul || 1); // hút máu (đánh Vua Slime: 70%) – không nhân theo sức mạnh kỹ năng
     heal(src, ls, true);
     if (src.summonOf && src.summonOf.alive) heal(src.summonOf, ls * 0.5 / (src.summonOf.def.skillMul || 1), true);
   }

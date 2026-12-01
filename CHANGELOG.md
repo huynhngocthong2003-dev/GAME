@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Ma Vương Slime Lam: mọi bóng triệu hồi đều ≈ 50/50 với Vua Slime (2026-12-01)
+- **Ma Vương Bóng Tối (đen):** hút 15% sát thương với mọi đối thủ; khi đánh Vua Slime hút tới 70%.
+- **Hộ Vệ Thánh Quang (trắng):** hồi 6 máu và lá chắn 6, thêm **Giáp Thánh** (mỗi đòn nhận giảm thẳng 3 sát thương, 6,5 giây) cho mình và chủ nhân. Được ban phước thì đánh Vua Slime mạnh gấp 2,2.
+- Mô phỏng 120 trận Ma Vương Slime Lam vs Vua Slime theo bóng triệu hồi: Phượng Hoàng 53% · Bóng Tối 48% · Thánh Quang 57%.
+
 ## Đấu Trường – vai mới cho 3 bóng triệu hồi của Ma Vương Slime Lam (2026-12-01)
 - **Rồng Phượng Hoàng Lửa** là bóng duy nhất khắc chế Vua Slime: đòn của rồng gây thêm 45% sát thương lên slime, và slime trúng đòn không tách được.
   - Mô phỏng 160 trận: Ma Vương (khi gọi ra Phượng Hoàng) đấu Vua Slime ≈ 50/50.
