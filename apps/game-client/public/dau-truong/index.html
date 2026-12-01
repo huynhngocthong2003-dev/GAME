@@ -1831,8 +1831,8 @@ const ROSTER = [
   },
   {
     id: 'titanshifter', tier: 'S', titan: true, name: 'Chiến Binh Hoá Khổng Lồ', inspire: 'Thiếu niên hoá thân khổng lồ (nguyên bản)', glyph: '⚡', color: '#f97316', color2: '#7c2d12',
-    hp: 290, atk: 14, spd: 240, cd: 16, ult: 'Hoá Thân Khổng Lồ',
-    skill: '<b>Hoá Thân Khổng Lồ</b>: sét giáng xuống, hoá khổng lồ trong 5 giây – <b>to gần nửa sân</b>, nhận ít hơn 60% sát thương, va chạm mạnh ×1,8, hồi 12% máu, <b>dậm đất</b> mỗi 0,9 giây (12 sát thương + hất văng địch quanh chân); lúc hoá thân đẩy lùi mọi địch quanh thân và gây 22 sát thương. <b>Ý Chí Bất Khuất</b> (bị động): lần đầu máu dưới 30% tự hoá thân ngay (1 lần/trận).',
+    hp: 270, atk: 12, spd: 235, cd: 15, ult: 'Hoá Thân Khổng Lồ',
+    skill: 'Dạng người yếu (ngang bóng bậc B) – chỉ thật sự mạnh khi hoá thân. <b>Hoá Thân Khổng Lồ</b>: sét giáng xuống, hoá khổng lồ trong <b>10 giây</b> – <b>to gần nửa sân</b>, nhận ít hơn 60% sát thương, <b>mọi đòn mạnh hơn 40%</b>, va chạm mạnh ×1,8, hồi 20% máu, <b>dậm đất</b> mỗi 0,9 giây (12 sát thương + hất văng địch quanh chân); lúc hoá thân đẩy lùi mọi địch quanh thân và gây 22 sát thương. <b>Ý Chí Bất Khuất</b> (bị động): lần đầu máu dưới 30% tự hoá thân ngay (1 lần/trận).',
     cast(o) { titanShift(o); },
     update(o, dt) {
       if (!o.data.willUsed && o.alive && o.hp < o.maxHp * 0.3 && G.time >= o.giantUntil && G.phase === 'run') { o.data.willUsed = true; titanShift(o, true); }
@@ -4902,8 +4902,8 @@ function hookWires(o) {
 }
 /** Hoá thân khổng lồ (bóng cảm hứng thiếu niên hoá khổng lồ). */
 function titanShift(o, auto) {
-  o.giantUntil = G.time + 5;
-  o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.12);
+  o.giantUntil = G.time + 10;
+  o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.2);
   boltFx(o.x, PAD, o.x, o.y, '#fde68a'); boltFx(o.x + 40, PAD, o.x - 10, o.y, '#fb923c'); boltFx(o.x - 40, PAD, o.x + 10, o.y, '#fef3c7');
   for (const e of enemiesInRange(o, o.x, o.y, o.baseR * TITAN_SCALE + 30)) { dealDamage(e, 22, o, 'skill'); knock(e, o.x, o.y, 650); }
   ringFx(o.x, o.y, o.baseR * TITAN_SCALE + 40, '#fb923c', 0.6, 10); burst(o.x, o.y, '#fde68a', 40, 420); burst(o.x, o.y, '#e2e8f0', 30, 240);
@@ -4978,6 +4978,7 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   if (src && src !== t && src.def.id === 'darkblade' && bladePair(src)) dmg *= 1.1;
   if (BLADE_PAIR[t.def.id] && bladePair(t)) dmg *= 0.95;
   if (t.def.titan && G.time < t.giantUntil) dmg *= 0.4;              // dạng khổng lồ: nhận ít hơn 60%
+  if (src && src.def.titan && G.time < src.giantUntil && src !== t) dmg *= 1.4; // dạng khổng lồ: mọi đòn mạnh hơn 40%
   if (t.def.id === 'armorgiant') dmg *= G.time < (t.data.ramUntil || 0) ? 0.5 : 0.95; // Da Thép / Húc Giáp
   if (t.barrier > 0) {                                // lá chắn hấp thụ (Siêu Tân Tinh)
     const ab = Math.min(t.barrier, dmg);
