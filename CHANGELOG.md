@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Biểu tượng game mới
+- Biểu tượng game (icon tab trình duyệt, icon màn hình chính, PWA 192/512) và ảnh xem trước khi chia sẻ link dùng ảnh slime vương miện do chủ game cung cấp.
+
 ## Đấu Trường – Không rời trận Xếp Hạng giữa chừng
 - Trong lúc đấu Xếp Hạng (đếm ngược / đang đấu) ẩn nút "🏟 Về Phòng Chờ" và "↺ Chơi Lại"; gọi về phòng chờ lúc này chỉ báo "không thể rời trận".
 
