@@ -1,5 +1,14 @@
 # Changelog
 
+## Đấu Trường – Vua Slime: Thân Phân Tán (2026-12-01)
+- Vua Slime thêm **Thân Phân Tán**: slime con nhận sát thương kỹ năng và thiêu đốt theo kích thước của nó (½ thân → ½ sát thương, tối thiểu 30%). Đòn diện rộng trúng cả đàn không còn nhân lên theo số slime; va chạm giữ nguyên.
+- Mô phỏng 1v1 với bậc S, tỉ lệ thắng của Vua Slime (trước → sau):
+  - Kiếm Sĩ Hắc Ảnh 20% → 70%
+  - Tinh Vân 5% → 60%
+  - Ma Vương Slime Lam 15% → 40%
+  - Trung bình 62% → 73%
+- Còn 3 kèo khắc cứng vẫn rất khó: Thánh Hỏa Thanh Tẩy, Thu Hẹp Lãnh Địa, Đổi Trọng Lực.
+
 ## Đấu Trường – Rùa Huyền Vũ mọc giáp chậm hơn (2026-12-01)
 - Rùa Huyền Vũ: mai mọc thêm 1 tấm giáp mỗi **10 giây** (trước 4 giây); vẫn bắt đầu với 2 tấm, tối đa 3.
 - Mô phỏng 1v1 với các bóng bậc D: tỉ lệ thắng trung bình 52% → 33%. Các kèo trước đây không đánh nổi (100%) giảm còn: Ironclad 95%, Lee 85%, Rubber 80%, Naofumi 70%, Scarab 30%.
