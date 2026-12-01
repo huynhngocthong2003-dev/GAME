@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Cấp mật khẩu tạm theo email
+- Trang admin › Người chơi: ô "🔑 Quên mật khẩu – cấp mật khẩu tạm theo email", dùng được cho tài khoản chung với game Câu Cá (kể cả người chưa từng vào Đấu Trường). Máy chủ: hàm `orb_admin_reset_password_email` trong `supabase/dau-truong-mat-khau.sql`.
+
 ## Đấu Trường – Số lượng bóng ngẫu nhiên khi tặng quà
 - Trang admin: ô "Số lượng" (1–20) cho quà bóng ngẫu nhiên theo bậc; khi nhận, máy chủ bốc đủ số quả khác nhau người chơi chưa có, thiếu thì mỗi quả đổi 190 Tinh Tú. Hòm thư hiện "🎲 N quả cầu bậc … ngẫu nhiên".
 

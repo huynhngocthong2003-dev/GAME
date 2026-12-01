@@ -108,6 +108,12 @@
       <div class="tablewrap"><table><thead><tr><th style="width:28px"></th><th>ID</th><th>Tên</th><th class="hide-sm">Email</th><th>Vàng</th><th>Trận</th><th>Thắng</th><th class="hide-sm">Bóng</th><th class="hide-sm">Hoạt động</th><th>Thư chờ</th></tr></thead><tbody id="pRows"></tbody></table></div>
     </div>
     <div class="box hidden" id="pDetail"></div>
+    <div class="box" style="margin-top:12px">
+      <h2>🔑 Quên mật khẩu – cấp mật khẩu tạm theo email</h2>
+      <p class="muted">Dùng chung cho cả game <b>Câu Cá</b> và <b>Đấu Trường</b> (cùng tài khoản) – kể cả người chưa từng vào Đấu Trường. Mật khẩu cũ không ai xem được; người chơi đăng nhập bằng mật khẩu tạm rồi đổi mật khẩu mới.</p>
+      <div class="row"><input class="grow" id="rpEmail" type="email" placeholder="Email người chơi đã đăng ký"><button class="btn gold" id="btnRpEmail">🔑 Cấp mật khẩu tạm</button></div>
+      <div id="rpBox"></div>
+    </div>
   </section>
 
   <section data-sec="send" class="hidden">
@@ -288,6 +294,24 @@
     const g = e.target.closest('[data-gift]');
     if (g) { $('toAll').checked = false; syncAll(); to.clear(); to.add(g.dataset.gift); renderTo(); document.querySelector('[data-tab=send]').click(); }
   };
+
+  // ----- Quên mật khẩu theo email (tài khoản chung với game Câu Cá) -----
+  $('btnRpEmail').onclick = async (e) => {
+    const b = e.target, em = $('rpEmail').value.trim(), box = $('rpBox');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { box.innerHTML = '<div class="msg bad">Nhập email hợp lệ.</div>'; return; }
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = `Xác nhận cấp mật khẩu tạm cho ${em}`; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '🔑 Cấp mật khẩu tạm'; } }, 5000); return; }
+    delete b.dataset.armed; b.textContent = '🔑 Cấp mật khẩu tạm'; b.disabled = true;
+    const { data, error } = await sb.rpc('orb_admin_reset_password_email', { p_email: em });
+    b.disabled = false;
+    if (error) {
+      box.innerHTML = `<div class="msg bad">${esc(/orb_admin_reset_password_email|does not exist|PGRST202|schema cache/i.test(error.message || '') ? 'Máy chủ chưa có chức năng này – chạy file supabase/dau-truong-mat-khau.sql trong Supabase → SQL Editor.' : viErr(error))}</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="msg ok" style="margin-top:10px">Mật khẩu tạm của <b>${esc(em)}</b>: <code style="font-size:18px;user-select:all">${esc(data)}</code>
+      <button class="btn sm" data-copypw2="${esc(data)}">📋 Sao chép</button><br>
+      Gửi riêng cho đúng người chơi. Họ đăng nhập (game Câu Cá hoặc Đấu Trường) bằng email + mật khẩu tạm này rồi đổi mật khẩu mới. Mật khẩu cũ đã hết hiệu lực.</div>`;
+  };
+  $('rpBox').onclick = (e) => { const cp = e.target.closest('[data-copypw2]'); if (cp && navigator.clipboard) navigator.clipboard.writeText(cp.dataset.copypw2).then(() => { cp.textContent = '✔ Đã sao chép'; }).catch(() => undefined); };
 
   // ----- Quên mật khẩu: cấp mật khẩu tạm (mật khẩu cũ không ai xem được) -----
   async function resetPw(b) {
