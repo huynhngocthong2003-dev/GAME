@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Xếp Hạng Đôi ghép người thật, đổi chỗ trong phòng, sửa lỗi quay lại trận trước (2026-12-01)
+- Sửa lỗi phòng bạn bè (loạt 3 ván): sang ván mới không còn bị nhảy lại cảnh của trận trước (ảnh chụp trận được gắn mã ván, trạng thái phòng xoá dữ liệu ván cũ).
+- Xếp Hạng Đôi cùng bạn bè: phòng chỉ hiện bạn + đồng đội; nút **🔎 Ghép trận** tìm đội đôi khác là người thật cùng trình độ (đội có mã phòng lớn hơn chuyển sang phòng kia). Sau 20 giây không có đội người thật → đấu đội máy cùng hạng. Trận nào cũng tính điểm Xếp Hạng Đôi; đấu xong cả đội tự về lại phòng đôi của mình.
+- Hệ số sức mạnh của máy chỉ áp cho ô máy (không áp cho đối thủ người thật).
+- Phòng bạn bè: nút **🔄 Xin đổi chỗ** trên ô có người – người được xin thấy Đồng ý / Từ chối; từ chối thì người xin nhận thông báo. Ô trống: chuyển sang ngay (chủ phòng cũng chuyển được).
+
 ## Đấu Trường – Đấu bạn bè đủ mọi bậc, chat phòng, trận không kéo dài
 - Đấu bạn bè: mỗi loạt bốc 3 bậc khác nhau trong S/A/B/C/D; ai chưa có bóng bậc đó thì ván ấy dùng tạm bóng ngẫu nhiên của bậc (không thêm vào tài khoản). Phòng Chờ hiện dòng "Mỗi loạt bốc 3 bậc…" và ai dùng tạm bậc nào. Xếp Hạng giữ luật cũ.
 - Khung chat trong phòng: nút 💬 nổi ở góc (kéo di chuyển được, nhớ vị trí), bấm mở / thu gọn, chấm báo tin chưa đọc, biểu cảm nhanh; gửi qua trạng thái phòng.
