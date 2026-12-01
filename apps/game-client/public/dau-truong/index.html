@@ -9066,6 +9066,7 @@ async function connectRoom(code, asHost) {
   NET.peers = NET.room.peers ? NET.room.peers() : [];
   NET.me = (NET.peers.find((p) => p.isMe) || {}).peer || '';
   NET.unsub = NET.room.onPeers((c) => onPeers(c.peers || c));
+  lastRoomSet(code);
   return true;
 }
 
@@ -9107,14 +9108,24 @@ async function joinRoom(codeArg) {
   toast('🚪 Đang vào ' + roomLabel() + '…');
 }
 
+// ----- VÀO LẠI PHÒNG VỪA THOÁT (trong 15 phút): trận vẫn tiếp tục khi bạn thoát, vào lại sẽ nhận lại ô cũ -----
+const LAST_ROOM_MS = 15 * 60 * 1000;
+function lastRoomSet(code) { try { localStorage.setItem('orbLastRoom', JSON.stringify({ c: String(code), at: Date.now() })); } catch { /* bỏ qua */ } }
+function lastRoomGet() {
+  try { const r = JSON.parse(localStorage.getItem('orbLastRoom') || 'null'); return r && roomCodeOk(r.c) && Date.now() - r.at < LAST_ROOM_MS ? r : null; } catch { return null; }
+}
+function lastRoomClear() { try { localStorage.removeItem('orbLastRoom'); } catch { /* bỏ qua */ } }
 function leaveRoom(toView = 'lobby') {
+  // rời khi đang đấu / giữa loạt → nhớ phòng để vào lại; rời lúc ở Phòng Chờ → quên
+  const curPh = NET.role === 'host' ? NET.ph : (NET.lastHp && NET.lastHp.ph) || 'lobby';
+  if (NET.room && NET.lob && !NET.lob.ranked && (curPh !== 'lobby' || G.phase === 'run' || G.phase === 'count')) lastRoomSet(NET.code); else if (NET.room) lastRoomClear();
   clearInterval(NET.hostTimer);
   clearInterval(DUO.timer); DUO.timer = 0; // huỷ ghép đôi
   SWAP.mine = null; SWAP.reply = null; { const sa = $('swapAsk'); if (sa) sa.hidden = true; }
   if (toView === 'hall') DUO.home = null;
   try { NET.unsub && NET.unsub(); } catch { /* bỏ qua */ }
   if (NET.room) NET.room.leave().catch(() => undefined);
-  Object.assign(NET, { room: null, role: null, code: '', peers: [], lob: null, ph: 'lobby', sq: 0, spec: null, myWant: null, readySeq: -1, seenSq: -1, lastLob: '', draft: null, draftPub: null, myPick: null });
+  Object.assign(NET, { lastHp: null, room: null, role: null, code: '', peers: [], lob: null, ph: 'lobby', sq: 0, spec: null, myWant: null, readySeq: -1, seenSq: -1, lastLob: '', draft: null, draftPub: null, myPick: null });
   closeDraft(); closeReveal(); closeVs();
   UI.roomNo = 100 + Math.floor(Math.random() * 900);
   UI.slots = defaultSlots(G.mode);
@@ -9124,6 +9135,40 @@ function leaveRoom(toView = 'lobby') {
   if (toView === 'hall') { UI.lobbyOpen = false; $('victory').classList.remove('show'); showView('hall'); } else showLobby();
 }
 
+// ----- CHỦ PHÒNG THOÁT GIỮA CHỪNG: người chơi còn lại có mã nhỏ nhất lên làm chủ phòng, trận & loạt đấu tiếp tục -----
+//   Máy người chơi vốn tự mô phỏng trận (chủ phòng chỉ gửi ảnh chụp để khớp) → chủ phòng mới chạy tiếp từ trạng thái đang có.
+const HOST_MIGRATE_MS = 3000;
+function hostMigrateCheck() {
+  if (NET.role !== 'client' || !NET.room || !NET.lob || !NET.lastHp || NET.lob.ranked) return; // Xếp Hạng 1v1: xử lý thắng/thua riêng
+  if (performance.now() - NET.hostLost < HOST_MIGRATE_MS) return;
+  if (NET.peers.some((p) => !p.isMe && p.presence && p.presence.h === 1)) return;
+  const seated = new Set(NET.lob.seats.map((s) => s.p).filter(Boolean));
+  const cands = NET.peers.filter((p) => p.isMe || seated.has(p.peer)).map((p) => String(p.peer)).filter(Boolean).sort();
+  if (cands[0] === String(NET.me)) becomeHost();
+}
+setInterval(hostMigrateCheck, 1000);
+function becomeHost() {
+  const hp = NET.lastHp || {};
+  NET.role = 'host';
+  NET.ph = ['lobby', 'draft', 'count', 'run'].includes(hp.ph) ? hp.ph : 'lobby';
+  NET.sq = NET.seenSq >= 0 ? NET.seenSq : hp.sq || 1;
+  NET.spec = hp.spec || null;
+  NET.series = RANK.series ? { ...RANK.series, w: [...RANK.series.w], res: [...(RANK.series.res || [])] } : null;
+  const ms = mySeats()[0];
+  NET.myWant = [ms == null ? -1 : ms, NET.myWant ? NET.myWant[1] : UI.myBall];
+  NET.draft = null; NET.draftPub = null;
+  clearInterval(NET.hostTimer);
+  NET.hostTimer = setInterval(hostTick, 100);
+  if (NET.ph === 'draft') { NET.ph = 'lobby'; closeDraft(); hostStartDraft(); } // đang chọn bóng → chọn lại
+  if (NET.ph === 'lobby') { UI.mePicked = true; }
+  hostPublish(); renderOnline(); renderSlots(); syncButtons();
+  toast('👑 Chủ phòng đã thoát – bạn là <b>chủ phòng mới</b>, trận đấu vẫn tiếp tục.', 4000);
+}
+function hostDemote() {
+  clearInterval(NET.hostTimer); NET.hostTimer = 0;
+  NET.role = 'client'; NET.lastLob = ''; NET.hostLost = performance.now();
+  sendMyPresence(); syncButtons();
+}
 /** Trạng thái của chính mình (người chơi thường) – gửi nguyên khối. */
 // ----- KHUNG CHAT TRONG PHÒNG: nút 💬 nổi ở góc (kéo di chuyển được), bấm mở / thu gọn; nhắn với mọi người trong phòng -----
 //   Gửi qua trạng thái phòng (mỗi người kèm 5 tin mới nhất của mình) → máy khác ghép lại thành khung chat.
@@ -9247,7 +9292,17 @@ function hostTick() {
   const present = new Set(NET.peers.map((p) => p.peer));
   present.add(NET.me);
   let changed = false;
-  for (const s of lob.seats) if (s.p && !present.has(s.p)) { s.p = ''; s.n = ''; s.f = ''; s.e = 1; changed = true; }
+  for (const s of lob.seats) if (s.p && !present.has(s.p)) {
+    // đang đấu / chọn bóng: giữ ô (tên + mã người chơi) để người đó vào lại tiếp tục; bóng của họ vẫn đấu bình thường
+    if (NET.ph !== 'lobby' && s.f) { s.p = ''; s.off = 1; } else { s.p = ''; s.n = ''; s.f = ''; s.e = 1; s.off = 0; }
+    changed = true;
+  }
+  for (const pr of NET.peers) {
+    if (pr.isMe || lob.seats.some((s) => s.p === pr.peer)) continue;
+    const f = pr.presence && fidOk(pr.presence.f) ? pr.presence.f : '';
+    const s = f && lob.seats.find((x) => x.off && !x.p && x.f === f);
+    if (s) { s.p = pr.peer; s.off = 0; s.e = 0; changed = true; }
+  }
   if (NET.ph === 'lobby') {
     const reqs = NET.peers.filter((p) => !p.isMe).map((p) => ({ peer: p.peer, nm: cleanName(p.presence && p.presence.nm), f: p.presence && fidOk(p.presence.f) ? p.presence.f : '', w: p.presence && p.presence.w }));
     reqs.push({ peer: NET.me, nm: myName(), f: Save.fid, w: NET.myWant });
@@ -9292,7 +9347,9 @@ function hostSeatsSeries() {
   // ô vào trận: Hỗn Chiến bỏ qua ô trống; các chế độ đội thì đủ ô (đã kiểm tra ở startBlocker)
   const seats = lob.seats.map((s, i) => (!s.p && s.e && MODES[lob.mode].minStart ? -1 : i)).filter((i) => i >= 0);
   const nTeams = MODES[lob.mode].teams ? 2 : seats.length;
-  if (!NET.series || seriesDone(NET.series) || NET.series.balls[0].length !== seats.length) {
+  // loạt vừa kết thúc ở ván cuối (kết quả nằm ở RANK.series, NET.series còn tỉ số trước ván cuối) → coi là đã xong
+  const fin = RANK.series && NET.series && RANK.series.sid === NET.series.sid && seriesDone(RANK.series);
+  if (!NET.series || fin || seriesDone(NET.series) || NET.series.balls[0].length !== seats.length) {
     // bóng sở hữu của từng người chơi (người vào phòng gửi kèm trạng thái); ô máy = null
     const owned = seats.map((si) => {
       const st = lob.seats[si];
@@ -9304,6 +9361,7 @@ function hostSeatsSeries() {
     });
     NET.series = rankSeriesNew(seats.length, nTeams, lob.mode === 'ffa' && !lob.ranked, owned, !lob.ranked);
     if (!lob.ranked) NET.series.friend = 1;
+    if (lob.duo) NET.series.duo = 1;
   }
   return seats;
 }
@@ -9390,6 +9448,8 @@ function hostStartCount() {
 
 function hostBackToLobby() {
   NET.ph = 'lobby'; NET.sq++;
+  NET.series = null; // về Phòng Chờ = hết loạt cũ → lần ghép / bắt đầu sau luôn là loạt mới từ ván 1
+  for (const s2 of NET.lob.seats) if (s2.off) { s2.n = ''; s2.f = ''; s2.e = 1; s2.off = 0; } // ô giữ cho người đã rời → trống
   UI.meReady = false;
   for (const s2 of NET.lob.seats) s2.r = 0;
   if (NET.lob.duo) { NET.lob.go = ''; NET.lob.seats.forEach((s2, i) => { if (i >= 2 && !s2.p) s2.e = 1; }); UI.mePicked = true; UI.meReady = true; }
@@ -9446,16 +9506,23 @@ function onPeers(peers) {
   NET.peers = Array.isArray(peers) ? peers : [];
   const meP = NET.peers.find((p) => p.isMe);
   if (meP) NET.me = meP.peer;
-  if (NET.role === 'host') { swapScan(); renderOnline(); return; }
+  if (NET.role === 'host') {
+    // có chủ phòng khác (mã nhỏ hơn) – vd chủ phòng cũ mạng chập chờn rồi quay lại → nhường lại, tránh 2 chủ phòng
+    const other = NET.peers.find((p) => !p.isMe && p.presence && p.presence.h === 1 && String(p.peer) < String(NET.me));
+    if (other) { hostDemote(); return; }
+    swapScan(); renderOnline(); return;
+  }
   if (!NET.lob) renderSlots();
   const host = NET.peers.find((p) => !p.isMe && p.presence && p.presence.h === 1);
   if (!host) {
     if (performance.now() - NET.hostLost > 6000) $('netStatus').textContent = '⚠ Không thấy chủ phòng (sai mã hoặc chủ phòng đã rời).';
     rankHostGone();
+    hostMigrateCheck();
     return;
   }
   NET.hostLost = performance.now();
   const hp = host.presence;
+  NET.lastHp = hp;
   const lobJson = JSON.stringify(hp.lob || null);
   if (lobJson !== NET.lastLob && hp.lob && Array.isArray(hp.lob.seats)) {
     NET.lastLob = lobJson;
@@ -9466,6 +9533,11 @@ function onPeers(peers) {
     renderSlots();
     checkRankedLobby();
     checkDuoLobby();
+    if (G.phase === 'run' && !G.mine.length && hp.spec && Array.isArray(hp.spec.seats)) {
+      const my = mySeats();
+      G.mine = hp.spec.seats.map((si, oi) => (my.includes(si) ? oi : -1)).filter((oi) => oi >= 0);
+      if (G.mine.length) toast('↩ Đã vào lại – bóng của bạn vẫn đang đấu!');
+    }
   }
   swapScan();
   syncLobbyButtons();
@@ -10691,6 +10763,8 @@ function renderBattle() {
     ${bt === 'rank' ? rankCardHtml().replace('<div class="box rkcard', '<div class="box fitbox rkcard') : `<div class="fitbox fitgrow" data-fitkey="room">
     ${NET.room ? `<div class="box roomnow"><div>🟢 Bạn đang ở <b>${roomLabel()}</b> · ${NET.role === 'host' ? 'chủ phòng' : 'người chơi'}${NET.lob && NET.lob.ranked ? ' · 🏆 phòng xếp hạng' : ''}</div>
       <div class="row"><button class="btn primary sm" data-go="lobby">🏟 Về Phòng Chờ</button><button class="btn sm" data-leave="1">🚪 Rời phòng</button></div></div>` : ''}
+    ${!NET.room && lastRoomGet() ? `<div class="box roomnow"><div>↩ Bạn vừa thoát khỏi <b>PHÒNG-${lastRoomGet().c}</b> – trận đấu vẫn đang tiếp tục.</div>
+      <div class="row"><button class="btn primary sm" data-rejoin="1">↩ Vào lại phòng</button><button class="btn sm" data-rejoin="0">✕ Bỏ qua</button></div></div>` : ''}
       <div class="box bcard"><div class="bhead"><span class="bic">🏟</span><h3>Tạo phòng</h3></div>
         ${modeSel('create', UI.bm.create)}<button class="btn primary" data-create="1">🏟 Tạo phòng & mời bạn</button>
         <div class="bhead" style="margin-top:10px"><span class="bic">🔑</span><h3>Vào phòng bằng mã</h3></div>
@@ -10699,6 +10773,11 @@ function renderBattle() {
     </div>`}`;
   if (bt === 'rank') { fitPage(); return; }
   $('btnHallJoin').onclick = hallJoin;
+  document.querySelectorAll('[data-rejoin]').forEach((bn) => (bn.onclick = () => {
+    const r = lastRoomGet();
+    if (bn.dataset.rejoin === '1' && r) joinRoom(r.c);
+    else { lastRoomClear(); renderPage(); }
+  }));
   $('hallCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hallJoin(); } });
   fitPage();
 }
@@ -12219,7 +12298,7 @@ function rankReveal(b, onDone) {
   if (!el) { el = document.createElement('div'); el.id = 'rkReveal'; document.body.appendChild(el); }
   el.innerHTML = `<div class="rvbox">
     <div class="rvtitle">BẬC CỦA TỪNG VÁN</div>
-    <div class="rvsub">${b.single ? 'Mọi người chọn bóng cùng một bậc' : `Loạt Bo3 ${b.friend ? 'đấu bạn bè' : 'Xếp Hạng'} · thắng 2 ván là thắng loạt`} · mỗi ván chọn 1 trong 4 bóng</div>
+    <div class="rvsub">${b.single ? 'Mọi người chọn bóng cùng một bậc' : `Loạt Bo3 ${b.duo ? 'Xếp Hạng Đôi' : b.friend ? 'đấu bạn bè' : 'Xếp Hạng'} · thắng 2 ván là thắng loạt`} · mỗi ván chọn 1 trong 4 bóng</div>
     <div class="rvpods${b.single ? ' one' : ''}">${b.tiers.map((t, k) => `<div class="rvpod" data-k="${k}">
       <div class="rvround">${b.single ? 'Trận đấu' : `Ván ${k + 1}`}</div>
       <div class="rvorb"><span class="rvq">?</span></div>

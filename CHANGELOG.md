@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – chủ phòng thoát vẫn đấu tiếp, vào lại phòng, sửa lỗi ghép lại ra trận cũ (2026-12-01)
+- Sửa lỗi: đấu xong loạt (Xếp Hạng Đôi / phòng bạn bè), về Phòng Chờ rồi ghép lại thì bị tiếp tục loạt cũ (vào thẳng "Ván 2/3"). Giờ về Phòng Chờ luôn bắt đầu loạt mới từ ván 1.
+- Chủ phòng thoát giữa chừng: sau khoảng 3 giây, người chơi còn lại có mã nhỏ nhất tự lên làm chủ phòng mới. Trận và loạt đấu tiếp tục bình thường; nếu đang chọn bóng thì mọi người chọn lại.
+- Ai thoát khi đang đấu thì ô của người đó được giữ, bóng vẫn đấu tiếp. Trong 15 phút có thể vào lại: Phòng Đấu → Phòng Bạn Bè → "↩ Vào lại phòng", sẽ nhận lại đúng ô và bóng của mình.
+- Màn quay bậc của Xếp Hạng Đôi ghi đúng "Loạt Bo3 Xếp Hạng Đôi".
+
 ## Đấu Trường – tối ưu đỡ giật (2026-12-01)
 - Đồ hoạ **Tự động**: khi đang đấu mà máy chạy dưới 42 khung/giây, game tự hạ độ phân giải khung đấu (2 → 1,5 → 1,25 → 1) rồi tắt bóng mờ và bớt hạt hiệu ứng. Mượt trở lại lâu thì nâng chất lượng lên dần. Mức đã học được ghi nhớ cho lần sau.
 - Cài đặt → 🎨 Đồ hoạ: Tự động / Đẹp (máy mạnh) / Mượt (máy yếu).
