@@ -1,5 +1,13 @@
 # Changelog
 
+## [Đấu Trường Quả Cầu Anime – Slime Xanh Biển Nhạt & 3 bóng dị giới (ảnh của chủ game)] – 2026-12-01
+- Thêm 4 bóng dùng **ảnh vẽ do chủ game cung cấp** (đã tách nền, nhúng trong game – hiện ở thẻ bóng, vòng quay và trong trận):
+  - **Slime Xanh Biển Nhạt (S)** – nhân vật chính: ban đầu chỉ có **Kiếm Linh Khí** (nảy tường / va chạm tung nhát chém năng lượng xuyên thấu). Vào trận 2 giây **triệu hồi** ngẫu nhiên 1 trong 3 bóng dị giới làm đồng đội (55% máu). Bóng triệu hồi bị hạ → slime **nuốt sức mạnh**: toả hào quang màu bóng đó và dùng kỹ năng của nó với **sức mạnh ×1,5** đến hết trận. Slime bị hạ thì bóng triệu hồi tan biến.
+  - **Rồng Phượng Hoàng Lửa (A)** – Hơi Thở Rồng: phun hình nón lửa 1,2 giây, bám theo địch, gây thiêu đốt.
+  - **Ma Vương Bóng Tối (A)** – Lãnh Địa Hắc Ám: vùng tối 190px làm địch mất máu, gây ít hơn 20% sát thương, Ma Vương hút lại 60%.
+  - **Hộ Vệ Thánh Quang (A)** – Cánh Thánh Quang: khiên 50% + hồi máu, đánh dấu cột sáng thánh giáng xuống sau 0,8 giây (né được).
+- Cân bằng bằng mô phỏng: Slime ~55% trong bậc S; Rồng ~67%, Ma Vương ~57%, Hộ Vệ ~45% trong bậc A. Tổng 78 quả cầu.
+
 ## [Đấu Trường Quả Cầu Anime – Bộ biểu tượng mới] – 2026-12-01
 - Thay emoji bằng **bộ icon SVG riêng** cùng phong cách (nét vàng ánh kim, viền tối, đổ bóng): thanh dưới (Sảnh – lâu đài, Phòng đấu – kiếm chéo, Bạn bè, Bộ sưu tập – ba quả cầu, Hồ sơ – khiên), Hòm thư (phong bì dấu sáp), Cài đặt (bánh răng), túi Vàng (đồng xu), Cửa hàng (rương báu), Câu Cá. Mục đang chọn ở thanh dưới phát sáng vàng, mục khác dịu màu.
 
