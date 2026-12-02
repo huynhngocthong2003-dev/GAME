@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – giá mảnh bóng A (2026-12-02)
+- Chợ Mảnh: gói 5 mảnh bóng A 400 → **560 Vàng** (giữ tỉ lệ ⅔ giá bóng S; 6 gói = 30 mảnh ≈ 3.360 Vàng mở khoá 1 bóng A).
+
 ## Đấu Trường – hình mảnh của từng bóng, giá mảnh S (2026-12-02)
 - **Hình mảnh riêng cho từng bóng:** viên pha lê vỡ chứa chân dung bóng, viền theo màu bậc, huy hiệu bậc ở góc. Mảnh Vạn Năng là viên pha lê cầu vồng. Hiện ở Chợ Mảnh, Túi Đồ › Mảnh bóng và thẻ bóng (Nâng sao).
 - **Chợ Mảnh:** gói 5 mảnh bóng S 600 → **840 Vàng** (6 gói = 30 mảnh ≈ 5.040 Vàng là mở khoá 1 bóng S).
