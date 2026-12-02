@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: tiến hoá đều 2 bên, giữ đúng đội hình đã chọn
+- Sửa lỗi chơi với bạn: hệ số độ khó (chỉ dành cho máy) bị áp nhầm cho người vào phòng → vàng & kinh nghiệm 2 bên lệch. Nay khi chơi với bạn 2 bên luôn bằng nhau.
+- Đấu máy: kinh nghiệm 2 bên luôn như nhau (tiến hoá đều); độ khó chỉ ảnh hưởng vàng & tốc độ ra quân của máy. Mô phỏng: Dễ ~83% · Thường ~44% · Khó ~17%.
+- Sửa lỗi bấm "Chơi với bạn" hoặc "Đấu lại" thì đội hình đã chọn bị bốc lại ngẫu nhiên.
+- Độ khó chỉ hiện khi bấm "⚔ Đấu máy" (bảng Dễ/Thường/Khó có mô tả); chơi với bạn không còn thấy độ khó. Sửa ô "Đội 1 ✓" hiện như đang dùng khi chưa lưu đội nào.
+
 ## Đấu Trường – Đại Chiến Pha Lê: cân bằng bậc D & C
 - Trước: bóng D/C dùng chỉ số gốc của Đấu Trường (nơi kỹ năng riêng bù chỉ số) nên chênh lệch lớn trong minigame (D: Tân Binh 100% – Học Viên Pháp Sư 0%; C: Tia Sét Vàng 100% – Thợ Săn Sấm Sét 11%).
 - Nay mọi bóng cùng bậc D/C dùng chỉ số trung bình của bậc (máu, sát thương, tốc độ, hồi chiêu 7 giây). Đấu vòng tròn 1v1: chênh lệch máu còn lại trong ±2% ở mọi cặp.
