@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – nút ⚔ Ghép tiếp thay cho "Chơi Lại" trùng
+- Bỏ nút "↺ Chơi Lại" trùng với "↺ Đấu Lại"; thay bằng "⚔ Ghép tiếp": ghép trận mới hoàn toàn (máy mới, loạt 3 ván mới) – giống "Tiếp tục ghép" ở Xếp Hạng.
+- Màn hình kết quả Xếp Hạng bỏ nút "Tiếp tục ghép" lặp ở hàng dưới.
+
 ## Đấu Trường – Phòng Chờ: chế độ Ngẫu nhiên hiện 🎲, bấm Chọn bóng mở ngay danh sách
 - Chế độ 🎲 Ngẫu nhiên · 3 ván: mọi ô cả 2 đội hiện "🎲 Bóng ngẫu nhiên" (bóng được bốc mỗi ván).
 - Chế độ 🎯 Chọn bóng: bấm nút là mở ngay danh sách bóng của bạn; bấm ô máy để chọn bóng cho máy.

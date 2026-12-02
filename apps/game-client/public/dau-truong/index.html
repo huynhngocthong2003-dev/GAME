@@ -1387,7 +1387,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
       <div class="row" style="margin-bottom:10px">
         <button class="btn primary grow" id="btnStart">▶ Bắt Đầu</button>
         <button class="btn grow" id="btnPause" disabled>⏸ Tạm Dừng</button>
-        <button class="btn grow" id="btnRestart">↺ Chơi Lại</button>
+        <button class="btn grow" id="btnRestart">⚔ Ghép tiếp</button>
         <button class="btn" id="btnSound" title="Bật/tắt âm thanh">🔊</button>
       </div>
       <div class="speed">
@@ -7980,6 +7980,18 @@ function onRestart() {
   startLocalPlay();
 }
 
+/** ⚔ Ghép tiếp: ghép 1 trận mới hoàn toàn (máy mới, loạt mới) – giống "Tiếp tục ghép" ở Xếp Hạng. */
+function nextMatch() {
+  if (NET.role === 'client') { toast('Chỉ chủ phòng bắt đầu ván mới.'); return; }
+  if (isRankedMatch()) { $('victory').classList.remove('show'); leaveRoom('hall'); goPage('battle'); if (UI.rkDuo) startRankedDuo(); else startRanked(); return; }
+  if (NET.role === 'host') { hostStartMatch(true); return; }
+  RANK.series = null;
+  UI.faced = UI.faced || new Set(); UI.kinds.forEach((k, i) => { if (k === 'bot') UI.faced.add(UI.slots[i]); });
+  UI.botFixed = new Set(); // trận mới hoàn toàn: máy bốc lại bóng mới
+  rerollBots();
+  startLocalPlay();
+}
+
 function syncButtons() {
   const client = NET.role === 'client';
   const st = $('btnStart');
@@ -7989,6 +8001,7 @@ function syncButtons() {
   $('btnPause').disabled = client || G.phase !== 'run' || G.koDone;
   $('btnPause').textContent = G.paused ? '▶ Tiếp Tục' : '⏸ Tạm Dừng';
   $('btnRestart').disabled = client;
+  $('btnRestart').textContent = NET.role === 'host' ? '↺ Ván Mới' : '⚔ Ghép tiếp';
   // đang đấu Xếp Hạng: không cho về Phòng Chờ / Sảnh hay chơi lại giữa trận
   const rkLive = rankedLive();
   $('btnToLobby').hidden = rkLive; $('btnRestart').hidden = rkLive;
@@ -8332,7 +8345,7 @@ function showVictory() {
       <tbody>${rows}</tbody>
     </table>
     <div class="row">
-      ${ranked ? '<button class="btn gold" data-rk="again">⚔ Tiếp tục ghép</button>' : isClient ? '<span class="hint">Chờ chủ phòng bắt đầu ván mới…</span>' : `<button class="btn primary" id="vAgain">↺ ${NET.role === 'host' ? 'Ván Mới' : 'Chơi Lại'}</button>`}
+      ${ranked ? (RANK.cur && RANK.cur.netDuo ? '<button class="btn gold" data-rk="again">⚔ Tiếp tục ghép</button>' : '') : isClient ? '<span class="hint">Chờ chủ phòng bắt đầu ván mới…</span>' : `<button class="btn gold" id="vAgain">${NET.role === 'host' ? '↺ Ván Mới' : '⚔ Ghép tiếp'}</button>`}
       ${ranked && !(RANK.cur && RANK.cur.netDuo) ? '' : '<button class="btn purple" id="vLobby">🏟 Về Phòng Chờ</button>'}
       ${NET.role === 'client' && !ranked ? '' : '<button class="btn" id="vHall">🏠 Sảnh</button>'}
       <button class="btn gold" id="vWheel">🎡 Vòng Quay</button>
@@ -8341,7 +8354,7 @@ function showVictory() {
   </div>`;
   el.classList.add('show');
   if (ranked) rankedReport();
-  if ($('vAgain')) $('vAgain').onclick = () => onRestart();
+  if ($('vAgain')) $('vAgain').onclick = () => nextMatch();
   if ($('vLobby')) $('vLobby').onclick = () => goLobby();
   if ($('vHall')) $('vHall').onclick = () => (ranked ? (leaveRoom('hall'), goPage('battle')) : goHall());
   $('vWheel').onclick = () => openWheel();
@@ -12373,7 +12386,7 @@ $('arenaSeg').querySelectorAll('button').forEach((b) => (b.onclick = () => setAr
 $('btnStart').onclick = onStart;
 $('btnLobbyReady').onclick = toggleLobbyReady;
 $('btnPause').onclick = togglePause;
-$('btnRestart').onclick = onRestart;
+$('btnRestart').onclick = nextMatch;
 $('btnEnter').onclick = onEnter;
 $('btnToLobby').onclick = goLobby;
 $('btnInvite').onclick = () => openInvite(-1);
