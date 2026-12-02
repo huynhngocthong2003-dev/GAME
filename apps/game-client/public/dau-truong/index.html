@@ -13856,8 +13856,13 @@ function dcBuildUi() {
     .dc-endbox .row{display:flex;gap:10px;justify-content:center}
     .dc-intro{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,26,.78)}
     .dc-intro[hidden]{display:none}
-    .dc-intro .dc-endbox{max-width:560px;text-align:left}
-    .dc-intro ul{margin:6px 0 12px;padding-left:18px;color:#dbe2ff;font-size:14px;line-height:1.45}
+    .dc-endbox{max-height:calc(100% - 16px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+    .dc-intro .dc-endbox{max-width:640px;width:calc(100% - 24px);text-align:left;padding:10px 16px 12px}
+    .dc-intro h2{font-size:24px}
+    .dc-intro ul{margin:4px 0 8px;padding-left:18px;color:#dbe2ff;font-size:13px;line-height:1.38}
+    .dc-intro .row{flex-wrap:wrap}
+    .dc-intro .dc-diff{margin:0 0 8px}.dc-intro .dc-diff button{padding:4px}
+    .dc-endbox .row .btn{min-height:40px}
     body.dc-on #chatFab{z-index:9500;bottom:96px}
     `;
     document.head.appendChild(st);
@@ -13882,13 +13887,14 @@ function dcBuildUi() {
       <button class="dc-btn dc-tur" id="dcTur"><span id="dcTurN">Súng gác</span><small id="dcTurT"></small></button>
     </div>
     <div class="dc-intro" id="dcIntro"><div class="dc-endbox"><h2>⚔ Đại Chiến Pha Lê</h2>
+      <div class="dc-diff">${Object.entries(DC_DIFF).map(([k, v]) => `<button data-dcdiff="${k}" class="${DC.diff === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>
+
+      <div class="row" style="margin-bottom:8px"><button class="btn gold" id="dcGo">⚔ Bắt đầu</button><button class="btn" id="dcBack">🏠 Về Sảnh</button></div>
       <ul><li>Bấm thẻ bên dưới để <b>gọi quả cầu</b> ra trận – bóng tự lăn sang, va chạm và tung tuyệt kỹ.</li>
       <li>Bóng gọi ra <b>xếp hàng</b> ra trận lần lượt (tối đa 5). Bóng pháp sư, xạ thủ… <b>đứng sau bắn xa</b>.</li>
       <li>Hạ bóng địch được <b>vàng & kinh nghiệm</b>. Đầy thanh thì <b>Tiến hoá</b> để mở bóng bậc cao hơn.</li>
       <li><b>☄ Mưa Sao Băng</b> quét đường trước tiền tuyến · <b>Súng gác</b> bảo vệ thành.</li>
-      <li>Đường dài gấp 3 màn hình: vuốt ngang hoặc chạm bản đồ nhỏ để xem. Phá Pha Lê địch để thắng!</li></ul>
-      <div class="dc-diff">${Object.entries(DC_DIFF).map(([k, v]) => `<button data-dcdiff="${k}" class="${DC.diff === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>
-      <div class="row"><button class="btn gold" id="dcGo">⚔ Bắt đầu</button><button class="btn" id="dcBack">🏠 Về Sảnh</button></div></div></div>
+      <li>Đường dài gấp 3 màn hình: vuốt ngang hoặc chạm bản đồ nhỏ để xem. Phá Pha Lê địch để thắng!</li></ul></div></div>
     <div class="dc-end" id="dcEnd" hidden><div class="dc-endbox"><h2 id="dcEndT"></h2><p id="dcEndP"></p><div class="row"><button class="btn gold" id="dcAgain">⚔ Đấu lại</button><button class="btn" id="dcHome">🏠 Về Sảnh</button></div></div></div>`;
   document.body.appendChild(root);
   DC.root = root; DC.cv = root.querySelector('#dcCv'); DC.ctx = DC.cv.getContext('2d');

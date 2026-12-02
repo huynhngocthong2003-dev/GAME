@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: sửa không bấm được Bắt đầu trên điện thoại cầm dọc
+- Khung giới thiệu quá cao khi game xoay ngang nên nút Bắt đầu/Về Sảnh bị đẩy ra ngoài màn hình. Khung gọn lại, cuộn được, nút đặt ngay dưới độ khó (luật chơi xuống cuối).
+
 ## Đấu Trường – Minigame mới ⚔ Đại Chiến Pha Lê (bản đấu máy)
 - Nút "⚔ ĐẠI CHIẾN PHA LÊ" ở Sảnh. Hai Pha Lê Thành Trì đối đầu trên đường dài gấp 3 màn hình (camera vuốt ngang, bản đồ thu nhỏ, mũi tên chỉ thành ngoài màn hình).
 - Gọi quả cầu thật trong game (bậc D→S, mỗi bậc lấy bóng đã sở hữu nhiều sao nhất, chưa có thì mượn tạm), xếp hàng ra quân tối đa 5; bóng tự lăn, va chạm nảy lùi, tung tuyệt kỹ; bóng pháp sư/xạ thủ đứng sau bắn xa.
