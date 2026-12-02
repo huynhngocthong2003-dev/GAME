@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – mảnh nâng sao từ bóng trùng gấp đôi (2026-12-02)
+- Quay trúng bóng đã có: S 10 → **20** · A 8 → **16** · B 6 → **12** · C 5 → **10** · D 4 → **8** mảnh (bù cho Vòng Quay ít ra trùng hơn).
+
 ## Đấu Trường – Rùa Huyền Vũ mọc giáp mỗi 7 giây (2026-12-02)
 - Rùa Huyền Vũ: mai mọc thêm 1 tấm giáp mỗi **7 giây** (trước 10 giây); vẫn bắt đầu 2 tấm, tối đa 3.
 - Mô phỏng 1v1 với bậc D: tỉ lệ thắng trung bình ≈ 42%.

@@ -8282,7 +8282,7 @@ function openWheel() {
   Sound.ensure();
   if (!Wheel.list.length) buildWheelList();
   $('wheelModal').classList.add('show');
-  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt: 1 🎫 Vé (mua bằng Vàng trong Cửa Hàng) hoặc ${STAR_PULL} ⭐ Tinh Tú · quay 10: 10 Vé hoặc ${STAR_PULL10.toLocaleString('vi-VN')} ⭐ · Bảo Hiểm: ${PITY_MAX} lượt chưa ra bậc S thì lượt kế chắc chắn S · Bóng <b>chưa có</b> dễ ra gấp 3 lần bóng đã có · Trùng bóng đã có → mảnh nâng sao (S 10 · A 8 · B 6 · C 5 · D 4), bóng đã 5★ → Tinh Tú: ${DUP_STARS_TXT}.</span>`;
+  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt: 1 🎫 Vé (mua bằng Vàng trong Cửa Hàng) hoặc ${STAR_PULL} ⭐ Tinh Tú · quay 10: 10 Vé hoặc ${STAR_PULL10.toLocaleString('vi-VN')} ⭐ · Bảo Hiểm: ${PITY_MAX} lượt chưa ra bậc S thì lượt kế chắc chắn S · Bóng <b>chưa có</b> dễ ra gấp 3 lần bóng đã có · Trùng bóng đã có → mảnh nâng sao (S ${DUP_SHARDS.S} · A ${DUP_SHARDS.A} · B ${DUP_SHARDS.B} · C ${DUP_SHARDS.C} · D ${DUP_SHARDS.D}), bóng đã 5★ → Tinh Tú: ${DUP_STARS_TXT}.</span>`;
   wheelButtons();
   renderGold();
   SLOT.lastInfo = '';
@@ -11687,7 +11687,7 @@ const STAR_GOLD = { D: 100, C: 150, B: 250, A: 400, S: 600 };
 /** Chi phí bước lên sao k+1 (k = sao hiện tại) của bóng bậc tier. */
 const starMatCost = (k, tier = 'D') => ({ core: Math.ceil(k * STAR_MAT_MUL[tier]), stone: Math.ceil(k * 2 * STAR_MAT_MUL[tier]), gold: k * STAR_GOLD[tier] });
 /** Bóng trùng khi quay → mảnh của chính bóng đó (5★ rồi thì đổi Tinh Tú như cũ). */
-const DUP_SHARDS = { S: 10, A: 8, B: 6, C: 5, D: 4 };
+const DUP_SHARDS = { S: 20, A: 16, B: 12, C: 10, D: 8 }; // gấp đôi để bù vòng quay ít ra trùng hơn
 const starOf = (id) => (Save.unlocked.includes(id) ? Math.max(1, Math.min(STAR_MAX, (Save.bstar && Save.bstar[id]) | 0 || 1)) : 0);
 const starTxt = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, STAR_MAX - n));
 /** Hiệu ứng của k sao cho bóng bậc tier. */
