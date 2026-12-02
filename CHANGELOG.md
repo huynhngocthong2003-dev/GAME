@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: 💾 lưu đội hình
+- Màn chọn đội hình có 3 ô "Đội 1/2/3": 💾 lưu đội hình đang chọn, bấm đội đã lưu để dùng (đánh dấu ✓, lần sau mở tự nạp đội đó). 🎲 Bốc lại quay về bốc ngẫu nhiên mỗi trận.
+- Bóng trong đội đã lưu mà không còn sở hữu thì ô đó tự thay bằng bóng ngẫu nhiên cùng bậc. Đội hình lưu trên máy.
+
 ## Đấu Trường – Đại Chiến Pha Lê: nền nhiều lớp có chiều sâu
 - Nền chia 5 lớp trôi theo camera (parallax): trời · xa (0,25) · giữa (0,55) · mặt đất · tiền cảnh (1,2).
 - Trời đổi dần từ hoàng hôn (mặt trời, tia nắng, mây trôi, đàn chim) sang đêm (sao lấp lánh, cực quang, đèn pha quét trời) theo vị trí camera.

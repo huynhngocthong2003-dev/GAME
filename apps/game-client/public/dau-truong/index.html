@@ -13363,8 +13363,15 @@ function dcImg(id) {
 /** Bóng người chơi đã chọn cho từng bậc (lưu trên máy). */
 const DC_PICK = () => { try { return JSON.parse(localStorage.getItem('dcplPick') || '{}') || {}; } catch { return {}; } };
 function dcPickSet(tier, id) { const m = DC_PICK(); m[tier] = id; try { localStorage.setItem('dcplPick', JSON.stringify(m)); } catch { /* bỏ qua */ } }
+/** 💾 Đội hình đã lưu (3 ô, lưu trên máy) & đội đang dùng (-1 = bốc ngẫu nhiên mỗi trận). */
+const DC_TEAMS = () => { try { const a = JSON.parse(localStorage.getItem('dcplTeams') || '[]'); return [0, 1, 2].map((i) => (Array.isArray(a[i]) ? a[i] : null)); } catch { return [null, null, null]; } };
+const DC_USE = () => { try { const v = +localStorage.getItem('dcplUse'); return v >= 0 && v <= 2 ? v : -1; } catch { return -1; } };
+function dcTeamsSet(arr, use) { try { if (arr) localStorage.setItem('dcplTeams', JSON.stringify(arr)); if (use !== undefined) localStorage.setItem('dcplUse', String(use)); } catch { /* bỏ qua */ } }
 function dcDeckFor(side, owned) {
-  return DC_TIERS.map((t) => {
+  const saved = owned && DC_USE() >= 0 ? DC_TEAMS()[DC_USE()] : null;
+  return DC_TIERS.map((t, ti) => {
+    const pick = saved && DEF_BY_ID[saved[ti]] && DEF_BY_ID[saved[ti]].tier === t && isUnlocked(saved[ti]) ? DEF_BY_ID[saved[ti]] : null;
+    if (pick) return { tier: t, id: pick.id, star: starOf(pick.id) || 1, rent: false, cd: 0 };
     const pool = ROSTER.filter((d) => d.tier === t && !SUMMON_ONLY.has(d.id));
     const mine = owned ? pool.filter((d) => isUnlocked(d.id)).sort((a, b) => (starOf(b.id) || 1) - (starOf(a.id) || 1)) : [];
     const chosen = mine.length ? mine[Math.floor(Math.random() * mine.length)] : null; // mỗi trận bốc ngẫu nhiên trong bóng đã có
@@ -14204,6 +14211,13 @@ function dcBuildUi() {
     .dc-rnd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
     .dc-rnd button{flex:none;border:2px solid #fbbf24;background:#2a1f5e;color:#fde68a;border-radius:10px;padding:5px 12px;font:900 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
     .dc-rnd span{font-size:12px;color:#9aa6cf}
+    .dc-saved{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .dc-sv{display:flex;border:1.5px solid #3b4590;border-radius:10px;background:#141a3a;overflow:hidden;min-width:0}
+    .dc-sv.on{border-color:#4ade80;background:#13321f}
+    .dc-sv .ld{flex:1;min-width:0;border:0;background:none;color:#e0e7ff;padding:3px 5px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:4px}
+    .dc-sv .ld:disabled{cursor:default;opacity:.6}
+    .dc-sv .ld b{font-size:12px;white-space:nowrap}.dc-sv .ld span{display:flex;gap:1px;min-width:0;overflow:hidden}.dc-sv .ld img{width:17px;height:17px;flex:none}.dc-sv .ld em{font-size:11px;color:#9aa6cf;font-style:normal}
+    .dc-sv .sv{flex:none;border:0;border-left:1.5px solid #3b4590;background:#1e2560;color:#fde68a;width:34px;font-size:15px;cursor:pointer}
     body.dc-on #chatFab{z-index:9500;bottom:96px}
     #dcRoot:has(.dc-intro:not([hidden])) .dc-chatbtn,#dcRoot:has(.dc-intro:not([hidden])) .dc-chat{display:none}
     #dcRoot input{font:16px "Segoe UI",system-ui,sans-serif;color:#eef2ff;background:#0b1030;border:1.5px solid #4b55a8;border-radius:10px;padding:7px 10px;user-select:text;-webkit-user-select:text}
@@ -14241,7 +14255,7 @@ function dcBuildUi() {
     </div>
     <div class="dc-intro" id="dcIntro"><div class="dc-endbox dc-sel"><div class="dc-selh"><h2>⚔ Chọn đội hình</h2><button class="dc-help" id="dcHelp" aria-label="Luật chơi">❓</button></div>
       <div class="dc-team" id="dcTeam"></div>
-      <div class="dc-rnd"><button id="dcShuffle">🎲 Bốc lại đội hình</button><span>Mỗi trận đội hình được bốc ngẫu nhiên · vào trận rồi giữ nguyên</span></div>
+      <div class="dc-rnd"><button id="dcShuffle" title="Bốc ngẫu nhiên mỗi trận">🎲 Bốc lại</button><div class="dc-saved" id="dcSaved"></div></div>
       <div class="dc-diff">${Object.entries(DC_DIFF).map(([k, v]) => `<button data-dcdiff="${k}" class="${DC.diff === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>
       <div class="row"><button class="btn gold" id="dcGo">⚔ Đấu máy</button><button class="btn purple" id="dcFriend">👥 Chơi với bạn</button><button class="btn" id="dcBack">🏠 Về Sảnh</button></div>
       <ul id="dcRules" hidden><li>Bấm thẻ bên dưới để <b>gọi quả cầu</b> ra trận – bóng tự lăn sang, va chạm và tung tuyệt kỹ.</li>
@@ -14269,7 +14283,21 @@ function dcBuildUi() {
   root.querySelector('#dcChatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dcChatSend(e.target.value); e.target.value = ''; } });
   dcBindPan();
 }
+function dcTeamLoad(i) {
+  const team = DC_TEAMS()[i]; if (!team) return false;
+  const P = DC.s.sides[DC.me];
+  P.deck.forEach((c, ti) => { const id = team[ti], d = DEF_BY_ID[id];
+    if (d && d.tier === c.tier && isUnlocked(id)) Object.assign(c, { id, star: starOf(id) || 1, rent: false });
+    else { const own = ROSTER.filter((x) => x.tier === c.tier && !SUMMON_ONLY.has(x.id) && isUnlocked(x.id)); if (own.length) { const x = own[Math.floor(Math.random() * own.length)]; Object.assign(c, { id: x.id, star: starOf(x.id) || 1, rent: false }); } } });
+  dcRebuildDock(); return true;
+}
+function dcSavedRender() {
+  const r = DC.root, el = r && r.querySelector('#dcSaved'); if (!el) return;
+  const T = DC_TEAMS(), use = DC_USE();
+  el.innerHTML = T.map((t, i) => `<div class="dc-sv ${use === i ? 'on' : ''}"><button class="ld" data-dcload="${i}" ${t ? '' : 'disabled'}><b>Đội ${i + 1}${use === i ? ' ✓' : ''}</b><span>${t ? t.map((id) => (DEF_BY_ID[id] ? `<img src="${portraitUrl(DEF_BY_ID[id], 48)}" alt="">` : '')).join('') : '<em>trống</em>'}</span></button><button class="sv" data-dcsave="${i}" aria-label="Lưu đội hình hiện tại vào Đội ${i + 1}">💾</button></div>`).join('');
+}
 function dcTeamRender() {
+  dcSavedRender();
   const r = DC.root; if (!r || !DC.s) return; const P = DC.s.sides[DC.me];
   r.querySelector('#dcTeam').innerHTML = P.deck.map((c, i) => { const d = DEF_BY_ID[c.id];
     return `<button class="dc-slot ${c.tier}" data-dcslot="${i}"><span class="t">${c.tier}</span><span class="ch">✎</span><img src="${portraitUrl(d, 96)}" alt=""><span class="n">${escapeHtml(d.name)}</span><span class="s ${c.rent ? 'r' : ''}">${c.rent ? 'mượn tạm' : '★'.repeat(c.star || 1)}</span></button>`; }).join('');
@@ -14300,7 +14328,9 @@ function dcOnClick(e) {
   if (b.dataset.dcslot !== undefined) { dcPickOpen(+b.dataset.dcslot); return; }
   if (b.dataset.dcpick) { const [i, id] = b.dataset.dcpick.split(':'), P = DC.s.sides[DC.me], c = P.deck[+i]; if (DEF_BY_ID[id] && isUnlocked(id)) { dcPickSet(c.tier, id); Object.assign(c, { id, star: starOf(id) || 1, rent: false }); dcRebuildDock(); dcTeamRender(); } DC.root.querySelector('#dcPickBox').hidden = true; DC.root.querySelector('#dcIntro').hidden = false; return; }
   if (b.id === 'dcPickX') { DC.root.querySelector('#dcPickBox').hidden = true; DC.root.querySelector('#dcIntro').hidden = false; return; }
-  if (b.id === 'dcShuffle') { const P = DC.s.sides[DC.me]; P.deck.forEach((c) => { const own = ROSTER.filter((d) => d.tier === c.tier && !SUMMON_ONLY.has(d.id) && isUnlocked(d.id)); if (!own.length) return; const d = own[Math.floor(Math.random() * own.length)]; Object.assign(c, { id: d.id, star: starOf(d.id) || 1, rent: false }); }); dcRebuildDock(); dcTeamRender(); dcSnd('coin'); return; }
+  if (b.dataset.dcload !== undefined) { const i = +b.dataset.dcload; if (dcTeamLoad(i)) { dcTeamsSet(null, i); dcTeamRender(); dcToast(`Đang dùng Đội ${i + 1}`); dcSnd('coin'); } return; }
+  if (b.dataset.dcsave !== undefined) { const i = +b.dataset.dcsave, T = DC_TEAMS(); T[i] = DC.s.sides[DC.me].deck.map((c) => (c.rent ? null : c.id)); dcTeamsSet(T, i); dcTeamRender(); dcToast(`💾 Đã lưu vào Đội ${i + 1}`); dcSnd('coin'); return; }
+  if (b.id === 'dcShuffle') { dcTeamsSet(null, -1); const P = DC.s.sides[DC.me]; P.deck.forEach((c) => { const own = ROSTER.filter((d) => d.tier === c.tier && !SUMMON_ONLY.has(d.id) && isUnlocked(d.id)); if (!own.length) return; const d = own[Math.floor(Math.random() * own.length)]; Object.assign(c, { id: d.id, star: starOf(d.id) || 1, rent: false }); }); dcRebuildDock(); dcTeamRender(); dcSnd('coin'); return; }
   if (b.id === 'dcHelp') { const u = DC.root.querySelector('#dcRules'); u.hidden = !u.hidden; return; }
   if (b.dataset.dcdiff) { DC.diff = b.dataset.dcdiff; try { localStorage.setItem('dcplDiff', DC.diff); } catch { /* bỏ qua */ } DC.root.querySelectorAll('[data-dcdiff]').forEach((x) => x.classList.toggle('on', x === b)); return; }
   if (b.id === 'dcPause') { if (DC.net) { dcToast('Đấu với bạn – không tạm dừng'); return; } if (DC.s.over || !DC.root.querySelector('#dcIntro').hidden) return; DC.running = !DC.running; DC.root.querySelector('#dcPaused').hidden = DC.running; return; }
