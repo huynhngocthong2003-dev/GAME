@@ -1916,38 +1916,40 @@ const ROSTER = [
   // ===== Trinh sát diệt khổng lồ (thiết kế nguyên bản) =====
   {
     id: 'hookcaptain', tier: 'S', name: 'Binh Trưởng Dây Móc', inspire: 'Đội trưởng trinh sát cơ động dây móc (nguyên bản)', glyph: '🪝', color: '#7dd3fc', color2: '#15803d',
-    hp: 300, atk: 15, spd: 270, cd: 5.5, ult: 'Song Móc Xoáy Lưng',
-    skill: '<b>Song Móc Xoáy Lưng</b>: bắn 2 dây móc cắm vào tường phía sau đối thủ gần nhất, đu vòng ra <b>sau lưng</b> rồi xoáy chém 3 nhát <b>chí mạng</b> (mỗi nhát 21 sát thương), sau đó bật lùi. <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).',
+    hp: 300, atk: 15, spd: 270, cd: 5.5, ult: 'Móc Câu Ép Tường',
+    skill: `<b>Móc Câu Ép Tường</b>: phóng dây móc ghim vào đối thủ gần nhất rồi lao tới <b>ép đối thủ vào bức tường phía sau</b> – chỉ gây sát thương khi đập vào tường: <b>32 sát thương + choáng 0,6 giây</b> (đối thủ càng gần tường càng bị ép nhanh). <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).`,
     cast(o) {
       const t = nearestEnemy(o); if (!t) return;
-      const d = Math.hypot(t.x - o.x, t.y - o.y) || 1, ux = (t.x - o.x) / d, uy = (t.y - o.y) / d, a = Math.atan2(uy, ux);
-      o.data.hk = { t, ph: 'fly', t0: G.time, sx: o.x, sy: o.y, ux, uy, side: srnd() < 0.5 ? -1 : 1, hits: 0, a1: wallPoint(t.x, t.y, a + 0.45), a2: wallPoint(t.x, t.y, a - 0.45) };
+      const d = Math.hypot(t.x - o.x, t.y - o.y) || 1, ux = (t.x - o.x) / d, uy = (t.y - o.y) / d;
+      o.data.hk = { t, ph: 'hook', t0: G.time, ux, uy, wp: wallPoint(t.x, t.y, Math.atan2(uy, ux)) };
       o.data.swing = null;
-      announce(o, 'Song Móc Xoáy Lưng'); Sound.play('charge');
+      announce(o, 'Móc Câu Ép Tường'); Sound.play('charge');
     },
     update(o, dt) {
       const h = o.data.hk;
       if (h) {
-        if (!h.t.alive) { o.data.hk = null; return; }
-        if (h.ph === 'fly') {
-          // đu theo đường cong vòng sang bên rồi ra sau lưng đối thủ
-          const k = clamp((G.time - h.t0) / 0.38, 0, 1), e = k * k * (3 - 2 * k);
-          const bx = clamp(h.t.x + h.ux * (h.t.r + o.r + 8), PAD + o.r, W - PAD - o.r), by = clamp(h.t.y + h.uy * (h.t.r + o.r + 8), PAD + o.r, H - PAD - o.r);
-          const px = h.sx + (bx - h.sx) * e - h.uy * h.side * Math.sin(k * Math.PI) * 110, py = h.sy + (by - h.sy) * e + h.ux * h.side * Math.sin(k * Math.PI) * 110;
-          o.vx = (px - o.x) / Math.max(dt, 1 / 240); o.vy = (py - o.y) / Math.max(dt, 1 / 240);
-          o.x = clamp(px, PAD + o.r, W - PAD - o.r); o.y = clamp(py, PAD + o.r, H - PAD - o.r);
-          if (srnd() < 0.5) G.particles.push({ x: o.x, y: o.y, r: o.r, life: 0.25, max: 0.25, color: '#7dd3fc', kind: 'after' });
-          if (k >= 1) { h.ph = 'slash'; h.next = G.time; o.vx = o.vy = 0; }
-        } else if (G.time >= h.next) {
-          h.hits++; h.next = G.time + 0.11;
-          o.x = clamp(h.t.x + h.ux * (h.t.r + o.r + 4), PAD + o.r, W - PAD - o.r); o.y = clamp(h.t.y + h.uy * (h.t.r + o.r + 4), PAD + o.r, H - PAD - o.r);
-          dealDamage(h.t, 21 * (o.skillBoost || 1), o, 'crit');
-          const sa = Math.atan2(h.uy, h.ux) + (h.hits - 2) * 0.9;
-          slashFx(h.t.x, h.t.y, sa, 150, h.hits % 2 ? '#e0f2fe' : '#7dd3fc'); burst(h.t.x, h.t.y, '#e0f2fe', 12, 280); Sound.play('slash');
-          if (h.hits >= 3) {
-            floatText(h.t.x, h.t.y - h.t.r - 26, 'CHÍ MẠNG SAU LƯNG!', '#fde68a', 20); shake(5);
-            o.vx = h.ux * 520; o.vy = h.uy * 520; o.data.hk = null; o.data.swingAt = G.time + 0.35;
-          }
+        if (!h.t.alive || !o.alive) { o.data.hk = null; return; }
+        if (h.ph === 'hook') {
+          // dây móc bay tới ghim vào đối thủ (0,18 giây) – Binh Trưởng đứng vững
+          o.vx *= 0.8; o.vy *= 0.8;
+          if (G.time - h.t0 >= 0.18) { h.ph = 'drag'; h.t1 = G.time; floatText(h.t.x, h.t.y - h.t.r - 18, 'MÓC!', '#7dd3fc', 18); Sound.play('slash'); }
+        } else {
+          // lao tới ép đối thủ thẳng vào tường phía sau
+          const sp = 820, gap = o.r + h.t.r + 2;
+          o.x = clamp(o.x + h.ux * sp * dt, PAD + o.r, W - PAD - o.r); o.y = clamp(o.y + h.uy * sp * dt, PAD + o.r, H - PAD - o.r);
+          h.t.x = clamp(o.x + h.ux * gap, PAD + h.t.r, W - PAD - h.t.r); h.t.y = clamp(o.y + h.uy * gap, PAD + h.t.r, H - PAD - h.t.r);
+          o.vx = h.ux * sp; o.vy = h.uy * sp; h.t.vx = h.ux * sp; h.t.vy = h.uy * sp;
+          if (srnd() < 0.6) G.particles.push({ x: h.t.x, y: h.t.y, r: h.t.r, life: 0.22, max: 0.22, color: '#7dd3fc', kind: 'after' });
+          const atWall = h.t.x <= PAD + h.t.r + 1 || h.t.x >= W - PAD - h.t.r - 1 || h.t.y <= PAD + h.t.r + 1 || h.t.y >= H - PAD - h.t.r - 1;
+          if (atWall) {
+            dealDamage(h.t, CAPT_WALL_DMG * (o.skillBoost || 1), o, 'skill');
+            if (h.t.alive) h.t.frozenUntil = Math.max(h.t.frozenUntil, G.time + 0.6);
+            h.t.vx = -h.ux * 120; h.t.vy = -h.uy * 120;
+            const wx = h.t.x + h.ux * h.t.r, wy = h.t.y + h.uy * h.t.r;
+            ringFx(wx, wy, 90, '#e0f2fe', 0.45, 8); burst(wx, wy, '#94a3b8', 22, 340); burst(wx, wy, '#7dd3fc', 14, 260);
+            floatText(h.t.x, h.t.y - h.t.r - 26, 'ÉP TƯỜNG!', '#fde68a', 22); shake(9); Sound.play('boom');
+            o.vx = -h.ux * 480; o.vy = -h.uy * 480; o.data.hk = null; o.data.swingAt = G.time + 0.35;
+          } else if (G.time - h.t1 > 0.9) { o.data.hk = null; o.data.swingAt = G.time + 0.2; } // tuột móc: không gây sát thương
         }
         return;
       }
@@ -5048,9 +5050,11 @@ function hookSwing(o, dt) {
   if (G.time >= s.until || d < o.r + 26) { o.data.swing = null; o.data.swingAt = G.time + 0.35 + srnd() * 0.45; }
 }
 /** Vẽ 2 dây móc (đu tường hoặc lúc tung chiêu). */
+/** Móc Câu Ép Tường: sát thương khi ép đối thủ vào tường. */
+const CAPT_WALL_DMG = 32;
 function hookWires(o) {
   const h = o.data.hk, s = o.data.swing;
-  const pts = h && h.ph === 'fly' ? [h.a1, h.a2] : s ? [s.p1, s.p2] : null;
+  const pts = h ? [h.ph === 'hook' ? { x: o.x + (h.t.x - o.x) * Math.min(1, (G.time - h.t0) / 0.18), y: o.y + (h.t.y - o.y) * Math.min(1, (G.time - h.t0) / 0.18) } : h.t] : s ? [s.p1, s.p2] : null;
   if (!pts) return;
   ctx.save(); ctx.lineCap = 'round';
   for (const p of pts) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Binh Trưởng Dây Móc: chiêu mới Móc Câu Ép Tường
+- Bỏ "Song Móc Xoáy Lưng" (3 nhát chém chí mạng sau lưng, sát thương quá cao). Chiêu mới: móc dây ghim đối thủ rồi lao tới ép vào bức tường phía sau – chỉ gây sát thương khi đập tường (32 + choáng 0,6 giây); tuột móc sau 0,9 giây thì không gây sát thương.
+- Mô phỏng 1v1 bậc S: Binh Trưởng 68–74% → 57%.
+
 ## Đấu Trường – Chiến Binh Hoá Khổng Lồ & Ma Vương Slime Lam
 - Khổng Lồ: hoá thân từ giây 10 (trước: 15), chiêu được giữ tới mốc này thay vì phí vào cú Đấm Liều; 2 giây trước khi hoá thân bóng rung lắc, nhá sáng, vòng sét quay + đếm ngược "Hoá thân sau …s" và vùng khổng lồ sẽ chiếm; lúc hoá thân có cột sét, sóng xung kích, đá vụn, chữ "HOÁ THÂN!".
 - Ma Vương Slime Lam: nuốt sức mạnh bóng triệu hồi bị hạ → kỹ năng ×2 (trước: ×1,2).
