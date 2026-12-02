@@ -1,5 +1,12 @@
 # Changelog
 
+## Đấu Trường – chấm đỏ nhắc nâng sao (2026-12-02)
+- Bóng đủ điều kiện nâng sao ngay (đủ mảnh riêng + Mảnh Vạn Năng, Lõi, Đá, Vàng) được nhắc ở 3 chỗ:
+  - nút **Kho Bóng** ở thanh dưới: chấm đỏ kèm số bóng nâng được;
+  - thẻ bóng trong Kho Bóng: chấm đỏ ⬆ nhấp nháy, và các bóng này được xếp lên đầu danh sách;
+  - nút "Nâng sao" trong thẻ chi tiết bóng.
+- Nâng sao xong, hoặc hết tài nguyên, thì chấm tự tắt.
+
 ## Đấu Trường – giá mảnh bóng A (2026-12-02)
 - Chợ Mảnh: gói 5 mảnh bóng A 400 → **560 Vàng** (giữ tỉ lệ ⅔ giá bóng S; 6 gói = 30 mảnh ≈ 3.360 Vàng mở khoá 1 bóng A).
 

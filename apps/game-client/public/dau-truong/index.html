@@ -1217,6 +1217,10 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   @keyframes ushspin { to { filter: hue-rotate(360deg); } }
   .shitem.shard .shardico { margin: 2px auto 6px; display: block; }
   .bagrow .shardico { margin-right: 4px; }
+  /* nhắc nâng sao: chấm đỏ có mũi tên trên thẻ bóng + chấm trên nút Nâng sao */
+  .ctile .cup { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 18px; height: 18px; border-radius: 50%; background: #ef4444; color: #fff; font: 900 11px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #0b1020, 0 0 10px #ef4444; animation: cupbob 1.2s ease-in-out infinite; z-index: 2; }
+  @keyframes cupbob { 50% { transform: translateX(-50%) translateY(-2px); } }
+  .ndot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; margin-left: 6px; vertical-align: top; box-shadow: 0 0 6px #ef4444; }
 </style>
 </head>
 <body>
@@ -7210,7 +7214,7 @@ function applySaveObject(d) {
 }
 function writeLocal() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(Save)); } catch { /* chế độ riêng tư */ } }
 /** Lưu: luôn ghi trên máy; nếu đã đăng nhập thì gửi lên tài khoản (gộp các lần lưu dồn dập). */
-function persist() { writeLocal(); if (typeof ACC !== 'undefined' && ACC.user) schedulePush(); }
+function persist() { writeLocal(); if (typeof ACC !== 'undefined' && ACC.user) schedulePush(); try { renderStarDot(); } catch { /* lúc khởi động */ } }
 /** Công cụ thử nghiệm (+100 Vàng, mở khóa tất cả) chỉ bật khi mở link có ?dev (hoặc ?mockroom khi thử nhiều tab). */
 const DEV_MODE = (() => { try { const q = new URLSearchParams(location.search); return q.has('dev') || q.has('mockroom'); } catch { return false; } })();
 const isUnlocked = (id) => !SUMMON_ONLY.has(id) && ((DEV_MODE && Save.unlockAll) || Save.unlocked.includes(id));
@@ -10546,7 +10550,7 @@ function syncNav() {
     else if (!on) p.hidden = true;
   });
 }
-$('bottomNav').innerHTML = NAV.map(([k, ic, l]) => `<button data-nav="${k}"><span class="ic">${svgIcon(ic)}</span><span>${l}</span>${k === 'summon' ? '<span class="nbadge" id="tkDot" hidden>0</span>' : ''}${k === 'home' ? '<span class="nbadge" id="questDot" hidden>0</span>' : ''}</button>`).join('');
+$('bottomNav').innerHTML = NAV.map(([k, ic, l]) => `<button data-nav="${k}"><span class="ic">${svgIcon(ic)}</span><span>${l}</span>${k === 'summon' ? '<span class="nbadge" id="tkDot" hidden>0</span>' : ''}${k === 'home' ? '<span class="nbadge" id="questDot" hidden>0</span>' : ''}${k === 'collection' ? '<span class="nbadge" id="starDot" hidden>0</span>' : ''}</button>`).join('');
 $('btnMail').insertAdjacentHTML('afterbegin', svgIcon('mail')); $('btnMail').firstChild.nextSibling && $('btnMail').childNodes.forEach((n) => { if (n.nodeType === 3) n.remove(); });
 $('btnSettings').innerHTML = svgIcon('settings');
 $('goldIc').innerHTML = svgIcon('coin', 'gi coin');
@@ -10582,6 +10586,7 @@ function renderTickets() {
   const n = (Save.items && Save.items.ticket) | 0, el = $('tickets');
   if (el && el.textContent !== String(n)) el.textContent = n.toLocaleString('vi-VN');
   const d = $('tkDot'); if (d) { d.hidden = !n; d.textContent = n > 99 ? '99+' : n; }
+  renderStarDot();
   // số thư mới trên nút Hòm Thư ở Sảnh
   const mb = document.querySelector('.hside[data-hgo="mail"]');
   if (mb) { const want = $('mailBadge').hidden ? '' : $('mailBadge').textContent; let s = mb.querySelector('.nbadge');
@@ -11109,12 +11114,12 @@ function renderCollection() {
     && (UI.cf.origin === 'all' || UI.cf.origin === originKey(d))
     && (UI.cf.own === 'all' || (UI.cf.own === 'owned') === isUnlocked(d.id))
     && (!q || norm(`${d.name} ${d.ult} ${d.skill} ${d.inspire}`).includes(q)))
-    // xếp theo cấp (S → D), trong từng cấp bóng đã sở hữu lên trước
-    .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || isUnlocked(b.id) - isUnlocked(a.id));
+    // bóng nâng sao được ngay lên đầu · rồi xếp theo cấp (S → D), trong từng cấp bóng đã sở hữu lên trước
+    .sort((a, b) => canStarUp(b.id) - canStarUp(a.id) || TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || isUnlocked(b.id) - isUnlocked(a.id));
   $('collGrid').innerHTML = list.length ? `<div class="coll">${list.map((d) => {
     const own = isUnlocked(d.id), main = d.id === UI.myBall, fav = Save.fav.includes(d.id);
     return `<button class="ctile ${d.tier}${own ? '' : ' locked'}${main ? ' main' : ''}" data-ball="${d.id}">
-      <span class="badge sm ${d.tier} ctier">${d.tier}</span>${main ? '<span class="cmain">⚔</span>' : ''}${fav ? '<span class="cfav">❤</span>' : ''}${own ? '' : '<span class="clock">🔒</span>'}
+      <span class="badge sm ${d.tier} ctier">${d.tier}</span>${main ? '<span class="cmain">⚔</span>' : ''}${fav ? '<span class="cfav">❤</span>' : ''}${own ? (canStarUp(d.id) ? '<span class="cup" title="Nâng sao được">⬆</span>' : '') : '<span class="clock">🔒</span>'}
       <img src="${portraitUrl(d, 120)}" width="60" height="60" alt="${escapeHtml(d.name)}">
       <div class="cname">${d.name}</div>${own ? `<div class="cstar">${starTxt(starOf(d.id))}</div>` : ''}</button>`;
   }).join('')}</div>` : '<div class="empty">Không tìm thấy quả cầu phù hợp.</div>';
@@ -11147,7 +11152,7 @@ function openBall(id) {
       <div class="hint" style="text-align:left">Cấp ${d.tier} – ${t.label} · ${{ myth: '🐉 Thần thoại & Anh hùng', env: '🌍 Thiên địa', mech: '⚙ Cơ học', toon: '🎨 Hoạt hình', power: '💠 Bóng sức mạnh', anime: '✨ Cảm hứng anime' }[originKey(d)]}: ${d.inspire}</div>
       <div class="${own ? 'st ok' : 'st wait'}" style="margin-top:6px">${own ? '🔓 Đã sở hữu' : '🔒 Chưa sở hữu'}${id === UI.myBall ? ' · ⚔ Đang trang bị' : ''}${Save.fav.includes(id) ? ' · ❤ Yêu thích' : ''}</div>
     </div></div>
-    <div class="tabs bdtabs"><button data-bdtab="info" class="${bt === 'info' ? 'on' : ''}">${ic('book')} Thông tin</button><button data-bdtab="star" class="${bt === 'star' ? 'on' : ''}">${own ? `${ic('rise')} Nâng sao ${starTxt(starOf(id))}` : `${ic('shard')} Mảnh bóng`}</button></div>
+    <div class="tabs bdtabs"><button data-bdtab="info" class="${bt === 'info' ? 'on' : ''}">${ic('book')} Thông tin</button><button data-bdtab="star" class="${bt === 'star' ? 'on' : ''}">${own ? `${ic('rise')} Nâng sao ${starTxt(starOf(id))}${canStarUp(id) ? '<span class="ndot"></span>' : ''}` : `${ic('shard')} Mảnh bóng`}</button></div>
     <div class="fitbox bdbody" data-fitkey="${id}-${bt}">${bt === 'info' ? `<div class="card" style="cursor:default"><div style="grid-column:1/-1" class="stats">
       ${statBar('HP', d.hp, 350, t.bar)}${statBar('Công', d.atk, 16, 'linear-gradient(90deg,#ef4444,#f97316)')}${statBar('Tốc', d.spd, 280, 'linear-gradient(90deg,#0ea5e9,#22d3ee)')}
     </div><div class="skill">✦ <b>${d.ult}</b> – ${d.skill}</div></div>` : ballEcoHtml(id, own)}</div>
@@ -11762,6 +11767,21 @@ function shardToStars(id, n) {
   Save.shards[id] = (Save.shards[id] | 0) + n; persist();
   const k = starOf(id), need = STAR_COST[d.tier][k - 1];
   return `🧩 ${d.name}: ${Save.shards[id]}/${need} mảnh lên ${k + 1}★`;
+}
+/** Bóng đủ điều kiện nâng sao ngay (đủ mảnh riêng + Mảnh Vạn Năng, Lõi, Đá, Vàng). */
+function canStarUp(id) {
+  const d = DEF_BY_ID[id];
+  if (!d || !Save.unlocked.includes(id)) return false;
+  const k = starOf(id);
+  if (!k || k >= STAR_MAX || !Save.items) return false;
+  const need = STAR_COST[d.tier][k - 1], mat = starMatCost(k, d.tier);
+  return ((Save.shards[id] | 0) + (Save.ushard | 0)) >= need && (Save.items.core | 0) >= mat.core && (Save.items.stone | 0) >= mat.stone && Save.gold >= mat.gold;
+}
+/** Chấm đỏ ở mục Kho Bóng: số bóng nâng sao được ngay. */
+function renderStarDot() {
+  const el = $('starDot'); if (!el || !Save.shards) return;
+  const n = Save.unlocked.filter(canStarUp).length;
+  el.hidden = !n; el.textContent = n > 99 ? '99+' : n;
 }
 function starUp(id) {
   ecoInit();
