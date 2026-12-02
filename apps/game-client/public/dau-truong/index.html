@@ -1917,7 +1917,7 @@ const ROSTER = [
   {
     id: 'hookcaptain', tier: 'S', name: 'Binh Trưởng Dây Móc', inspire: 'Đội trưởng trinh sát cơ động dây móc (nguyên bản)', glyph: '🪝', color: '#7dd3fc', color2: '#15803d',
     hp: 300, atk: 15, spd: 270, cd: 5.5, ult: 'Móc Câu Ép Tường',
-    skill: `<b>Móc Câu Ép Tường</b>: phóng dây móc <b>ghim vào bức tường phía sau</b> đối thủ gần nhất rồi kéo dây lao tới, <b>kẹp đối thủ vào tường</b> – chỉ gây sát thương khi đập vào tường: <b>32 sát thương + choáng 0,6 giây</b> (đối thủ càng gần tường càng bị ép nhanh). <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).`,
+    skill: `<b>Móc Câu Ép Tường</b>: phóng dây móc <b>ghim vào bức tường phía sau</b> đối thủ gần nhất rồi kéo dây lao tới, <b>kẹp đối thủ vào tường</b> – chỉ gây sát thương khi đập vào tường: <b>28 sát thương + choáng 0,6 giây</b> (đối thủ càng gần tường càng bị ép nhanh). Trong lúc móc dây kẹp tường <b>nhận ít hơn 50% sát thương</b>. Đang đu dây di chuyển <b>nhận ít hơn 15% sát thương</b>. <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).`,
     cast(o) {
       const t = nearestEnemy(o); if (!t) return;
       const d = Math.hypot(t.x - o.x, t.y - o.y) || 1, ux = (t.x - o.x) / d, uy = (t.y - o.y) / d;
@@ -5051,7 +5051,7 @@ function hookSwing(o, dt) {
 }
 /** Vẽ 2 dây móc (đu tường hoặc lúc tung chiêu). */
 /** Móc Câu Ép Tường: sát thương khi ép đối thủ vào tường. */
-const CAPT_WALL_DMG = 32;
+const CAPT_WALL_DMG = 28;
 function hookWires(o) {
   const h = o.data.hk, s = o.data.swing;
   const pts = h ? [h.ph === 'hook' ? { x: o.x + (h.wp.x - o.x) * Math.min(1, (G.time - h.t0) / 0.18), y: o.y + (h.wp.y - o.y) * Math.min(1, (G.time - h.t0) / 0.18) } : h.wp] : s ? [s.p1, s.p2] : null;
@@ -5199,7 +5199,9 @@ function dealDamage(t, amount, src, kind = 'normal', opts = {}) {
   // Cộng hưởng cặp kiếm sĩ: Hắc Ảnh +10% sát thương · cả cặp nhận ít hơn 5%
   if (src && src !== t && src.def.id === 'darkblade' && bladePair(src)) dmg *= 1.1;
   if (BLADE_PAIR[t.def.id] && bladePair(t)) dmg *= 0.95;
-  if (t.def.titan && G.time < t.giantUntil) dmg *= 0.4;              // dạng khổng lồ: nhận ít hơn 60%
+  if (t.def.titan && G.time < t.giantUntil) dmg *= 0.4;
+  if (t.def.id === 'hookcaptain' && t.data.hk) dmg *= 0.5;           // Binh Trưởng đang móc dây kẹp tường: nhận ít hơn 50%
+  else if (t.def.id === 'hookcaptain' && t.data.swing) dmg *= 0.85; // Binh Trưởng đang đu dây di chuyển: nhận ít hơn 15%              // dạng khổng lồ: nhận ít hơn 60%
   if (src && src.def.titan && G.time < src.giantUntil && src !== t) dmg *= 1.4; // dạng khổng lồ: mọi đòn mạnh hơn 40%
   if (t.def.id === 'armorgiant') dmg *= G.time < (t.data.ramUntil || 0) ? 0.5 : 0.95; // Da Thép / Húc Giáp
   if (t.barrier > 0) {                                // lá chắn hấp thụ (Siêu Tân Tinh)

@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Binh Trưởng Dây Móc: bền hơn khi đánh đông người
+- Đang móc dây kẹp tường: nhận ít hơn 50% sát thương; đang đu dây di chuyển: nhận ít hơn 15% sát thương.
+- Sát thương ép tường 32 → 28 để 1v1 không quá mạnh.
+- Mô phỏng: 1v1 bậc S 58% · 2v2 55% · 4v4 47% (trước: 38%).
+
 ## Đấu Trường – Binh Trưởng Dây Móc: chiêu mới Móc Câu Ép Tường
 - Bỏ "Song Móc Xoáy Lưng" (3 nhát chém chí mạng sau lưng, sát thương quá cao). Chiêu mới: móc dây ghim vào bức tường phía sau đối thủ rồi kéo dây lao tới kẹp đối thủ vào tường – chỉ gây sát thương khi đập tường (32 + choáng 0,6 giây); tuột móc sau 0,9 giây thì không gây sát thương.
 - Mô phỏng 1v1 bậc S: Binh Trưởng 68–74% → 57%.
