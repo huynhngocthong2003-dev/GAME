@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: cân bằng độ khó
+- Máy chọn quân hợp lý: ưu tiên bóng bậc cao nhất, chưa đủ tiền thì để dành, chỉ gọi bóng rẻ khi bị ép; tiến hoá ngay khi đủ.
+- Độ khó = vàng/kinh nghiệm × tốc độ ra quân của máy: Dễ 0,92 × chậm 10% · Thường 1,1 × nhanh 10% · Khó 1,5 × nhanh 30%.
+- Súng gác giảm sát thương (cấp 3 bậc S từ ~84 xuống ~37/giây) để bên thủ không bất khả xâm phạm.
+- Mô phỏng 20–40 trận/mức với người chơi khá: Dễ ~80% thắng · Thường ~67% · Khó ~20%.
+
 ## Đấu Trường – Đại Chiến Pha Lê: Pha Lê chỉ mất máu khi thật sự bị đánh
 - Sửa lỗi tuyệt kỹ của bóng cận chiến trừ máu thành khi còn cách 90px: giờ phải chạm thành; bóng đánh xa bắn viên đạn lớn bay tới Pha Lê.
 - Bão Pha Lê (từ phút 5) có báo trước 20 giây, sét đánh xuống 2 Pha Lê mỗi 1,2 giây kèm số máu mất.

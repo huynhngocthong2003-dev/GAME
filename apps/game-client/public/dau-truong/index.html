@@ -13350,7 +13350,7 @@ const DC_RANGE = 170;                               // tầm bắn của bóng �
 /** Bóng đánh xa: đứng sau bắn đạn (pháp sư, xạ thủ, bắn tỉa, tia sét, sóng âm, băng, bumerang…). */
 const dcRanged = (d) => ['frieren', 'pulse', 'turret', 'nobita', 'thunder', 'chain', 'sonic', 'esdeath', 'gadget', 'gojo'].includes(d.id) || /Bumerang|Xạ Thủ|Bắn Tỉa/.test(d.name);
 /** Độ khó máy: hệ số vàng & kinh nghiệm + tốc độ suy nghĩ. */
-const DC_DIFF = { easy: { k: 0.6, think: 1.6, label: 'Dễ' }, normal: { k: 1, think: 1, label: 'Thường' }, hard: { k: 1.3, think: 0.7, label: 'Khó' } };
+const DC_DIFF = { easy: { k: 0.92, sp: 1.1, label: 'Dễ' }, normal: { k: 1.1, sp: 0.9, label: 'Thường' }, hard: { k: 1.5, sp: 0.7, label: 'Khó' } };
 const DC = { me: 0, net: null, diff: (() => { try { return localStorage.getItem('dcplDiff') || 'normal'; } catch { return 'normal'; } })(), speed: 1, on: false, s: null, raf: 0, last: 0, cam: 0, follow: true, followAt: 0, vw: 960, dpr: 1, bg: null, img: {}, hudKey: '', exitArm: 0 };
 
 /** Ảnh chân dung bóng thật trong game (đã cache). */
@@ -13379,7 +13379,7 @@ function dcAct(side, kind, arg) {
   if (kind === 'call') {
     const c = P.deck[arg]; if (!c || arg > P.tier) return false;
     const cost = DC_COST[c.tier]; if (P.gold < cost || P.queue.length >= DC_QUEUE_MAX) return false;
-    P.gold -= cost; P.queue.push({ k: arg, t: 0, dur: DC_CALL_CD[c.tier] });
+    P.gold -= cost; P.queue.push({ k: arg, t: 0, dur: DC_CALL_CD[c.tier] * (side === 1 && !DC.net ? DC_DIFF[DC.diff].sp : 1) }); // độ khó: máy ra quân nhanh/chậm hơn
     if (side === DC.me) dcSnd('coin');
     return true;
   }
@@ -13443,7 +13443,7 @@ function dcStep(dt) {
       if (P.tCd <= 0) {
         const bx = DC_BASE_X[P.i]; let best = null, bd = 460;
         for (const u of s.units) if (u.side !== P.i) { const d = Math.abs(u.x - bx); if (d < bd) { bd = d; best = u; } }
-        if (best) { P.tCd = 0.9; s.shots.push({ side: P.i, x: bx + P.dir * 44, y: 236, tgt: best.id, dmg: 9 * P.turret * (1 + 0.45 * P.tier) }); }
+        if (best) { P.tCd = 0.9; s.shots.push({ side: P.i, x: bx + P.dir * 44, y: 236, tgt: best.id, dmg: 7 * (0.6 + 0.4 * P.turret) * (1 + 0.3 * P.tier) }); }
       }
     }
   }
@@ -13562,20 +13562,23 @@ function dcSnd(n) { try { Sound.play(n); } catch { /* chưa bật âm thanh */ }
 
 /** Máy: gọi bóng theo vàng đang có, để dành gọi bóng bậc cao, tự tiến hoá, lắp súng gác, dùng sao băng khi bị dồn. */
 function dcAi(dt) {
-  const s = DC.s, A = s.ai, P = s.sides[1];
+  const s = DC.s, A = s.ai, P = s.sides[1], D = DC_DIFF[DC.diff];
   A.think -= dt; if (A.think > 0) return;
-  A.think = (0.45 + Math.random() * 0.4) * DC_DIFF[DC.diff].think;
-  if (P.tier < 4 && P.xp >= DC_EVO[P.tier + 1] && Math.random() < 0.7) { dcAct(1, 'evolve'); return; }
-  const mine = s.units.filter((u) => u.side === 1).length, foes = s.units.filter((u) => u.side === 0);
-  const near = foes.filter((u) => u.x > DC_W * 0.55).length;
-  if (P.meteorCd <= 0 && (near >= 3 || foes.some((u) => u.x > DC_W - 500))) { dcAct(1, 'meteor'); return; }
-  if (P.turret < Math.min(3, P.tier) && P.gold > DC_TURRET_COST * (P.turret + 1) + 60 && Math.random() < 0.3) { dcAct(1, 'turret'); return; }
-  if (mine >= DC_MAX_UNITS || P.queue.length >= 2) return;
-  // ưu tiên bóng bậc cao nhất đủ tiền; thỉnh thoảng để dành
-  const order = [...Array(P.tier + 1).keys()].reverse();
-  if (A.save > 0) { A.save -= 1; if (foes.length < 3) return; }
-  for (const k of order) {
-    if (P.gold >= DC_COST[DC_TIERS[k]]) { dcAct(1, 'call', k); if (Math.random() < 0.25) A.save = 2; return; }
+  A.think = 0.4 + Math.random() * 0.3;
+  if (P.tier < 4 && P.xp >= DC_EVO[P.tier + 1]) { dcAct(1, 'evolve'); return; }
+  const mine = s.units.filter((u) => u.side === 1), foes = s.units.filter((u) => u.side === 0);
+  // sao băng: Khó chờ địch dồn cụm (≥3 bóng trong 300px), Dễ/Thường dùng khi bị áp sát
+  if (P.meteorCd <= 0) {
+    const clump = foes.some((u) => foes.filter((o) => Math.abs(o.x - u.x) < 300).length >= 3);
+    if (D.smart ? clump : foes.some((u) => u.x > DC_W - 700) && foes.length >= 2) { dcAct(1, 'meteor'); return; }
+  }
+  if (P.turret < Math.min(3, P.tier + (D.smart ? 1 : 0)) && P.gold > DC_TURRET_COST * (P.turret + 1) + (D.smart ? 40 : 120)) { dcAct(1, 'turret'); return; }
+  if (mine.length >= DC_MAX_UNITS || P.queue.length >= 2) return;
+  // ưu tiên bóng bậc cao nhất đã mở; chưa đủ tiền thì để dành – chỉ gọi bóng rẻ khi bị ép
+  const pressure = foes.some((u) => u.x > DC_W - 900) || mine.length + P.queue.length < foes.length;
+  for (let k = P.tier; k >= 0; k--) {
+    if (P.gold >= DC_COST[DC_TIERS[k]]) { dcAct(1, 'call', k); return; }
+    if (!pressure && k >= P.tier - 1) return; // để dành gọi bóng mạnh
   }
 }
 
