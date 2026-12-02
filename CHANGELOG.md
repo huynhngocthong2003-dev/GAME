@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: sửa bóng đứng yên, chat luôn hiện
+- Sửa lỗi bóng xếp hàng một rồi đứng yên (chỉ bóng đầu đánh thành): bóng chỉ dàn hàng khi có địch ngay phía trước, đường trống thì đi xuyên qua đồng đội và cùng đánh thành.
+- Nút 💬 chat luôn hiện; khi đấu máy, máy trả lời lại bằng câu ngẫu nhiên. Enter để gửi.
+
 ## Đấu Trường – Đại Chiến Pha Lê: 👥 Chơi với bạn (1v1) + chat trong trận
 - Màn giới thiệu có "👥 Chơi với bạn": Tạo phòng (mã PL-xxx, sao chép lời mời kèm link ?pl=xxx mở thẳng phòng) hoặc nhập mã để vào phòng. Chủ phòng bên trái, bạn bên phải; mỗi người dùng bộ bóng của chính mình.
 - Chủ phòng chạy trận và gửi ảnh chụp ~6 lần/giây; người vào phòng gửi lệnh (gọi bóng, tiến hoá, sao băng, súng gác) có số thứ tự, tự mô phỏng giữa các ảnh chụp cho mượt.

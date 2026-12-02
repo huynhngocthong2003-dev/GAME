@@ -13485,8 +13485,8 @@ function dcStep(dt) {
     } else if (baseGap <= 0) {
       if (u.hitCd <= 0) { u.hitCd = 0.8; dcHitBase(1 - u.side, u.atk * 2); u.vx = -dir * 120; dcSpark(ebx - dir * 60, DC_GROUND - 30); }
     } else {
-      // lăn tới, không chồng lên đồng đội phía trước
-      const room = ally ? ad - (u.r + ally.r + 6) : 1e9;
+      // lăn tới: chỉ dàn hàng sau đồng đội khi có địch ngay phía trước; đường trống thì đi xuyên qua đồng đội (tới thành thì cùng đánh)
+      const room = ally && foe && fd < 240 && ad > 0 ? ad - (u.r + ally.r + 6) : 1e9;
       const want = Math.min(u.spd, Math.max(0, room) / Math.max(dt, 1e-3));
       u.x += dir * Math.min(want, u.spd) * dt;
     }
@@ -13915,15 +13915,16 @@ function dcBuildUi() {
       <div id="dcFrWait" hidden><p id="dcWaitTxt" style="margin:4px 0 8px"></p>
         <div class="row" style="margin-bottom:6px"><button class="btn gold" id="dcNetGo" hidden>⚔ Bắt đầu trận</button><button class="btn" id="dcCopy">📋 Sao chép lời mời</button><button class="btn" id="dcBack2">🏠 Rời phòng</button></div>
         <p id="dcWaitSub" style="margin:0;font-size:13px;color:#9aa6cf"></p></div></div></div>
-    <button class="dc-chatbtn" id="dcChatBtn" hidden>💬</button>
+    <button class="dc-chatbtn" id="dcChatBtn" aria-label="Chat">💬</button>
     <div class="dc-chat" id="dcChat" hidden><div class="dc-chatq">${['👍 Hay đấy!', '😂', 'GG!', '🔥 Cố lên!', '😱', '⏳ Chờ chút'].map((q) => `<button data-dcq="${q}">${q}</button>`).join('')}</div>
-      <div class="dc-chatin"><input id="dcChatIn" maxlength="60" placeholder="Nhắn cho bạn…"><button id="dcChatSend">Gửi</button></div></div>
+      <div class="dc-chatin"><input id="dcChatIn" maxlength="60" placeholder="Nhắn tin…"><button id="dcChatSend">Gửi</button></div></div>
     <div class="dc-bubbles" id="dcBubbles"></div>
     <div class="dc-end" id="dcEnd" hidden><div class="dc-endbox"><h2 id="dcEndT"></h2><p id="dcEndP"></p><div class="row"><button class="btn gold" id="dcAgain">⚔ Đấu lại</button><button class="btn" id="dcHome">🏠 Về Sảnh</button></div></div></div>`;
   document.body.appendChild(root);
   DC.root = root; DC.cv = root.querySelector('#dcCv'); DC.ctx = DC.cv.getContext('2d');
   DC.mini = root.querySelector('#dcMini'); DC.mctx = DC.mini.getContext('2d');
   root.addEventListener('click', dcOnClick);
+  root.querySelector('#dcChatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dcChatSend(e.target.value); e.target.value = ''; } });
   dcBindPan();
 }
 function dcOnClick(e) {
@@ -14215,14 +14216,19 @@ function dcCopyInvite() {
 // ----- 💬 chat nhanh trong trận -----
 function dcChatToggle() { const c = DC.root.querySelector('#dcChat'); c.hidden = !c.hidden; if (!c.hidden) setTimeout(() => { try { DC.root.querySelector('#dcChatIn').focus(); } catch { /* bỏ qua */ } }, 50); }
 function dcChatSend(txt) {
-  const n = DC.net; txt = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!n || !txt) return;
+  const n = DC.net; txt = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!txt) return;
+  if (!n) { // đấu máy: máy trả lời lại cho vui
+    dcBubble(txt, true); DC.root.querySelector('#dcChat').hidden = true;
+    const R = ['😤 Chưa xong đâu!', '🤖 Bíp bốp… chuẩn bị đi!', '😎 Xem chiêu này!', '🙃 Ăn may thôi!', 'GG!', '🔥 Máy cũng biết cố gắng!', '😱 Ối!'];
+    setTimeout(() => { if (DC.root && !DC.net) dcBubble(R[Math.floor(Math.random() * R.length)], false); }, 900 + Math.random() * 800); return;
+  }
   n.chatSeq = Math.max(n.chatSeq, Date.now() % 1e9); n.chats.push([n.chatSeq, txt]); if (n.chats.length > 6) n.chats.shift();
   dcBubble(txt, true); dcNetPub(); DC.root.querySelector('#dcChat').hidden = true;
 }
 function dcBubble(txt, mine) {
   const box = DC.root && DC.root.querySelector('#dcBubbles'); if (!box || !txt) return;
   const b = document.createElement('div'); b.className = 'dc-bub ' + (mine ? 'me' : 'op');
-  const who = document.createElement('small'); who.textContent = mine ? 'Bạn' : (DC.net && DC.net.oppName) || 'Bạn bè';
+  const who = document.createElement('small'); who.textContent = mine ? 'Bạn' : DC.net ? DC.net.oppName || 'Bạn bè' : '🤖 Máy';
   b.append(who, document.createTextNode(txt)); box.querySelectorAll('.dc-bub.' + (mine ? 'me' : 'op')).forEach((x) => x.remove()); box.appendChild(b);
   setTimeout(() => b.remove(), 4100); if (!mine) dcSnd('tick');
 }
