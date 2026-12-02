@@ -7315,7 +7315,8 @@ function rerollBots() {
     NET.lob.seats.forEach((st) => { if (!st.p && !st.e) st.b = botBall(); });
     hostPublish(); return;
   }
-  UI.slots = UI.slots.map((b, i) => (UI.kinds[i] === 'bot' ? botBall() : b));
+  UI.botFixed = UI.botFixed || new Set();
+  UI.slots = UI.slots.map((b, i) => (UI.kinds[i] === 'bot' && !UI.botFixed.has(i) ? botBall() : b));
 }
 const $ = (id) => document.getElementById(id);
 
@@ -7549,8 +7550,8 @@ function onSlotClick(i) {
     }
   }
   if (NET.room) { toast('🎲 Phòng đấu bạn bè: bóng được <b>chọn ngẫu nhiên cùng bậc</b> khi trận bắt đầu – chỉ cần bấm ✅ Sẵn sàng.'); return; }
-  if (s.kind === 'bot') { toast(`🤖 Máy tự chọn bóng <b>ngẫu nhiên cùng bậc ${myTierNow()}</b> với bóng của bạn.`); return; }
-  openPicker(i);
+  if (lobbyPlay() !== 'pick') { toast('🎲 Chế độ Bóng ngẫu nhiên: mỗi ván bốc bậc rồi chọn 1 trong 4 bóng – muốn tự chọn bóng hãy bật <b>🎯 Chọn bóng</b>.'); return; }
+  openPicker(i); // chế độ Chọn bóng: bấm ô của bạn hoặc ô máy → danh sách bóng để đổi
 }
 
 /** Bảng chọn bóng bật lên khi bấm vào ô (của mình, hoặc ô máy khi được phép đổi). Chọn xong tự đóng. */
@@ -7558,7 +7559,7 @@ function openPicker(i) {
   const s = lobbySeats()[i];
   if (!s) return;
   UI.active = i;
-  $('pickTitle').textContent = '⚔ Chọn quả bóng của bạn';
+  $('pickTitle').textContent = !NET.room && s.kind === 'bot' ? `🤖 Chọn bóng cho máy (ô ${i + 1})` : '⚔ Chọn quả bóng của bạn';
   pickHint();
   $('pickReady').hidden = !UI.quick;
   renderSlots();
@@ -7569,7 +7570,8 @@ function pickHint() {
   const d = DEF_BY_ID[UI.myBall];
   $('pickHint').innerHTML = UI.quick
     ? `Chọn 1 quả bóng bạn sở hữu rồi bấm <b>✅ Sẵn sàng</b>. Đối thủ máy: <b>ngẫu nhiên cùng bậc ${d ? d.tier : ''}</b>${d ? ` · đang chọn <b>${escapeHtml(d.name)}</b>` : ''}.`
-    : `Bóng đã sở hữu ở trên cùng · máy đối thủ tự chọn ngẫu nhiên cùng bậc với bóng của bạn.`;
+    : !NET.room && (lobbySeats()[UI.active] || {}).kind === 'bot' ? 'Máy được dùng mọi quả bóng (kể cả bóng bạn chưa có).'
+    : `Bóng đã sở hữu ở trên cùng · máy chưa được chọn thì tự lấy ngẫu nhiên cùng bậc với bóng của bạn.`;
 }
 function closePicker() { $('pickModal').classList.remove('show'); UI.quick = null; }
 $('pickModal').addEventListener('click', (e) => { if (e.target === $('pickModal') || e.target.id === 'pickClose') closePicker(); if (e.target.id === 'pickReady') quickReady(); });
@@ -7619,7 +7621,8 @@ function onPickCard(id) {
   if (G.phase !== 'idle' && !G.koDone && UI.view === 'arena') { toast('Đang trong trận – về Phòng Chờ để đổi đội hình.'); return; }
   const seats = lobbySeats();
   // trực tuyến: thẻ bóng luôn áp vào ô của chính mình, trừ khi chủ phòng đang chọn một ô Bot
-  const idx = seats.findIndex((x) => x.kind === 'me');
+  let idx = seats.findIndex((x) => x.kind === 'me');
+  if (!NET.room && seats[UI.active] && seats[UI.active].kind === 'bot') idx = UI.active; // đang chọn bóng cho máy
   const s = seats[idx];
   if (!s) return;
   if (s.kind === 'me' && !isUnlocked(id)) { toast('🔒 Quả bóng này chưa mở khóa – quay <b>Vòng Quay Định Mệnh</b> hoặc gom mảnh ở <b>Chợ Mảnh</b>! (Bot đối thủ thì chọn thoải mái.)'); return; }
@@ -7638,8 +7641,9 @@ function onPickCard(id) {
     return;
   }
   UI.slots[idx] = id;
-  UI.myBall = id;
-  rerollBots();
+  UI.botFixed = UI.botFixed || new Set();
+  if (s.kind === 'bot') UI.botFixed.add(idx);
+  else { UI.myBall = id; rerollBots(); }
   if (UI.quick) { pickHint(); renderRoster(); return; } // Chơi Ngay: giữ bảng mở, chờ bấm Sẵn sàng
   renderSlots();
   syncButtons();
@@ -7651,6 +7655,7 @@ function onPickCard(id) {
 function setMode(mode, fromNet = false) {
   if (NET.room && NET.role === 'client' && !fromNet) { toast('Chỉ chủ phòng đổi chế độ.'); return; }
   G.mode = mode;
+  UI.botFixed = new Set(); // đổi chế độ: máy chọn lại bóng ngẫu nhiên
   $('modeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
   if (NET.room) {
     if (NET.role === 'host' && !fromNet) { NET.lob.mode = mode; NET.lob.seats = resizeSeats(NET.lob.seats, MODES[mode].n); hostPublish(); }
@@ -8015,7 +8020,7 @@ function startBlocker() {
   const minS = MODES[G.mode].minStart;
   if (minS) { if (UI.kinds.length - emp < minS) return `Hỗn Chiến cần ít nhất ${minS} người chơi hoặc máy – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`; }
   else if (emp) return `Còn ${emp} ô trống – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`;
-  if (!UI.meReady) return lobbyPlay() === 'pick' ? 'Bấm 🎯 Đổi bóng để chọn bóng muốn đấu, rồi bấm ✅ Sẵn sàng.' : 'Bấm ✅ Sẵn sàng – loạt 3 ván: mỗi ván bốc 1 bậc, bạn chọn 1 trong 4 bóng.';
+  if (!UI.meReady) return lobbyPlay() === 'pick' ? 'Bấm vào ô bóng của bạn (hoặc ô máy) để đổi bóng, rồi bấm ✅ Sẵn sàng.' : 'Bấm ✅ Sẵn sàng – loạt 3 ván: mỗi ván bốc 1 bậc, bạn chọn 1 trong 4 bóng.';
   return '';
 }
 
@@ -10992,9 +10997,8 @@ function startLocalPlay() {
 function lobbyModeHtml() {
   const v = lobbyPlay();
   return `<div class="lplay"><button data-lplay="series" class="${v === 'series' ? 'on' : ''}"><b>🎲 Bóng ngẫu nhiên</b><small>Loạt 3 ván · mỗi ván bốc 1 bậc, chọn 1 trong 4 bóng</small></button>
-    <button data-lplay="pick" class="${v === 'pick' ? 'on' : ''}"><b>🎯 Chọn bóng</b><small>Tự chọn bóng của bạn · đấu 1 trận với máy cùng bậc</small></button></div>
-    ${v === 'pick' ? (() => { const me = UI.kinds.indexOf('me'), d = DEF_BY_ID[UI.slots[me]] || DEF_BY_ID[UI.myBall];
-      return d ? `<div class="lpick"><img src="${portraitUrl(d, 96)}" width="44" height="44" alt=""><div class="lpnm"><small>Bóng của bạn</small><b><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)}</b> <span class="cstar">${starTxt(starOf(d.id) || 1)}</span></div><button class="btn sm gold" data-lpick="1">🎯 Đổi bóng</button></div>` : ''; })() : ''}`;
+    <button data-lplay="pick" class="${v === 'pick' ? 'on' : ''}"><b>🎯 Chọn bóng</b><small>Bấm ô của bạn / ô máy để chọn bóng · đấu 1 trận</small></button></div>
+`;
 }
 /** 3 ô Bổ trợ đều nhau: Thẻ Bùa · Bình Hồi Sinh · Đá Đổi Hệ. where: 'lobby' | 'draft' | 'ranked' */
 function loadoutPanelHtml(where) {
@@ -11013,8 +11017,7 @@ function loadoutPanelHtml(where) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-lplay]');
-  if (b) { const was = lobbyPlay(); setLobbyPlay(b.dataset.lplay); if (b.dataset.lplay === 'pick' && was !== 'pick') { const me = UI.kinds.indexOf('me'); if (me >= 0) openPicker(me); } return; }
-  if (e.target.closest('[data-lpick]')) { const me = UI.kinds.indexOf('me'); if (me >= 0) openPicker(me); }
+  if (b) { setLobbyPlay(b.dataset.lplay); if (b.dataset.lplay === 'pick') toast('🎯 Bấm vào ô bóng của bạn hoặc ô máy để chọn bóng.'); }
 });
 document.addEventListener('change', (e) => {
   const cb = e.target.closest('[data-dauto]'); if (!cb) return;
@@ -11030,6 +11033,7 @@ function quickBot(mode) {
   UI.slots[me] = UI.myBall;
   UI.kinds.forEach((k, i) => { if (k === 'empty') UI.kinds[i] = 'bot'; });
   UI.quick = '';
+  UI.botFixed = new Set();
   rerollBots();
   UI.mePicked = true; UI.meReady = false; // chế độ Chọn bóng: chọn sẵn bóng chính, bấm ô của bạn để đổi
   enterLobby(); // vào Phòng Chờ trước: chọn chế độ, bổ trợ, rồi ✅ Sẵn sàng

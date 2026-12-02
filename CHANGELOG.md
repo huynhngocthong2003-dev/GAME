@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – chọn bóng bằng cách bấm ô (2026-12-02)
+- Phòng Chờ đấu máy, chế độ 🎯 Chọn bóng: bỏ dòng "Bóng của bạn / Đổi bóng". Giờ bấm vào **ô bóng của bạn** để mở danh sách đổi bóng; bấm vào **ô máy** để chọn bóng cho máy (máy dùng được mọi bóng).
+- Bóng đã chọn cho máy được giữ nguyên khi bạn đổi bóng của mình; đổi chế độ 1v1/2v2… hoặc vào lại Chơi Ngay thì máy chọn lại ngẫu nhiên.
+- Chế độ 🎲 Bóng ngẫu nhiên: bấm ô thì nhắc chuyển sang 🎯 Chọn bóng nếu muốn tự chọn.
+
 ## Đấu Trường – mua Mảnh Vạn Năng bằng Tinh Tú (2026-12-02)
 - Cửa Hàng › Chợ Mảnh: mục 🌟 Mảnh Vạn Năng ở đầu, gói ×5 = 300 ⭐ và ×25 = 1.500 ⭐ (60 ⭐/mảnh), mua không giới hạn.
 
