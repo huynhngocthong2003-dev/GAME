@@ -1201,6 +1201,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .vsrow.many .vsorb img { width: min(13vw, 64px); height: min(13vw, 64px); }
   .vsrow.many .vsnm { font-size: 11px; }
   .vsrow.many .vsorb .cstar { display: none; }
+  .bagrow.uni { cursor: default; } .bagrow .ushico { width: 36px; height: 36px; display: grid; place-items: center; font-size: 24px; flex: none; }
 </style>
 </head>
 <body>
@@ -7120,7 +7121,7 @@ const SAVE_KEY = 'anime_orb_arena_save_v1';
 /** Mọi khoá tiến độ nhiệm vụ (khớp QKEYS) – dùng khi đọc bản lưu. */
 const QKEYS_ALL = ['matches', 'wins', 'spins', 'lowWins', 'online', 'ffaWins', 'unlocks', 'kos', 'skills', 'dmg', 'rankPlays', 'rankWins', 'friendPlays', 'spin10', 'unlockS', 'botWins'];
 const START_UNLOCKED = ['lee', 'naofumi', 'ironclad'];
-const Save = { gold: 100, unlocked: [...START_UNLOCKED], unlockAll: false, matches: 0, wins: 0, name: '', sound: true, wake: true, fid: '', main: '', fav: [], friends: [], sent: [], acc: [], status: 'ready', daily: null, weekly: null, monthly: null, title: '', history: [], renames: 0, owner: '', newbieA: false, stars: 0, pity: 0, items: { ticket: 3 }, shards: {}, enh: {}, cos: { own: [] }, auto: { charm: true, revive: true }, pulls: [], shop: null, ecoGift: false, rkSeason: null, ev: null, bstar: {}, tut: false, ava: '' };
+const Save = { gold: 100, unlocked: [...START_UNLOCKED], unlockAll: false, matches: 0, wins: 0, name: '', sound: true, wake: true, fid: '', main: '', fav: [], friends: [], sent: [], acc: [], status: 'ready', daily: null, weekly: null, monthly: null, title: '', history: [], renames: 0, owner: '', newbieA: false, stars: 0, pity: 0, items: { ticket: 3 }, shards: {}, enh: {}, cos: { own: [] }, auto: { charm: true, revive: true }, pulls: [], ushard: 0, shop: null, ecoGift: false, rkSeason: null, ev: null, bstar: {}, tut: false, ava: '' };
 const SAVE_DEFAULTS = JSON.parse(JSON.stringify(Save));
 function loadSave() {
   let d = null;
@@ -7159,6 +7160,7 @@ function applySaveObject(d) {
     Save.stars = nn(d.stars, 1e8); Save.pity = nn(d.pity, PITY_MAX); Save.ecoGift = !!d.ecoGift;
     if (d.items && typeof d.items === 'object') { Save.items = {}; for (const k of Object.keys(ITEMS)) Save.items[k] = nn(d.items[k], 1e6); }
     if (d.shards && typeof d.shards === 'object') for (const [k, v] of Object.entries(d.shards)) if (DEF_BY_ID[k]) Save.shards[k] = nn(v, 999);
+    Save.ushard = nn(d.ushard, 1e6); // 🌟 Mảnh Vạn Năng
     if (d.enh && typeof d.enh === 'object') for (const [k, v] of Object.entries(d.enh)) if (DEF_BY_ID[k]) Save.enh[k] = nn(v, ENH_MAX);
     if (d.bstar && typeof d.bstar === 'object') for (const [k, v] of Object.entries(d.bstar)) if (DEF_BY_ID[k]) Save.bstar[k] = Math.max(1, nn(v, STAR_MAX));
     if (d.cos && typeof d.cos === 'object') {
@@ -8282,7 +8284,7 @@ function openWheel() {
   Sound.ensure();
   if (!Wheel.list.length) buildWheelList();
   $('wheelModal').classList.add('show');
-  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt: 1 🎫 Vé (mua bằng Vàng trong Cửa Hàng) hoặc ${STAR_PULL} ⭐ Tinh Tú · quay 10: 10 Vé hoặc ${STAR_PULL10.toLocaleString('vi-VN')} ⭐ · Bảo Hiểm: ${PITY_MAX} lượt chưa ra bậc S thì lượt kế chắc chắn S · Bóng <b>chưa có</b> dễ ra gấp 3 lần bóng đã có · Trùng bóng đã có → mảnh nâng sao (S ${DUP_SHARDS.S} · A ${DUP_SHARDS.A} · B ${DUP_SHARDS.B} · C ${DUP_SHARDS.C} · D ${DUP_SHARDS.D}), bóng đã 5★ → Tinh Tú: ${DUP_STARS_TXT}.</span>`;
+  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt: 1 🎫 Vé (mua bằng Vàng trong Cửa Hàng) hoặc ${STAR_PULL} ⭐ Tinh Tú · quay 10: 10 Vé hoặc ${STAR_PULL10.toLocaleString('vi-VN')} ⭐ · Bảo Hiểm: ${PITY_MAX} lượt chưa ra bậc S thì lượt kế chắc chắn S · Bóng <b>chưa có</b> dễ ra gấp 3 lần bóng đã có · Trùng bóng đã có → <b>🌟 Mảnh Vạn Năng</b> nâng sao bóng nào cũng được (S ${DUP_SHARDS.S} · A ${DUP_SHARDS.A} · B ${DUP_SHARDS.B} · C ${DUP_SHARDS.C} · D ${DUP_SHARDS.D}), bóng đã 5★ → Tinh Tú: ${DUP_STARS_TXT}.</span>`;
   wheelButtons();
   renderGold();
   SLOT.lastInfo = '';
@@ -8615,9 +8617,9 @@ function finishSpin10(rolls) {
   Sound.play(top ? 'jackpot' : fresh ? 'win' : 'coin');
   // xếp kết quả: cấp cao trước
   items.sort((a, b) => TIER_ORDER.indexOf(a.d.tier) - TIER_ORDER.indexOf(b.d.tier));
-  $('wheelResult').innerHTML = `<div class="x10sum">🎉 <b>${fresh}</b> quả bóng mới${rolls.length - fresh ? ` · ♻ ${rolls.length - fresh} quả trùng →${shd ? ` <b>+${shd} mảnh</b> nâng sao` : ''}${refund ? ` <b>+${refund.toLocaleString('vi-VN')} ⭐</b>` : ''}` : ''}</div>
+  $('wheelResult').innerHTML = `<div class="x10sum">🎉 <b>${fresh}</b> quả bóng mới${rolls.length - fresh ? ` · ♻ ${rolls.length - fresh} quả trùng →${shd ? ` <b>+${shd} 🌟 Mảnh Vạn Năng</b>` : ''}${refund ? ` <b>+${refund.toLocaleString('vi-VN')} ⭐</b>` : ''}` : ''}</div>
     <div class="x10grid">${items.map(({ d, isNew, g }) => `<div class="x10 ${d.tier}${isNew ? ' new' : ''}" title="${d.name} – Cấp ${d.tier}">
-      ${isNew ? '<span class="x10tag">MỚI!</span>' : `<span class="x10tag dup">${g.shards ? `+${g.shards}🧩` : `+${g.stars}⭐`}</span>`}
+      ${isNew ? '<span class="x10tag">MỚI!</span>' : `<span class="x10tag dup">${g.shards ? `+${g.shards}🌟` : `+${g.stars}⭐`}</span>`}
       <img src="${portraitUrl(d, 96)}" width="48" height="48" alt="">
       <div class="x10nm"><span class="badge sm ${d.tier}">${d.tier}</span> ${d.name}</div></div>`).join('')}</div>`;
   $('wheelResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -8630,7 +8632,7 @@ function finishSpin() {
   const g = grantPull(d);
   let msg;
   if (!g.isNew) {
-    msg = g.shards ? `<div class="dup">♻ Đã sở hữu — nhận <b>+${g.shards} mảnh</b> để nâng sao (${starOf(d.id)}★)</div>` : `<div class="dup">♻ Đã 5★ — đổi thành +${g.stars} ⭐ Tinh Tú</div>`;
+    msg = `<div class="dup">♻ Đã sở hữu — nhận <b>+${g.shards} 🌟 Mảnh Vạn Năng</b> (nâng sao bóng nào cũng được · có ${Save.ushard})</div>`;
     Sound.play('coin');
   } else {
     msg = `<div class="new">🎉 MỞ KHÓA MỚI! Có thể chọn đấu ngay.</div>`;
@@ -11110,10 +11112,10 @@ function ballEcoHtml(id, own) {
   const d = DEF_BY_ID[id];
   if (!own) { const have = Save.shards[id] | 0, need = SHARD_NEED[d.tier];
     return `<div class="box enhbox"><b>🧩 Mảnh bóng: ${have}/${need}</b><div class="qbar"><i style="width:${(have / need) * 100}%"></i></div><div class="hint" style="text-align:left">Mua mảnh ở Cửa Hàng › Chợ Mảnh (đổi mới mỗi ngày) hoặc quay Vòng Quay Định Mệnh.</div>${starMilestonesHtml(d, 0)}</div>`; }
-  const k = starOf(id), have = Save.shards[id] | 0;
+  const k = starOf(id), own2 = Save.shards[id] | 0, have = own2 + (Save.ushard | 0);
   const need = k < STAR_MAX ? STAR_COST[d.tier][k - 1] : 0, mat = starMatCost(k, d.tier);
   return `<div class="box enhbox"><div class="enhrow"><b>🌟 Sao ${k}/${STAR_MAX}</b><span class="enhstars">${starTxt(k)}</span></div>
-    ${k < STAR_MAX ? `<div class="hint" style="text-align:left">🧩 ${have}/${need} mảnh · ${mat.core} 🔷 (có ${Save.items.core}) · ${mat.stone} 💎 (có ${Save.items.stone}) · 💰 ${mat.gold.toLocaleString('vi-VN')}</div><div class="qbar"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div>
+    ${k < STAR_MAX ? `<div class="hint" style="text-align:left">Mảnh ${have}/${need} (🧩 ${own2} riêng + 🌟 ${Save.ushard | 0} vạn năng) · ${mat.core} 🔷 (có ${Save.items.core}) · ${mat.stone} 💎 (có ${Save.items.stone}) · 💰 ${mat.gold.toLocaleString('vi-VN')}</div><div class="qbar"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div>
       <div class="row" style="justify-content:flex-start"><button class="btn sm gold" data-bstar="${id}" ${have >= need && Save.items.core >= mat.core && Save.items.stone >= mat.stone && Save.gold >= mat.gold ? '' : 'disabled'}>🌟 Nâng lên ${k + 1}★</button><button class="btn sm" data-go="shop" data-close="ballModal">🧩 Chợ Mảnh</button></div>` : '<div class="st ok">✔ Đã đạt 5★ – mảnh nhận thêm tự đổi Tinh Tú</div>'}
     ${starMilestonesHtml(d, k)}</div>`;
 }
@@ -11260,7 +11262,7 @@ const STAR_PULL = 160, STAR_PULL10 = 1500, PITY_MAX = 60;
 const DUP_STARS = { S: 190, A: 160, B: 130, C: 100, D: 65 };
 const DUP_STARS_TXT = 'S +190 · A +160 · B +130 · C +100 · D +65';
 /** Số mảnh cần để mở khoá 1 quả bóng · mảnh dư (bóng đã có) đổi 10 Tinh Tú/mảnh. */
-const SHARD_NEED = { S: 40, A: 30, B: 20, C: 15, D: 10 };
+const SHARD_NEED = { S: 30, A: 30, B: 20, C: 15, D: 10 };
 const SHARD_STAR = 10;
 /** Vật phẩm tiêu hao / nguyên liệu. */
 const ITEMS = {
@@ -11331,7 +11333,7 @@ const BUNDLES = [
   { id: 'b_gold', name: 'Gói Vàng', icon: '💰', star: 300, wk: 3, give: { gold: 220 }, note: 'Đổi Tinh Tú lấy Vàng' },
 ];
 /** Chợ mảnh: mỗi gói 5 mảnh · giá theo bậc · tối đa 2 gói/bóng/ngày. */
-const SHARD_PACK = 5, SHARD_DAY_MAX = 2;
+const SHARD_PACK = 5; // Chợ Mảnh: mua không giới hạn lượt
 const SHARD_PRICE = { S: 600, A: 400, B: 250, C: 160, D: 100 };
 
 /** Đảm bảo các trường kinh tế tồn tại (bản lưu cũ). */
@@ -11339,6 +11341,7 @@ function ecoInit() {
   if (!Save.items || typeof Save.items !== 'object') Save.items = {};
   for (const k of Object.keys(ITEMS)) Save.items[k] = Math.max(0, Save.items[k] | 0);
   if (!Save.shards || typeof Save.shards !== 'object') Save.shards = {};
+  Save.ushard = Math.max(0, Save.ushard | 0);
   if (!Save.bstar || typeof Save.bstar !== 'object') Save.bstar = {};
   // cường hoá cũ (+1…+5) đã gộp vào nâng sao: mỗi cấp đổi 5 mảnh của bóng đó
   if (Save.enh && typeof Save.enh === 'object') for (const [k, v] of Object.entries(Save.enh)) if (v > 0) Save.shards[k] = (Save.shards[k] | 0) + v * 5;
@@ -11441,7 +11444,6 @@ function buyRes(id) {
 function buyShard(id) {
   const d = DEF_BY_ID[id];
   if (!d || !shardMarket().includes(id)) return;
-  if (boughtD('sh_' + id) >= SHARD_DAY_MAX) { toast('Hôm nay đã mua đủ mảnh của bóng này.'); return; }
   if (!payGold(SHARD_PRICE[d.tier])) return;
   shopState().d['sh_' + id] = boughtD('sh_' + id) + 1;
   Sound.play('coin'); toast(gainShards(id, SHARD_PACK), 3500);
@@ -11649,8 +11651,7 @@ function grantPull(d) {
   let isNew = false, stars = 0;
   let shards = 0;
   if (Save.unlocked.includes(d.id)) {
-    if (starOf(d.id) >= STAR_MAX) { stars = DUP_STARS[d.tier]; Save.stars += stars; }
-    else { shards = DUP_SHARDS[d.tier]; Save.shards[d.id] = (Save.shards[d.id] | 0) + shards; }
+    shards = DUP_SHARDS[d.tier]; Save.ushard = (Save.ushard | 0) + shards; // 🌟 Mảnh Vạn Năng: nâng sao bóng nào cũng được
   }
   else {
     isNew = true; Save.unlocked.push(d.id);
@@ -11751,12 +11752,14 @@ function starUp(id) {
   ecoInit();
   const d = DEF_BY_ID[id], k = starOf(id);
   if (!d || !k || k >= STAR_MAX) return;
-  const need = STAR_COST[d.tier][k - 1], mat = starMatCost(k, d.tier), have = Save.shards[id] | 0;
+  const need = STAR_COST[d.tier][k - 1], mat = starMatCost(k, d.tier), own = Save.shards[id] | 0, have = own + (Save.ushard | 0);
   if (have < need || Save.items.core < mat.core || Save.items.stone < mat.stone || Save.gold < mat.gold) {
-    toast(`Cần ${need} mảnh (có ${have}) + ${mat.core} 🔷 Lõi + ${mat.stone} 💎 Đá + ${mat.gold.toLocaleString('vi-VN')} Vàng để lên ${k + 1}★.`); return;
+    toast(`Cần ${need} mảnh (có ${own} 🧩 riêng + ${Save.ushard | 0} 🌟 vạn năng) + ${mat.core} 🔷 Lõi + ${mat.stone} 💎 Đá + ${mat.gold.toLocaleString('vi-VN')} Vàng để lên ${k + 1}★.`); return;
   }
   addGold(-mat.gold);
-  Save.shards[id] = have - need; if (!Save.shards[id]) delete Save.shards[id];
+  const useOwn = Math.min(own, need); // dùng mảnh riêng của bóng trước, thiếu thì bù Mảnh Vạn Năng
+  Save.shards[id] = own - useOwn; if (!Save.shards[id]) delete Save.shards[id];
+  Save.ushard = (Save.ushard | 0) - (need - useOwn);
   Save.items.core -= mat.core; Save.items.stone -= mat.stone;
   Save.bstar[id] = k + 1;
   // đạt 5★: mảnh còn dư đổi Tinh Tú
@@ -11868,8 +11871,9 @@ function bagItemsHtml() {
 function bagShardsHtml() {
   const list = Object.entries(Save.shards).filter(([id, n]) => DEF_BY_ID[id] && n > 0)
     .sort((a, b) => TIER_ORDER.indexOf(DEF_BY_ID[a[0]].tier) - TIER_ORDER.indexOf(DEF_BY_ID[b[0]].tier) || b[1] - a[1]);
-  if (!list.length) return '<div class="empty">Chưa có mảnh bóng nào. Mua ở Cửa Hàng › Chợ Mảnh, hoặc quay trùng bóng đã có.</div>';
-  return list.map(([id, n]) => {
+  const uni = `<div class="bagrow shard uni"><span class="ushico">🌟</span><div class="bagtx"><b>Mảnh Vạn Năng</b><div class="fst">Từ quay trùng bóng · nâng sao cho <b>bóng nào cũng được</b> (dùng sau mảnh riêng của bóng)</div></div><span class="bagn">${Save.ushard | 0}</span></div>`;
+  if (!list.length) return uni + '<div class="empty">Chưa có mảnh riêng của bóng nào. Mua ở Cửa Hàng › Chợ Mảnh (mảnh của đúng bóng đó).</div>';
+  return uni + list.map(([id, n]) => {
     const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), k = starOf(id);
     const need = own ? (k < STAR_MAX ? STAR_COST[d.tier][k - 1] : 0) : SHARD_NEED[d.tier];
     const goal = own ? (k < STAR_MAX ? `lên ${k + 1}★` : 'đã 5★') : 'mở khoá';
@@ -12006,12 +12010,12 @@ function shopCosHtml() {
 function shopShardHtml() {
   const ids = shardMarket(), st = shopState();
   return `<div class="shsec"><h4>Mảnh bóng hôm nay <small>· đổi mới sau <b>${resetCountdown('daily')}</b></small></h4><div class="shgrid shards">${ids.map((id) => {
-    const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), have = (Save.shards && Save.shards[id]) | 0, need = SHARD_NEED[d.tier], left = SHARD_DAY_MAX - ((st.d['sh_' + id]) | 0);
+    const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), have = (Save.shards && Save.shards[id]) | 0, need = SHARD_NEED[d.tier];
     return `<div class="shitem shard" style="--ring:${TIERS[d.tier].ring}"><img src="${portraitUrl(d, 120)}" width="64" height="64" alt="">
       <div class="shnm"><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)}</div>
       <div class="shsub">${own ? (starOf(id) >= STAR_MAX ? '5★ · mảnh đổi Tinh Tú' : `${starTxt(starOf(id))} · 🧩 ${have}/${STAR_COST[d.tier][starOf(id) - 1]} lên ${starOf(id) + 1}★`) : `🧩 ${have}/${need} mảnh mở khoá`}</div>
-      <div class="shact"><button class="btn sm gold" data-shard="${id}" ${left > 0 ? '' : 'disabled'}>💰 ${SHARD_PRICE[d.tier]} · ${SHARD_PACK} mảnh</button></div>
-      <div class="shsub">Còn ${left}/${SHARD_DAY_MAX} lượt hôm nay</div></div>`;
+      <div class="shact"><button class="btn sm gold" data-shard="${id}">💰 ${SHARD_PRICE[d.tier]} · ${SHARD_PACK} mảnh</button></div>
+      <div class="shsub">Mua không giới hạn</div></div>`;
   }).join('')}</div></div>
   <div class="hint" style="text-align:left">Bóng chưa có: đủ mảnh (S ${SHARD_NEED.S} · A ${SHARD_NEED.A} · B ${SHARD_NEED.B}) là mở khoá. Bóng đã có: mảnh dùng để nâng sao. Mỗi ngày bán 1 bóng S, 1 bóng A, 2 bóng B (ưu tiên bóng bạn chưa có, rồi bóng chưa 5★).</div>`;
 }
@@ -12038,7 +12042,7 @@ function shopTacHtml() {
 function shopResHtml() {
   ecoInit();
   return `<div class="shsec"><h4>Nâng cấp & tài nguyên</h4><div class="shgrid">${RES_SHOP.filter((x) => ['ticket', 'core', 'stone'].includes(x.id)).map(resCard).join('')}</div>
-    <div class="hint" style="text-align:left">🌟 <b>Nâng sao bóng</b> (1★–5★): vào Bộ sưu tập → chọn bóng → Nâng sao. Cần mảnh của bóng + Lõi + Đá. Mỗi sao tăng như nhau ở mọi bậc (+24% máu & sức mạnh ở 5★) – bậc càng cao nâng càng tốn mảnh, Lõi, Đá, Vàng, có tác dụng ở mọi chế độ.</div></div>
+    <div class="hint" style="text-align:left">🌟 <b>Nâng sao bóng</b> (1★–5★): vào Bộ sưu tập → chọn bóng → Nâng sao. Cần mảnh (mảnh riêng của bóng từ Chợ Mảnh, thiếu thì bù 🌟 Mảnh Vạn Năng từ quay trùng) + Lõi + Đá. Mỗi sao tăng như nhau ở mọi bậc (+24% máu & sức mạnh ở 5★) – bậc càng cao nâng càng tốn mảnh, Lõi, Đá, Vàng, có tác dụng ở mọi chế độ.</div></div>
     <div class="shsec"><h4>Gói tuần giới hạn</h4><div class="shgrid">${BUNDLES.filter((b) => b.id !== 'b_tac').map(bundleCard).join('')}</div></div>`;
 }
 function shopTopHtml() {

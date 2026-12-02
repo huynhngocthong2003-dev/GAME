@@ -1,5 +1,12 @@
 # Changelog
 
+## Đấu Trường – Mảnh Vạn Năng, Chợ Mảnh không giới hạn (2026-12-02)
+- **🌟 Mảnh Vạn Năng:** quay trùng bóng đã có (kể cả bóng 5★) → nhận Mảnh Vạn Năng (S 20 · A 16 · B 12 · C 10 · D 8), dùng nâng sao cho **bóng nào cũng được**.
+- Nâng sao dùng mảnh riêng của bóng trước, thiếu bao nhiêu thì bù bằng Mảnh Vạn Năng. Thẻ bóng ghi rõ "🧩 riêng + 🌟 vạn năng".
+- **Chợ Mảnh** vẫn bán mảnh riêng của đúng bóng đó (để mở khoá hoặc nâng sao bóng đó); **mua không giới hạn lượt**.
+- Mở khoá bóng bậc S bằng mảnh: 40 → **30 mảnh**.
+- Túi Đồ › Mảnh: thêm dòng 🌟 Mảnh Vạn Năng ở đầu danh sách.
+
 ## Đấu Trường – mảnh nâng sao từ bóng trùng gấp đôi (2026-12-02)
 - Quay trúng bóng đã có: S 10 → **20** · A 8 → **16** · B 6 → **12** · C 5 → **10** · D 4 → **8** mảnh (bù cho Vòng Quay ít ra trùng hơn).
 
