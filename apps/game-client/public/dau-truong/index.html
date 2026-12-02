@@ -1917,7 +1917,7 @@ const ROSTER = [
   {
     id: 'hookcaptain', tier: 'S', name: 'Binh Trưởng Dây Móc', inspire: 'Đội trưởng trinh sát cơ động dây móc (nguyên bản)', glyph: '🪝', color: '#7dd3fc', color2: '#15803d',
     hp: 300, atk: 15, spd: 270, cd: 5.5, ult: 'Móc Câu Ép Tường',
-    skill: `<b>Móc Câu Ép Tường</b>: phóng dây móc ghim vào đối thủ gần nhất rồi lao tới <b>ép đối thủ vào bức tường phía sau</b> – chỉ gây sát thương khi đập vào tường: <b>32 sát thương + choáng 0,6 giây</b> (đối thủ càng gần tường càng bị ép nhanh). <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).`,
+    skill: `<b>Móc Câu Ép Tường</b>: phóng dây móc <b>ghim vào bức tường phía sau</b> đối thủ gần nhất rồi kéo dây lao tới, <b>kẹp đối thủ vào tường</b> – chỉ gây sát thương khi đập vào tường: <b>32 sát thương + choáng 0,6 giây</b> (đối thủ càng gần tường càng bị ép nhanh). <b>Cơ Động Dây Móc</b> (bị động): không lăn như bóng thường – cứ khoảng 1 giây lại móc 2 dây vào một bức tường bất kỳ (trên, dưới, trái, phải) rồi đu theo dây; mỗi lần đu có 20% tỉ lệ chí mạng khi va chạm. <b>Móc Dây Né Chiêu</b> (bị động): trúng sát thương kỹ năng thì bắn dây đu sang tường né trọn đòn (hồi 5 giây).`,
     cast(o) {
       const t = nearestEnemy(o); if (!t) return;
       const d = Math.hypot(t.x - o.x, t.y - o.y) || 1, ux = (t.x - o.x) / d, uy = (t.y - o.y) / d;
@@ -1930,11 +1930,11 @@ const ROSTER = [
       if (h) {
         if (!h.t.alive || !o.alive) { o.data.hk = null; return; }
         if (h.ph === 'hook') {
-          // dây móc bay tới ghim vào đối thủ (0,18 giây) – Binh Trưởng đứng vững
+          // dây móc bay tới ghim vào bức tường phía sau đối thủ (0,18 giây) – Binh Trưởng đứng vững
           o.vx *= 0.8; o.vy *= 0.8;
-          if (G.time - h.t0 >= 0.18) { h.ph = 'drag'; h.t1 = G.time; floatText(h.t.x, h.t.y - h.t.r - 18, 'MÓC!', '#7dd3fc', 18); Sound.play('slash'); }
+          if (G.time - h.t0 >= 0.18) { h.ph = 'drag'; h.t1 = G.time; ringFx(h.wp.x, h.wp.y, 26, '#7dd3fc', 0.3, 4); burst(h.wp.x, h.wp.y, '#e2e8f0', 10, 200); floatText(h.wp.x, h.wp.y - 18, 'MÓC!', '#7dd3fc', 18); Sound.play('wall'); }
         } else {
-          // lao tới ép đối thủ thẳng vào tường phía sau
+          // kéo dây lao về phía tường, kẹp đối thủ vào tường
           const sp = 820, gap = o.r + h.t.r + 2;
           o.x = clamp(o.x + h.ux * sp * dt, PAD + o.r, W - PAD - o.r); o.y = clamp(o.y + h.uy * sp * dt, PAD + o.r, H - PAD - o.r);
           h.t.x = clamp(o.x + h.ux * gap, PAD + h.t.r, W - PAD - h.t.r); h.t.y = clamp(o.y + h.uy * gap, PAD + h.t.r, H - PAD - h.t.r);
@@ -5054,7 +5054,7 @@ function hookSwing(o, dt) {
 const CAPT_WALL_DMG = 32;
 function hookWires(o) {
   const h = o.data.hk, s = o.data.swing;
-  const pts = h ? [h.ph === 'hook' ? { x: o.x + (h.t.x - o.x) * Math.min(1, (G.time - h.t0) / 0.18), y: o.y + (h.t.y - o.y) * Math.min(1, (G.time - h.t0) / 0.18) } : h.t] : s ? [s.p1, s.p2] : null;
+  const pts = h ? [h.ph === 'hook' ? { x: o.x + (h.wp.x - o.x) * Math.min(1, (G.time - h.t0) / 0.18), y: o.y + (h.wp.y - o.y) * Math.min(1, (G.time - h.t0) / 0.18) } : h.wp] : s ? [s.p1, s.p2] : null;
   if (!pts) return;
   ctx.save(); ctx.lineCap = 'round';
   for (const p of pts) {

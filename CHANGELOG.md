@@ -1,7 +1,7 @@
 # Changelog
 
 ## Đấu Trường – Binh Trưởng Dây Móc: chiêu mới Móc Câu Ép Tường
-- Bỏ "Song Móc Xoáy Lưng" (3 nhát chém chí mạng sau lưng, sát thương quá cao). Chiêu mới: móc dây ghim đối thủ rồi lao tới ép vào bức tường phía sau – chỉ gây sát thương khi đập tường (32 + choáng 0,6 giây); tuột móc sau 0,9 giây thì không gây sát thương.
+- Bỏ "Song Móc Xoáy Lưng" (3 nhát chém chí mạng sau lưng, sát thương quá cao). Chiêu mới: móc dây ghim vào bức tường phía sau đối thủ rồi kéo dây lao tới kẹp đối thủ vào tường – chỉ gây sát thương khi đập tường (32 + choáng 0,6 giây); tuột móc sau 0,9 giây thì không gây sát thương.
 - Mô phỏng 1v1 bậc S: Binh Trưởng 68–74% → 57%.
 
 ## Đấu Trường – Chiến Binh Hoá Khổng Lồ & Ma Vương Slime Lam
