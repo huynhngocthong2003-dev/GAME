@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – chat dùng được cả khi đang đấu (2026-12-02)
+- Nút 💬 chat nằm trên các màn quay bậc, chọn bóng, VS và kết quả, nên chat được suốt trận ở mọi phòng trực tuyến: phòng bạn bè, Hỗn Chiến, Xếp Hạng 1v1, Xếp Hạng Đôi (trước bị các màn này che mất).
+
 ## Đấu Trường – Phòng Chờ đấu máy 2 chế độ, Chơi Ngay vào Phòng Chờ, Bổ trợ 3 ô (2026-12-02)
 - **Chơi Ngay** vào Phòng Chờ trước (chọn chế độ, bổ trợ, rồi ✅ Sẵn sàng → Bắt đầu).
 - Phòng Chờ đấu máy có 2 chế độ (game nhớ lựa chọn):
