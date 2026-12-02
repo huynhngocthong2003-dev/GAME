@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: đội hình ngẫu nhiên mỗi trận, cân sát thương bóng S
+- Mỗi trận đội hình của bạn được bốc ngẫu nhiên trong bóng đã sở hữu (vẫn bấm ô để đổi, 🎲 Bốc lại); máy cũng bốc ngẫu nhiên 5 bóng và giữ nguyên cả trận. Đội hình máy giữ bí mật (hiện ❓ theo bậc).
+- Bậc S đánh mạnh hơn 12%. Sát thương chiêu của 25 bóng S được cân lại theo phép đo cùng tình huống (đa số trong khoảng 930–1.800, trung vị ~1.360; trước: 18–5.600). Tường Băng gây thêm sát thương khi dựng; slime con của Vua Slime mạnh hơn.
+- Màn chọn đội hình gọn hơn để nút luôn nằm trong màn hình.
+
 ## Đấu Trường – Đại Chiến Pha Lê: chiêu riêng cho từng bóng bậc A & S
 - 43 bóng A/S mỗi bóng một chiêu riêng dựa trên tuyệt kỹ gốc: tia Kamehameha, Lãnh Địa chém, Getsuga (sóng kiếm khí), Tường Băng chặn đường, Xoáy Tinh Vân/Lỗ Đen hút địch, Hoá Thân Khổng Lồ (hiện hình Titan như Đấu Trường, to ×1,9) dậm đất, Phân Thân (Tề Thiên, Hư Ảnh), Slime tách đôi, Ma Vương triệu hồi, Phượng Hoàng tái sinh 1 lần, Nhật Thực tối trời + thiên thạch, Bumerang quay về, Hồ Hoả tự đuổi, Xúc tu Kraken, Cổng dịch chuyển, Rối dây (đi lùi), Đảo trọng trường (nhấc rồi dập), Trạm hồi máu, Mèo Máy rút bảo bối ngẫu nhiên…
 - Trạng thái mới trên bóng: choáng/đóng băng, chậm, bỏng, giảm sát thương, rối loạn, khổng lồ; tên chiêu hiện ✦ trên đầu bóng (không chồng nhau).
