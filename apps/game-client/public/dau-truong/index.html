@@ -13448,7 +13448,18 @@ function dcStep(dt) {
     }
   }
   // bão pha lê: trận quá lâu thì cả 2 thành mất máu dần → luôn có kết thúc
-  if (s.t > DC_STORM_AT) for (const P of s.sides) P.hp -= dt * (6 + (s.t - DC_STORM_AT) * 0.12);
+  if (!s.stormWarn && s.t > DC_STORM_AT - 20) { s.stormWarn = 1; dcText(DC.cam + DC.vw / 2, 250, '⚠ Bão Pha Lê sau 20 giây – 2 thành sẽ mất máu dần!', '#fde68a', 20, true); }
+  if (s.t > DC_STORM_AT) {
+    if (!s.stormOn) { s.stormOn = 1; s.stormAcc = [0, 0]; s.stormT = 1.2; dcText(DC.cam + DC.vw / 2, 250, '⚡ BÃO PHA LÊ! Hai thành mất máu dần', '#fde047', 26, true); dcSnd('thunder'); }
+    const k = dt * (6 + (s.t - DC_STORM_AT) * 0.12);
+    for (const P of s.sides) { P.hp -= k; s.stormAcc[P.i] += k; }
+    s.stormT -= dt;
+    if (s.stormT <= 0) { // mỗi 1,2 giây: sét đánh xuống 2 Pha Lê + hiện số máu đã mất
+      s.stormT = 1.2;
+      for (const P of s.sides) { const bx = DC_BASE_X[P.i]; s.fx.push({ kind: 'bolt', x: bx + (Math.random() - 0.5) * 20, y: P.i ? 190 : 176, life: 0.35, max: 0.35 }); P.hitFlash = 0.2; dcText(bx, 112, '⚡-' + Math.round(s.stormAcc[P.i]), '#fde047', 18); s.stormAcc[P.i] = 0; }
+      if (Math.abs(DC_BASE_X[DC.me] - (DC.cam + DC.vw / 2)) < DC.vw) dcSnd('thunder');
+    }
+  }
   // bóng di chuyển & đánh nhau
   const U = s.units;
   for (const u of U) {
@@ -13463,11 +13474,12 @@ function dcStep(dt) {
     }
     const ebx = DC_BASE_X[1 - u.side], baseGap = (ebx - u.x) * dir - 64 - u.r;
     // tuyệt kỹ: khi có địch trong tầm
-    if (u.skT <= 0 && ((foe && fd < 150) || baseGap < 90)) {
+    const skBase = u.ranged ? baseGap < DC_RANGE - 60 : baseGap <= 12;
+    if (u.skT <= 0 && ((foe && fd < 150) || skBase)) {
       u.skT = Math.max(3, (u.def.cd || 8) * 0.85);
       let n = 0;
       for (const o of U) if (o.side !== u.side && o.hp > 0 && Math.abs(o.x - (u.x + dir * 60)) < 110) { dcHit(o, u.atk * 2.2, u, true); o.vx += dir * 260; n++; }
-      if (baseGap < 90) { dcHitBase(1 - u.side, u.atk * 2.2); n++; }
+      if (skBase) { if (u.ranged) s.shots.push({ side: u.side, x: u.x + dir * u.r, y: DC_GROUND - u.r - 10, tgt: -1 - (1 - u.side), dmg: u.atk * 2.2, color: u.def.color, big: 1 }); else dcHitBase(1 - u.side, u.atk * 2.2); n++; }
       dcRing(u.x + dir * 50, DC_GROUND - u.r, 110, u.def.color, 0.45, 7);
       dcBurst(u.x + dir * 40, DC_GROUND - u.r, u.def.color, 18, 300);
       dcText(u.x, DC_GROUND - u.r * 2 - 44, u.def.ult || 'Tuyệt kỹ', '#fef3c7', 15, true);
@@ -13720,7 +13732,7 @@ function dcRender() {
   for (const side of [0, 1]) if (Math.abs(DC_BASE_X[side] - (DC.cam + vw / 2)) < vw / 2 + 160) dcDrawBase(c, side);
   for (const u of s.units) if (u.x > DC.cam - 60 && u.x < DC.cam + vw + 60) dcDrawUnit(c, u);
   // đạn súng gác
-  for (const b of s.shots) { c.fillStyle = b.color || (b.side ? '#f9a8d4' : '#fde68a'); c.beginPath(); c.arc(b.x, b.y, b.color ? 6 : 5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(b.x - 1.5, b.y - 1.5, 2, 0, 7); c.fill(); }
+  for (const b of s.shots) { const rr = b.big ? 12 : b.color ? 8 : 6; c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(b.x, b.y, rr * 1.9, 0, 7); c.fill(); c.fillStyle = b.color || (b.side ? '#f9a8d4' : '#fde68a'); c.beginPath(); c.arc(b.x, b.y, rr, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(b.x - 1.5, b.y - 1.5, 2, 0, 7); c.fill(); }
   // sao băng
   for (const m of s.meteors) {
     if (m.t < 0 || m.hit) continue; const p = m.t / m.dur, mx = m.x - (m.side ? -1 : 1) * 160 * (1 - p), my = -40 + (DC_GROUND - 8 + 40) * p;
@@ -13732,6 +13744,7 @@ function dcRender() {
   for (const p of s.fx) {
     const a = Math.max(0, p.life / p.max); c.globalAlpha = a;
     if (p.kind === 'ring') { c.strokeStyle = p.color; c.lineWidth = p.w * a; c.beginPath(); c.arc(p.x, p.y, p.r * (1.15 - a * 0.6), 0, 7); c.stroke(); }
+    else if (p.kind === 'bolt') { c.strokeStyle = '#fef08a'; c.lineWidth = 4 * a + 1; c.beginPath(); let yy = -10, xx = p.x; c.moveTo(xx, yy); while (yy < p.y) { yy += 26; xx += (Math.random() - 0.5) * 30; c.lineTo(xx, Math.min(yy, p.y)); } c.stroke(); c.fillStyle = 'rgba(254,240,138,.5)'; c.beginPath(); c.arc(p.x, p.y, 40 * a, 0, 7); c.fill(); }
     else if (p.kind === 'star') { c.fillStyle = '#fff3b0'; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 8 : 22, an = i * Math.PI / 5; c.lineTo(p.x + Math.cos(an) * r, p.y + Math.sin(an) * r); } c.fill(); }
     else { c.fillStyle = p.color; c.fillRect(p.x, p.y, p.size, p.size); }
   }

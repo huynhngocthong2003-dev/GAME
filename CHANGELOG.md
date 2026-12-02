@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: Pha Lê chỉ mất máu khi thật sự bị đánh
+- Sửa lỗi tuyệt kỹ của bóng cận chiến trừ máu thành khi còn cách 90px: giờ phải chạm thành; bóng đánh xa bắn viên đạn lớn bay tới Pha Lê.
+- Bão Pha Lê (từ phút 5) có báo trước 20 giây, sét đánh xuống 2 Pha Lê mỗi 1,2 giây kèm số máu mất.
+- Đạn to và sáng hơn để thấy rõ bóng đánh xa đang bắn.
+
 ## Đấu Trường – Đại Chiến Pha Lê: sửa bóng đứng yên, chat luôn hiện
 - Sửa lỗi bóng xếp hàng một rồi đứng yên (chỉ bóng đầu đánh thành): bóng chỉ dàn hàng khi có địch ngay phía trước, đường trống thì đi xuyên qua đồng đội và cùng đánh thành.
 - Nút 💬 chat luôn hiện; khi đấu máy, máy trả lời lại bằng câu ngẫu nhiên. Enter để gửi.
