@@ -1,5 +1,13 @@
 # Changelog
 
+## Đấu Trường – thanh 🎒 Bổ trợ ở màn chọn bóng (2026-12-02)
+- Màn chọn bóng mỗi ván đấu với máy có thanh **🎒 Bổ trợ**:
+  - tick Thẻ Bùa / Bình Hồi Sinh (hiện số đang có) để dùng cho ván đó;
+  - nút 🔮 Đá Đổi Hệ "Đổi 4 lựa chọn".
+- Đá Đổi Hệ dùng được ở mọi loạt đấu máy (trước chỉ Xếp Hạng với máy).
+- Sửa lỗi: sau khi chơi Xếp Hạng với máy, các ván đấu máy thường không dùng Thẻ Bùa / Bình Hồi Sinh.
+- Cửa Hàng › Bổ Trợ Chiến Thuật: phần bật/tắt gọn gàng, kèm hướng dẫn "Dùng ở đâu?".
+
 ## Đấu Trường – chấm đỏ nhắc nâng sao (2026-12-02)
 - Bóng đủ điều kiện nâng sao ngay (đủ mảnh riêng + Mảnh Vạn Năng, Lõi, Đá, Vàng) được nhắc ở 3 chỗ:
   - nút **Kho Bóng** ở thanh dưới: chấm đỏ kèm số bóng nâng được;
