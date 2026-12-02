@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: nền nhiều lớp có chiều sâu
+- Nền chia 5 lớp trôi theo camera (parallax): trời · xa (0,25) · giữa (0,55) · mặt đất · tiền cảnh (1,2).
+- Trời đổi dần từ hoàng hôn (mặt trời, tia nắng, mây trôi, đàn chim) sang đêm (sao lấp lánh, cực quang, đèn pha quét trời) theo vị trí camera.
+- Phía thành ta: núi tuyết, lâu đài xa có cửa sổ sáng, cầu dẫn nước có dây leo & hoa, tượng đổ, cây bách, đèn lồng lập loè, đom đóm, hoa trên cỏ. Giữa sân: đảo đá bay có pha lê, hố xoáy, mảnh pha lê cắm đất. Phía thành địch: thành phố neon nhiều tầng, tháp đèn hiệu, cầu treo, cột đèn neon, biển hiệu nhấp nháy, vũng nước phản chiếu.
+- Tiền cảnh: bụi cỏ, đá, ống neon, thùng hàng trôi nhanh hơn ở mép dưới.
+
 ## Đấu Trường – Đại Chiến Pha Lê: đội hình ngẫu nhiên mỗi trận, cân sát thương bóng S
 - Mỗi trận đội hình của bạn được bốc ngẫu nhiên trong bóng đã sở hữu (vẫn bấm ô để đổi, 🎲 Bốc lại); máy cũng bốc ngẫu nhiên 5 bóng và giữ nguyên cả trận. Đội hình máy chạy ngầm, không hiển thị.
 - Bậc S đánh mạnh hơn 12%. Sát thương chiêu của 25 bóng S được cân lại theo phép đo cùng tình huống (đa số trong khoảng 930–1.800, trung vị ~1.360; trước: 18–5.600). Tường Băng gây thêm sát thương khi dựng; slime con của Vua Slime mạnh hơn.
