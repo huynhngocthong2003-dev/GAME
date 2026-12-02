@@ -1971,7 +1971,7 @@ const ROSTER = [
   {
     id: 'titanshifter', tier: 'S', titan: true, name: 'Chiến Binh Hoá Khổng Lồ', inspire: 'Thiếu niên hoá thân khổng lồ (nguyên bản)', glyph: '⚡', color: '#f97316', color2: '#7c2d12',
     hp: 270, atk: 12, spd: 235, cd: 15, ult: 'Hoá Thân Khổng Lồ',
-    skill: 'Dạng người yếu (ngang bóng bậc B) – chỉ thật sự mạnh khi hoá thân. <b>Hoá Thân Khổng Lồ</b>: sét giáng xuống, hoá khổng lồ trong <b>5 giây</b> – <b>to gần nửa sân</b>, nhận ít hơn 60% sát thương, <b>mọi đòn mạnh hơn 40%</b>, va chạm mạnh ×1,8, hồi 20% máu, <b>dậm đất</b> mỗi 0,9 giây (12 sát thương + hất văng địch quanh chân); lúc hoá thân đẩy lùi mọi địch quanh thân và gây 22 sát thương. Chỉ hoá thân được <b>sau giây 15</b> của trận và <b>tối đa 3 lần mỗi trận</b> – hết lượt thì chiêu chỉ còn cú <b>Đấm Liều</b> (10 sát thương quanh thân). <b>Ý Chí Bất Khuất</b> (bị động): lần đầu máu dưới 30% tự hoá thân ngay nếu còn lượt (sau giây 15).',
+    skill: 'Dạng người yếu (ngang bóng bậc B) – chỉ thật sự mạnh khi hoá thân. <b>Hoá Thân Khổng Lồ</b>: sét giáng xuống, hoá khổng lồ trong <b>5 giây</b> – <b>to gần nửa sân</b>, nhận ít hơn 60% sát thương, <b>mọi đòn mạnh hơn 40%</b>, va chạm mạnh ×1,8, hồi 20% máu, <b>dậm đất</b> mỗi 0,9 giây (12 sát thương + hất văng địch quanh chân); lúc hoá thân đẩy lùi mọi địch quanh thân và gây 22 sát thương. Chỉ hoá thân được <b>từ giây 10</b> của trận (chiêu được giữ lại tới mốc này, 2 giây trước khi hoá thân có <b>⚡ báo hiệu</b>) và <b>tối đa 3 lần mỗi trận</b> – hết lượt thì chiêu chỉ còn cú <b>Đấm Liều</b> (10 sát thương quanh thân). <b>Ý Chí Bất Khuất</b> (bị động): lần đầu máu dưới 30% tự hoá thân ngay nếu còn lượt (từ giây 10).',
     cast(o) {
       if ((o.data.shifts || 0) < TITAN_MAX && G.time >= TITAN_AFTER) { titanShift(o); return; }
       // chưa tới giây 15 hoặc hết lượt hoá thân: chỉ còn cú đấm dạng người
@@ -1983,6 +1983,16 @@ const ROSTER = [
     update(o, dt) {
       if (!o.data.willUsed && o.alive && o.hp < o.maxHp * 0.3 && G.time >= o.giantUntil && G.phase === 'run' && G.time >= TITAN_AFTER && (o.data.shifts || 0) < TITAN_MAX) { o.data.willUsed = true; titanShift(o, true); }
       const on = G.time < o.giantUntil;
+      const canShift = (o.data.shifts || 0) < TITAN_MAX;
+      // chưa tới mốc hoá thân: giữ chiêu lại (không phí lượt vào cú Đấm Liều)
+      if (canShift && !on && G.phase === 'run' && o.cd < TITAN_AFTER - G.time) o.cd = TITAN_AFTER - G.time;
+      // ⚡ Báo hiệu sắp hoá thân: 2 giây cuối trước khi chiêu hồi xong
+      o.data.warn = canShift && !on && o.alive && G.phase === 'run' && o.cd <= TITAN_WARN ? 1 - o.cd / TITAN_WARN : 0;
+      if (o.data.warn > 0) {
+        if (!o.data.warned) { o.data.warned = true; floatText(o.x, o.y - o.r - 34, '⚡ SẮP HOÁ THÂN!', '#fde047', 22); Sound.play('charge'); }
+        if (srnd() < dt * (6 + o.data.warn * 26)) { const a = rand(0, TAU), rr = o.r * rand(1.1, 1.6); G.particles.push({ x: o.x + Math.cos(a) * rr, y: o.y + Math.sin(a) * rr, vx: -Math.cos(a) * 90, vy: -Math.sin(a) * 90 - 30, life: 0.45, max: 0.45, color: srnd() < 0.5 ? '#fde047' : '#fb923c', size: rand(2, 4), kind: 'dot' }); }
+        if (srnd() < dt * o.data.warn * 5) { const a = rand(0, TAU); boltFx(o.x + Math.cos(a) * o.r * 1.6, o.y + Math.sin(a) * o.r * 1.6, o.x, o.y, '#fde68a'); }
+      } else o.data.warned = false;
       // Dậm Đất Khổng Lồ: khi đang hoá thân, mỗi 0,9 giây dậm đất gây sát thương & hất văng địch quanh chân
       if (on && G.time >= (o.data.stompAt || 0)) {
         o.data.stompAt = G.time + 0.9;
@@ -1993,7 +2003,7 @@ const ROSTER = [
       if (o.data.wasTitan && !on) { burst(o.x, o.y, '#f1f5f9', 26, 220); floatText(o.x, o.y - o.r - 20, 'Hết hoá thân', '#fdba74', 16); }
       o.data.wasTitan = on;
     },
-    drawOver(o) { if (G.time < o.giantUntil) drawTitanForm(o); },
+    drawOver(o) { if (G.time < o.giantUntil) drawTitanForm(o); else if (o.data.warn > 0) drawTitanWarn(o); drawTitanPillar(o); },
   },
   // ===== CẤP A =====
   {
@@ -3617,7 +3627,7 @@ const ROSTER = [
   {
     id: 'aquaslime', tier: 'S', myth: true, power: true, name: 'Ma Vương Slime Lam', inspire: 'Nhân vật chính – Slime cầm kiếm linh khí', glyph: '💧', color: '#7dd3fc', color2: '#0c4a6e',
     hp: 330, atk: 14, spd: 255, cd: 999, ult: 'Kiếm Linh Khí',
-    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (8 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới chiến đấu cùng (<b>80 máu</b>): <b>Rồng Phượng Hoàng Lửa</b> – khắc chế Vua Slime (đòn lửa khiến slime không tách được) · <b>Ma Vương Bóng Tối</b> – siêu hút máu, hồi máu cho cả chủ nhân · <b>Hộ Vệ Thánh Quang</b> – hồi máu & buff giáp cho chủ nhân. Gặp Vua Slime, bóng triệu hồi nào cũng giúp Ma Vương có cơ hội ngang ngửa. Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×1,2</b> đến hết trận.',
+    skill: '<b>Kiếm Linh Khí</b> (bị động): thanh kiếm lơ lửng quanh slime – mỗi lần nảy tường hoặc va chạm tung <b>nhát chém năng lượng</b> theo hướng di chuyển (8 sát thương, xuyên thấu). Vào trận <b>2 giây</b> thì <b>triệu hồi</b> ngẫu nhiên 1 trong 3 bóng dị giới chiến đấu cùng (<b>80 máu</b>): <b>Rồng Phượng Hoàng Lửa</b> – khắc chế Vua Slime (đòn lửa khiến slime không tách được) · <b>Ma Vương Bóng Tối</b> – siêu hút máu, hồi máu cho cả chủ nhân · <b>Hộ Vệ Thánh Quang</b> – hồi máu & buff giáp cho chủ nhân. Gặp Vua Slime, bóng triệu hồi nào cũng giúp Ma Vương có cơ hội ngang ngửa. Khi bóng triệu hồi bị hạ, slime <b>nuốt sức mạnh</b> của nó: thân nhuộm màu và <b>mang ánh sáng của bóng bị nuốt</b> và dùng được kỹ năng của bóng đó với <b>sức mạnh ×2</b> đến hết trận.',
     cast() { /* chưa nuốt sức mạnh: chỉ có Kiếm Linh Khí */ },
     update(o, dt) { aquaUpdate(o, dt); },
     onCollide(o) { aquaSlash(o); },
@@ -4843,12 +4853,12 @@ const BALL_ART = {
 /** Ma Vương Slime Lam – sao chép kỹ năng, kiếm linh khí, triệu hồi bóng dị giới. */
 const AQUA_SUMMONS = ['flamedragon', 'demonlord', 'holyguard'];
 function aquaBase() { return DEF_BY_ID.aquaslime; }
-/** Nuốt sức mạnh bóng triệu hồi vừa bị hạ: dùng kỹ năng của nó với sức mạnh ×1,5. */
+/** Nuốt sức mạnh bóng triệu hồi vừa bị hạ: dùng kỹ năng của nó với sức mạnh ×2. */
 function aquaDevour(o, T) {
   const B = aquaBase();
   o.def = {
     ...B, cd: T.cd, ult: T.ult, devoured: T,
-    slimeCounter: T.slimeCounter, lifesteal: T.lifesteal, cast: T.cast, skillMul: (T.skillMul || 1) * 1.2, meleeMulFn: T.meleeMulFn, speedMul: T.speedMul, massMul: T.massMul, onHurt: T.onHurt, preHurt: T.preHurt, color: T.color,
+    slimeCounter: T.slimeCounter, lifesteal: T.lifesteal, cast: T.cast, skillMul: (T.skillMul || 1) * 2, meleeMulFn: T.meleeMulFn, speedMul: T.speedMul, massMul: T.massMul, onHurt: T.onHurt, preHurt: T.preHurt, color: T.color,
     drawOver(oo) { aquaTint(oo, T.color); if (T.drawOver) T.drawOver(oo); },
     update(oo, dt) { if (T.update) T.update(oo, dt); aquaUpdate(oo, dt); },
     onCollide(oo, e) { aquaSlash(oo); if (T.onCollide) T.onCollide(oo, e); },
@@ -4857,7 +4867,7 @@ function aquaDevour(o, T) {
   };
   o.cd = 1;
   ringFx(o.x, o.y, o.r + 50, T.color, 0.7, 10); burst(o.x, o.y, T.color, 40, 320); shake(8); G.flash = 0.25;
-  announce(o, 'Nuốt sức mạnh: ' + T.name); Sound.play('purple');
+  announce(o, 'Nuốt sức mạnh ×2: ' + T.name); Sound.play('purple');
 }
 /** Ánh sáng của bóng bị nuốt: hào quang lớn nhấp nháy + tia sáng xoay + đốm sáng bay ra. */
 function aquaAura(o, col) {
@@ -5054,19 +5064,64 @@ function hookWires(o) {
 /** Hoá thân khổng lồ (bóng cảm hứng thiếu niên hoá khổng lồ). */
 function titanShift(o, auto) {
   o.data.shifts = (o.data.shifts || 0) + 1;
+  o.data.shiftAt = G.time; o.data.warn = 0;
+  // cột sét giáng + sóng xung kích 2 tầng + đá vụn + hơi nóng bốc lên
+  for (let k = 0; k < 5; k++) boltFx(o.x + rand(-70, 70), PAD, o.x + rand(-14, 14), o.y, k % 2 ? '#fde68a' : '#ffffff');
+  ringFx(o.x, o.y, o.baseR * TITAN_SCALE + 120, '#fde047', 0.8, 16);
+  burst(o.x, o.y, '#78716c', 34, 520); burst(o.x, o.y, '#f97316', 30, 360);
+  for (let k = 0; k < 14; k++) G.particles.push({ x: o.x + rand(-1, 1) * o.baseR * 2.5, y: o.y + rand(-0.5, 1) * o.baseR * 2, vx: rand(-30, 30), vy: rand(-140, -60), life: 1.1, max: 1.1, color: '#cbd5e1', size: rand(5, 9), kind: 'dot' });
+  floatText(o.x, o.y - o.baseR * TITAN_SCALE * 0.6, '⚡ HOÁ THÂN! ⚡', '#fde047', 34);
   o.giantUntil = G.time + 5;
   o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.2);
   boltFx(o.x, PAD, o.x, o.y, '#fde68a'); boltFx(o.x + 40, PAD, o.x - 10, o.y, '#fb923c'); boltFx(o.x - 40, PAD, o.x + 10, o.y, '#fef3c7');
   for (const e of enemiesInRange(o, o.x, o.y, o.baseR * TITAN_SCALE + 30)) { dealDamage(e, 22, o, 'skill'); knock(e, o.x, o.y, 650); }
   ringFx(o.x, o.y, o.baseR * TITAN_SCALE + 40, '#fb923c', 0.6, 10); burst(o.x, o.y, '#fde68a', 40, 420); burst(o.x, o.y, '#e2e8f0', 30, 240);
-  announce(o, (auto ? 'Ý Chí Bất Khuất – Hoá Thân!' : 'Hoá Thân Khổng Lồ') + ` (${o.data.shifts}/${TITAN_MAX})`); Sound.play('thunder'); Sound.play('grow'); shake(16); G.flash = Math.max(G.flash, 0.45);
+  announce(o, (auto ? 'Ý Chí Bất Khuất – Hoá Thân!' : 'Hoá Thân Khổng Lồ') + ` (${o.data.shifts}/${TITAN_MAX})`); Sound.play('thunder'); Sound.play('grow'); shake(16); G.flash = Math.max(G.flash, 0.7); shake(10);
+}
+/** Báo hiệu sắp hoá thân: số giây trước khi chiêu hồi xong. */
+const TITAN_WARN = 2;
+/** ⚡ Báo hiệu sắp hoá thân: vòng sét quay nhanh dần + vùng khổng lồ sẽ chiếm (nét đứt) quanh bóng. */
+function drawTitanWarn(o) {
+  const w = o.data.warn, c = ctx, x = o.x, y = o.y, R = o.baseR * TITAN_SCALE;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const pulse = 0.5 + 0.5 * Math.sin(G.time * (10 + w * 22));
+  // vầng sáng cam nóng dần
+  const g = c.createRadialGradient(x, y, o.r * 0.8, x, y, o.r * (1.6 + w * 0.6));
+  g.addColorStop(0, `rgba(251,146,60,${0.35 * w + 0.15 * pulse})`); g.addColorStop(1, 'rgba(251,146,60,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, o.r * (1.6 + w * 0.6), 0, TAU); c.fill();
+  // 2 vòng cung sét quay ngược chiều
+  c.lineWidth = 3 + w * 3; c.lineCap = 'round';
+  for (const [dir, col, rr] of [[1, '#fde047', 1.25], [-1, '#fb923c', 1.45]]) {
+    c.strokeStyle = col; const a0 = G.time * dir * (4 + w * 10);
+    for (let k = 0; k < 3; k++) { const a = a0 + (k * TAU) / 3; c.beginPath(); c.arc(x, y, o.r * rr, a, a + 0.6 + w * 0.9); c.stroke(); }
+  }
+  // nhá sáng: thân bóng chớp trắng-vàng, nhanh dần khi sắp hoá thân
+  const blink = Math.sin(G.time * (8 + w * 30)) > 0.2 ? 0.25 + 0.45 * w : 0;
+  if (blink) { c.fillStyle = `rgba(255,247,200,${blink})`; c.beginPath(); c.arc(x, y, o.r, 0, TAU); c.fill(); }
+  c.restore();
+  // vùng thân khổng lồ sẽ chiếm – nét đứt co dần về đúng kích cỡ
+  c.save(); c.globalAlpha = 0.35 + 0.45 * w; c.strokeStyle = '#fdba74'; c.lineWidth = 3; c.setLineDash([14, 10]); c.lineDashOffset = -G.time * 60;
+  c.beginPath(); c.arc(x, y, R * (1.25 - 0.25 * w), 0, TAU); c.stroke(); c.setLineDash([]);
+  c.font = '900 18px "Segoe UI", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.8)'; c.fillStyle = pulse > 0.5 ? '#fde047' : '#fb923c';
+  const txt = `⚡ Hoá thân sau ${Math.max(0, o.cd).toFixed(1)}s`; c.globalAlpha = 1; c.strokeText(txt, x, y - o.r - 18); c.fillText(txt, x, y - o.r - 18);
+  c.restore();
+}
+/** Cột sét vàng giáng xuống lúc hoá thân (0,7 giây). */
+function drawTitanPillar(o) {
+  const k = G.time - (o.data.shiftAt ?? -9); if (k < 0 || k > 0.7) return;
+  const a = 1 - k / 0.7, c = ctx, wdt = o.baseR * TITAN_SCALE * (0.5 + k);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const g = c.createLinearGradient(o.x - wdt, 0, o.x + wdt, 0);
+  g.addColorStop(0, 'rgba(253,224,71,0)'); g.addColorStop(0.5, `rgba(255,251,235,${0.85 * a})`); g.addColorStop(1, 'rgba(253,224,71,0)');
+  c.fillStyle = g; c.fillRect(o.x - wdt, 0, wdt * 2, o.y + o.r);
+  c.restore();
 }
 /** Kích cỡ hoá thân khổng lồ: gần nửa sân. */
 const TITAN_SCALE = 3.5;
 /** Số lần hoá thân tối đa mỗi trận (gồm cả lần tự hoá thân). */
 const TITAN_MAX = 3;
 /** Chỉ được hoá thân khi trận đã qua bấy nhiêu giây. */
-const TITAN_AFTER = 15;
+const TITAN_AFTER = 10;
 /** Dạng khổng lồ: da cơ bắp đỏ, tóc dài sẫm, mắt hổ phách phát sáng, hàm răng nhe (vẽ đè lên thân). */
 function drawTitanForm(o) {
   const x = o.x, y = o.y, r = o.r, c = ctx;
@@ -7092,7 +7147,12 @@ function render(realT) {
   drawFields();
   cosUnder(); // ngoại trang: vệt di chuyển & hào quang bóng của bạn
   for (const o of G.orbs) if (o.alive && o.evo) drawEvoAura(o); // Hào Quang Tiến Hoá (S 5★)
-  for (const o of G.orbs) if (o.alive) { ctx.save(); if (G.time < (o.airUntil || 0)) ctx.globalAlpha = 0.35; drawOrb(o); ctx.restore(); }
+  for (const o of G.orbs) if (o.alive) {
+    ctx.save(); if (G.time < (o.airUntil || 0)) ctx.globalAlpha = 0.35;
+    // ⚡ sắp hoá thân: bóng rung lắc mạnh dần
+    const w = o.data && o.data.warn; if (w > 0) { const j = o.r * (0.04 + 0.12 * w); ctx.translate(Math.sin(G.time * 63) * j, Math.cos(G.time * 51) * j * 0.7); }
+    drawOrb(o); ctx.restore();
+  }
   drawBeams();
   drawProjectiles();
   drawFx();

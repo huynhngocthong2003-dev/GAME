@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Chiến Binh Hoá Khổng Lồ & Ma Vương Slime Lam
+- Khổng Lồ: hoá thân từ giây 10 (trước: 15), chiêu được giữ tới mốc này thay vì phí vào cú Đấm Liều; 2 giây trước khi hoá thân bóng rung lắc, nhá sáng, vòng sét quay + đếm ngược "Hoá thân sau …s" và vùng khổng lồ sẽ chiếm; lúc hoá thân có cột sét, sóng xung kích, đá vụn, chữ "HOÁ THÂN!".
+- Ma Vương Slime Lam: nuốt sức mạnh bóng triệu hồi bị hạ → kỹ năng ×2 (trước: ×1,2).
+- Mô phỏng 1v1 bậc S: Khổng Lồ 62% → 72%, Ma Vương 68% → 82%.
+
 ## Đấu Trường – nút ⚔ Ghép tiếp thay cho "Chơi Lại" trùng
 - Bỏ nút "↺ Chơi Lại" trùng với "↺ Đấu Lại"; thay bằng "⚔ Ghép tiếp": ghép trận mới hoàn toàn (máy mới, loạt 3 ván mới) – giống "Tiếp tục ghép" ở Xếp Hạng.
 - Màn hình kết quả Xếp Hạng bỏ nút "Tiếp tục ghép" lặp ở hàng dưới.
