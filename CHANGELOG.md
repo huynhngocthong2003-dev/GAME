@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – hình mảnh của từng bóng, giá mảnh S (2026-12-02)
+- **Hình mảnh riêng cho từng bóng:** viên pha lê vỡ chứa chân dung bóng, viền theo màu bậc, huy hiệu bậc ở góc. Mảnh Vạn Năng là viên pha lê cầu vồng. Hiện ở Chợ Mảnh, Túi Đồ › Mảnh bóng và thẻ bóng (Nâng sao).
+- **Chợ Mảnh:** gói 5 mảnh bóng S 600 → **840 Vàng** (6 gói = 30 mảnh ≈ 5.040 Vàng là mở khoá 1 bóng S).
+
 ## Đấu Trường – Mảnh Vạn Năng, Chợ Mảnh không giới hạn (2026-12-02)
 - **🌟 Mảnh Vạn Năng:** quay trùng bóng đã có (kể cả bóng 5★) → nhận Mảnh Vạn Năng (S 20 · A 16 · B 12 · C 10 · D 8), dùng nâng sao cho **bóng nào cũng được**.
 - Nâng sao dùng mảnh riêng của bóng trước, thiếu bao nhiêu thì bù bằng Mảnh Vạn Năng. Thẻ bóng ghi rõ "🧩 riêng + 🌟 vạn năng".

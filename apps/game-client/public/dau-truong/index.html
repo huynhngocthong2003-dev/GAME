@@ -1202,6 +1202,21 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .vsrow.many .vsnm { font-size: 11px; }
   .vsrow.many .vsorb .cstar { display: none; }
   .bagrow.uni { cursor: default; } .bagrow .ushico { width: 36px; height: 36px; display: grid; place-items: center; font-size: 24px; flex: none; }
+  /* Biểu tượng mảnh bóng: viên pha lê vỡ chứa chân dung, viền theo màu bậc */
+  .shardico { --s: 48px; position: relative; display: inline-block; width: var(--s); height: calc(var(--s) * 1.12); flex: none; vertical-align: middle; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+  .shardico .shbody { position: absolute; inset: 0; clip-path: polygon(50% 0%, 88% 20%, 100% 62%, 72% 100%, 24% 94%, 0% 56%, 14% 16%);
+    background: linear-gradient(150deg, #fff 0%, var(--c1) 30%, var(--c2) 75%, #0b1020 100%); }
+  .shardico .shin { position: absolute; inset: 9%; clip-path: polygon(50% 0%, 88% 20%, 100% 62%, 72% 100%, 24% 94%, 0% 56%, 14% 16%); background: radial-gradient(circle at 50% 40%, #1e293b, #0b1020); display: grid; place-items: center; overflow: hidden; }
+  .shardico .shin img { width: 112%; height: 112%; object-fit: cover; filter: saturate(1.15); }
+  .shardico .shglint { position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 60%, rgba(255,255,255,.25) 72%, rgba(255,255,255,0) 80%); pointer-events: none; }
+  .shardico .shtier { position: absolute; right: -6%; bottom: -4%; min-width: calc(var(--s) * .34); height: calc(var(--s) * .34); border-radius: 50%; display: grid; place-items: center;
+    font: 900 calc(var(--s) * .22)/1 system-ui, sans-serif; color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 0 0 2px #0b1020; }
+  .shardico.uni .shbody { background: conic-gradient(from 20deg, #f472b6, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6); animation: ushspin 6s linear infinite; }
+  .shardico.uni .shin { background: radial-gradient(circle at 50% 40%, #fff7d6, #a78bfa 70%, #312e81); }
+  .shardico.uni .shin b { font-size: calc(var(--s) * .5); color: #fff; text-shadow: 0 0 8px #fde68a, 0 0 14px #f472b6; }
+  @keyframes ushspin { to { filter: hue-rotate(360deg); } }
+  .shitem.shard .shardico { margin: 2px auto 6px; display: block; }
+  .bagrow .shardico { margin-right: 4px; }
 </style>
 </head>
 <body>
@@ -11111,11 +11126,11 @@ function ballEcoHtml(id, own) {
   ecoInit();
   const d = DEF_BY_ID[id];
   if (!own) { const have = Save.shards[id] | 0, need = SHARD_NEED[d.tier];
-    return `<div class="box enhbox"><b>🧩 Mảnh bóng: ${have}/${need}</b><div class="qbar"><i style="width:${(have / need) * 100}%"></i></div><div class="hint" style="text-align:left">Mua mảnh ở Cửa Hàng › Chợ Mảnh (đổi mới mỗi ngày) hoặc quay Vòng Quay Định Mệnh.</div>${starMilestonesHtml(d, 0)}</div>`; }
+    return `<div class="box enhbox"><div class="enhrow" style="justify-content:flex-start;gap:8px">${shardIconHtml(d, 36)}<b>Mảnh bóng: ${have}/${need}</b></div><div class="qbar"><i style="width:${(have / need) * 100}%"></i></div><div class="hint" style="text-align:left">Mua mảnh ở Cửa Hàng › Chợ Mảnh (đổi mới mỗi ngày) hoặc quay Vòng Quay Định Mệnh.</div>${starMilestonesHtml(d, 0)}</div>`; }
   const k = starOf(id), own2 = Save.shards[id] | 0, have = own2 + (Save.ushard | 0);
   const need = k < STAR_MAX ? STAR_COST[d.tier][k - 1] : 0, mat = starMatCost(k, d.tier);
   return `<div class="box enhbox"><div class="enhrow"><b>🌟 Sao ${k}/${STAR_MAX}</b><span class="enhstars">${starTxt(k)}</span></div>
-    ${k < STAR_MAX ? `<div class="hint" style="text-align:left">Mảnh ${have}/${need} (🧩 ${own2} riêng + 🌟 ${Save.ushard | 0} vạn năng) · ${mat.core} 🔷 (có ${Save.items.core}) · ${mat.stone} 💎 (có ${Save.items.stone}) · 💰 ${mat.gold.toLocaleString('vi-VN')}</div><div class="qbar"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div>
+    ${k < STAR_MAX ? `<div class="hint" style="text-align:left;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${shardIconHtml(d, 26)} ${own2} + ${ushardIconHtml(26)} ${Save.ushard | 0} = <b>${have}/${need}</b> mảnh · ${mat.core} 🔷 (có ${Save.items.core}) · ${mat.stone} 💎 (có ${Save.items.stone}) · 💰 ${mat.gold.toLocaleString('vi-VN')}</div><div class="qbar"><i style="width:${Math.min(100, (have / need) * 100)}%"></i></div>
       <div class="row" style="justify-content:flex-start"><button class="btn sm gold" data-bstar="${id}" ${have >= need && Save.items.core >= mat.core && Save.items.stone >= mat.stone && Save.gold >= mat.gold ? '' : 'disabled'}>🌟 Nâng lên ${k + 1}★</button><button class="btn sm" data-go="shop" data-close="ballModal">🧩 Chợ Mảnh</button></div>` : '<div class="st ok">✔ Đã đạt 5★ – mảnh nhận thêm tự đổi Tinh Tú</div>'}
     ${starMilestonesHtml(d, k)}</div>`;
 }
@@ -11334,7 +11349,7 @@ const BUNDLES = [
 ];
 /** Chợ mảnh: mỗi gói 5 mảnh · giá theo bậc · tối đa 2 gói/bóng/ngày. */
 const SHARD_PACK = 5; // Chợ Mảnh: mua không giới hạn lượt
-const SHARD_PRICE = { S: 600, A: 400, B: 250, C: 160, D: 100 };
+const SHARD_PRICE = { S: 840, A: 400, B: 250, C: 160, D: 100 }; // bóng S: 6 gói × 840 ≈ 5.000 Vàng
 
 /** Đảm bảo các trường kinh tế tồn tại (bản lưu cũ). */
 function ecoInit() {
@@ -11868,16 +11883,25 @@ function bagItemsHtml() {
   return `<h4>Tiền tệ</h4>${cur.map(row).join('')}<h4>Vật phẩm</h4>${it.map(row).join('')}
     <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-go="shop" data-close="bagModal">🛒 Mua thêm ở Cửa Hàng</button><button class="btn sm purple" data-ava="1" data-close="bagModal">🖼 Đổi ảnh đại diện & khung</button></div>`;
 }
+/** Biểu tượng mảnh của 1 quả bóng: viên pha lê vỡ chứa chân dung bóng, viền màu theo bậc. */
+function shardIconHtml(d, size = 48) {
+  const t = TIERS[d.tier];
+  return `<span class="shardico" style="--s:${size}px;--c1:${t.ring};--c2:${t.ring2}"><span class="shbody"><span class="shin"><img src="${portraitUrl(d, Math.max(64, size * 2))}" alt=""></span><i class="shglint"></i></span><b class="shtier">${d.tier}</b></span>`;
+}
+/** Biểu tượng 🌟 Mảnh Vạn Năng: viên pha lê cầu vồng. */
+function ushardIconHtml(size = 48) {
+  return `<span class="shardico uni" style="--s:${size}px"><span class="shbody"><span class="shin"><b>✦</b></span><i class="shglint"></i></span></span>`;
+}
 function bagShardsHtml() {
   const list = Object.entries(Save.shards).filter(([id, n]) => DEF_BY_ID[id] && n > 0)
     .sort((a, b) => TIER_ORDER.indexOf(DEF_BY_ID[a[0]].tier) - TIER_ORDER.indexOf(DEF_BY_ID[b[0]].tier) || b[1] - a[1]);
-  const uni = `<div class="bagrow shard uni"><span class="ushico">🌟</span><div class="bagtx"><b>Mảnh Vạn Năng</b><div class="fst">Từ quay trùng bóng · nâng sao cho <b>bóng nào cũng được</b> (dùng sau mảnh riêng của bóng)</div></div><span class="bagn">${Save.ushard | 0}</span></div>`;
+  const uni = `<div class="bagrow shard uni">${ushardIconHtml(40)}<div class="bagtx"><b>Mảnh Vạn Năng</b><div class="fst">Từ quay trùng bóng · nâng sao cho <b>bóng nào cũng được</b> (dùng sau mảnh riêng của bóng)</div></div><span class="bagn">${Save.ushard | 0}</span></div>`;
   if (!list.length) return uni + '<div class="empty">Chưa có mảnh riêng của bóng nào. Mua ở Cửa Hàng › Chợ Mảnh (mảnh của đúng bóng đó).</div>';
   return uni + list.map(([id, n]) => {
     const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), k = starOf(id);
     const need = own ? (k < STAR_MAX ? STAR_COST[d.tier][k - 1] : 0) : SHARD_NEED[d.tier];
     const goal = own ? (k < STAR_MAX ? `lên ${k + 1}★` : 'đã 5★') : 'mở khoá';
-    return `<button class="bagrow shard" data-bball="${id}" data-close="bagModal"><img src="${portraitUrl(d, 64)}" width="36" height="36" alt="">
+    return `<button class="bagrow shard" data-bball="${id}" data-close="bagModal">${shardIconHtml(d, 40)}
       <div class="bagtx"><b><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)} ${own ? `<span class="cstar">${starTxt(k)}</span>` : ''}</b>
       <div class="qbar"><i style="width:${need ? Math.min(100, (n / need) * 100) : 100}%"></i></div></div>
       <span class="bagn">${n}${need ? '/' + need : ''}<small>${goal}</small></span></button>`;
@@ -12011,7 +12035,7 @@ function shopShardHtml() {
   const ids = shardMarket(), st = shopState();
   return `<div class="shsec"><h4>Mảnh bóng hôm nay <small>· đổi mới sau <b>${resetCountdown('daily')}</b></small></h4><div class="shgrid shards">${ids.map((id) => {
     const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), have = (Save.shards && Save.shards[id]) | 0, need = SHARD_NEED[d.tier];
-    return `<div class="shitem shard" style="--ring:${TIERS[d.tier].ring}"><img src="${portraitUrl(d, 120)}" width="64" height="64" alt="">
+    return `<div class="shitem shard" style="--ring:${TIERS[d.tier].ring}">${shardIconHtml(d, 64)}
       <div class="shnm"><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)}</div>
       <div class="shsub">${own ? (starOf(id) >= STAR_MAX ? '5★ · mảnh đổi Tinh Tú' : `${starTxt(starOf(id))} · 🧩 ${have}/${STAR_COST[d.tier][starOf(id) - 1]} lên ${starOf(id) + 1}★`) : `🧩 ${have}/${need} mảnh mở khoá`}</div>
       <div class="shact"><button class="btn sm gold" data-shard="${id}">💰 ${SHARD_PRICE[d.tier]} · ${SHARD_PACK} mảnh</button></div>
