@@ -1,7 +1,7 @@
 # Changelog
 
 ## Đấu Trường – Phòng Chờ gọn, nút Sẵn sàng / Bắt đầu luôn trong tầm mắt (2026-12-02)
-- Nút ✅ Sẵn sàng và ⚔ Bắt đầu trận được ghim ở cuối màn hình (ngay trên thanh menu), kèm 1 dòng nhắc ngắn – không cần lướt.
+- Nút ✅ Sẵn sàng và ⚔ Bắt đầu trận (cỡ vừa) được ghim ở cuối màn hình (ngay trên thanh menu), kèm 1 dòng nhắc ngắn – không cần lướt.
 - Bớt chữ:
   - bỏ đoạn hướng dẫn dài;
   - nút chế độ chỉ còn "🎲 Ngẫu nhiên · 3 ván" / "🎯 Chọn bóng";

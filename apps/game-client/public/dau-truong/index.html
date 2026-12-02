@@ -1279,7 +1279,12 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   #tierInfo .ldeff, #tierInfo .ldhead small { display: none; }
   #tierInfo .ldcard { min-height: 0; padding: 6px 4px; gap: 2px; }
   #tierInfo .ldic { font-size: 22px; }
-  body.nav-on.in-lobby #toast { bottom: calc(92px + 128px + env(safe-area-inset-bottom)); }
+  body.nav-on.in-lobby #toast { bottom: calc(92px + 84px + env(safe-area-inset-bottom)); }
+  /* thanh nút Phòng Chờ: cỡ vừa */
+  .startdock { padding: 6px 6px 3px; margin: 6px 0; border-radius: 14px; }
+  .startdock .startrow { gap: 8px; flex-wrap: nowrap; }
+  .startdock .bigbtn { flex: 1; min-height: 0; padding: 9px 10px; font-size: 15px; border-radius: 12px; }
+  .startdock #startHint { font-size: 11px; margin-top: 3px; }
 </style>
 </head>
 <body>
