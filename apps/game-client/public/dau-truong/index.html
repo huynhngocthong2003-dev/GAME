@@ -946,6 +946,9 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .hbtn::before { content: ''; position: absolute; inset: 3px; clip-path: inherit; z-index: 0; }
   .hbtn.blue::before { background: linear-gradient(180deg,#1f5fa8,#0f2f63 60%,#0b2350); box-shadow: inset 0 0 18px rgba(56,189,248,.6); }
   .hbtn.red::before { background: linear-gradient(180deg,#b3263b,#6d0f1f 60%,#4f0a17); }
+  .hbtn.purple::before { background: linear-gradient(180deg,#6d3fc4,#3b1d7a 60%,#24104f); box-shadow: inset 0 0 18px rgba(196,181,253,.55); }
+  .hbtn.dcbtn { grid-column: 1 / -1; padding: 10px 6px 8px; }
+  .hbtn.dcbtn span { font-size: clamp(18px, 5.2vw, 24px); }
   .hbtn > * { position: relative; z-index: 1; }
   .hbtn span { font-size: clamp(20px, 6.4vw, 30px); font-weight: 900; letter-spacing: 1px; background: linear-gradient(180deg,#fff7d6,#fbbf24 60%,#d97706); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
   .hbtn small { font-size: 11px; font-weight: 800; color: #e2e8f0; opacity: .85; }
@@ -11023,6 +11026,7 @@ function renderHome() {
     <div class="hplay">
       <button class="hbtn blue" data-quick="v1"><span>CHƠI NGAY</span><small>1 vs 1 · máy cùng bậc</small></button>
       <button class="hbtn red" data-hgo="rank"><span>ĐẤU HẠNG</span><small>${rk ? escapeHtml(rk.name) : 'Loạt Bo3'}</small></button>
+      <button class="hbtn purple dcbtn" data-dcpl="1"><span>⚔ ĐẠI CHIẾN PHA LÊ</span><small>Minigame mới · gọi bóng công thành</small></button>
     </div>
     `;
   refreshHomeModals();
@@ -13321,6 +13325,681 @@ document.addEventListener('click', (e) => {
   .rkh{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}`;
   document.head.appendChild(st);
 }
+
+
+// =====================================================================
+// MINIGAME ⚔ ĐẠI CHIẾN PHA LÊ – hai Pha Lê Thành Trì đối đầu trên một đường dài,
+// gọi quả cầu ra trận, bóng tự lăn sang va chạm & tung tuyệt kỹ, tiến hoá D → S.
+// Mô phỏng tách riêng: mọi hành động đi qua dcAct(side, …) → sau này nối 1v1 người thật (chủ phòng giữ trận).
+// =====================================================================
+const DC_W = 2880;                                  // chiều dài đường đấu (≈ 3 màn hình)
+const DC_VH = 450;                                  // chiều cao khung nhìn logic
+const DC_GROUND = 366;                              // mặt đường (bóng lăn trên đây)
+const DC_BASE_X = [120, DC_W - 120];                // vị trí 2 thành
+const DC_TIERS = ['D', 'C', 'B', 'A', 'S'];
+const DC_COST = { D: 40, C: 80, B: 150, A: 260, S: 420 };
+const DC_CALL_CD = { D: 1.6, C: 2.4, B: 3.4, A: 4.8, S: 6.5 };
+const DC_MUL = { D: 1, C: 1.3, B: 1.7, A: 2.2, S: 2.9 };   // hệ số máu/sát thương theo bậc
+const DC_R = { D: 20, C: 22, B: 25, A: 28, S: 32 };
+const DC_EVO = [0, 450, 1200, 2400, 4000];          // kinh nghiệm cần để lên bậc thứ i
+const DC_BASE_HP = [1200, 1450, 1750, 2100, 2500];
+const DC_METEOR_CD = 40, DC_TURRET_COST = 150, DC_MAX_UNITS = 14, DC_STORM_AT = 300;
+const DC_REWARD_WIN = 120, DC_REWARD_LOSE = 20, DC_DAY_MAX = 10;
+const DC_QUEUE_MAX = 5;                             // hàng chờ ra quân tối đa
+const DC_RANGE = 170;                               // tầm bắn của bóng đánh xa
+/** Bóng đánh xa: đứng sau bắn đạn (pháp sư, xạ thủ, bắn tỉa, tia sét, sóng âm, băng, bumerang…). */
+const dcRanged = (d) => ['frieren', 'pulse', 'turret', 'nobita', 'thunder', 'chain', 'sonic', 'esdeath', 'gadget', 'gojo'].includes(d.id) || /Bumerang|Xạ Thủ|Bắn Tỉa/.test(d.name);
+/** Độ khó máy: hệ số vàng & kinh nghiệm + tốc độ suy nghĩ. */
+const DC_DIFF = { easy: { k: 0.6, think: 1.6, label: 'Dễ' }, normal: { k: 1, think: 1, label: 'Thường' }, hard: { k: 1.3, think: 0.7, label: 'Khó' } };
+const DC = { diff: (() => { try { return localStorage.getItem('dcplDiff') || 'normal'; } catch { return 'normal'; } })(), speed: 1, on: false, s: null, raf: 0, last: 0, cam: 0, follow: true, followAt: 0, vw: 960, dpr: 1, bg: null, img: {}, hudKey: '', exitArm: 0 };
+
+/** Ảnh chân dung bóng thật trong game (đã cache). */
+function dcImg(id) {
+  if (!DC.img[id]) { const im = new Image(); im.src = portraitUrl(DEF_BY_ID[id], 128); DC.img[id] = im; }
+  return DC.img[id];
+}
+/** Bộ bài 5 bậc của người chơi: mỗi bậc lấy bóng đã sở hữu nhiều sao nhất; chưa có thì mượn tạm 1 bóng cùng bậc. */
+function dcDeckFor(side, owned) {
+  return DC_TIERS.map((t) => {
+    const pool = ROSTER.filter((d) => d.tier === t && !SUMMON_ONLY.has(d.id));
+    const mine = owned ? pool.filter((d) => isUnlocked(d.id)).sort((a, b) => (starOf(b.id) || 1) - (starOf(a.id) || 1)) : [];
+    const d = mine[0] || pool[Math.floor(Math.random() * pool.length)];
+    return { tier: t, id: d.id, star: owned && mine[0] ? starOf(d.id) || 1 : 1, rent: !mine[0] && owned, cd: 0 };
+  });
+}
+function dcNewState() {
+  const mk = (i, owned) => ({ i, dir: i ? -1 : 1, gold: 150, xp: 0, tier: 0, hp: DC_BASE_HP[0], maxHp: DC_BASE_HP[0], deck: dcDeckFor(i, owned), queue: [], turret: 0, tCd: 0, meteorCd: 12, hitFlash: 0 });
+  return { t: 0, over: false, win: -1, sides: [mk(0, true), mk(1, false)], units: [], fx: [], texts: [], shots: [], meteors: [], ai: { think: 0, save: 0 }, nextId: 1 };
+}
+
+// ---------- HÀNH ĐỘNG (dùng chung cho người chơi, máy và sau này người thật) ----------
+function dcAct(side, kind, arg) {
+  const s = DC.s; if (!s || s.over) return false;
+  const P = s.sides[side];
+  if (kind === 'call') {
+    const c = P.deck[arg]; if (!c || arg > P.tier) return false;
+    const cost = DC_COST[c.tier]; if (P.gold < cost || P.queue.length >= DC_QUEUE_MAX) return false;
+    P.gold -= cost; P.queue.push({ k: arg, t: 0, dur: DC_CALL_CD[c.tier] });
+    if (side === 0) dcSnd('coin');
+    return true;
+  }
+  if (kind === 'evolve') {
+    if (P.tier >= 4 || P.xp < DC_EVO[P.tier + 1]) return false;
+    P.tier++; const add = DC_BASE_HP[P.tier] - P.maxHp; P.maxHp = DC_BASE_HP[P.tier]; P.hp = Math.min(P.maxHp, P.hp + add + P.maxHp * 0.15);
+    const bx = DC_BASE_X[side];
+    for (let k = 0; k < 3; k++) dcRing(bx, 190, 90 + k * 60, side ? '#fb7185' : '#7dd3fc', 0.8 + k * 0.2, 8);
+    dcBurst(bx, 190, '#fde68a', 40, 320);
+    dcText(bx, 90, `⬆ TIẾN HOÁ BẬC ${DC_TIERS[P.tier]}!`, '#fde68a', 30);
+    dcSnd('grow'); dcSnd('jackpot');
+    return true;
+  }
+  if (kind === 'turret') {
+    if (P.turret >= 3 || P.gold < DC_TURRET_COST * (P.turret + 1)) return false;
+    P.gold -= DC_TURRET_COST * (P.turret + 1); P.turret++;
+    dcText(DC_BASE_X[side], 200, P.turret > 1 ? `🛡 Súng gác cấp ${P.turret}` : '🛡 Lắp súng gác', '#e2e8f0', 20); dcSnd('shield');
+    return true;
+  }
+  if (kind === 'meteor') {
+    if (P.meteorCd > 0) return false;
+    P.meteorCd = DC_METEOR_CD;
+    // mưa sao băng trút xuống đoạn đường trước tiền tuyến
+    const front = dcFront(side);
+    for (let k = 0; k < 9; k++) {
+      const x = front + P.dir * (60 + k * 50 + Math.random() * 30);
+      s.meteors.push({ side, x: Math.max(40, Math.min(DC_W - 40, x)), t: -k * 0.12, dur: 0.75, dmg: 46 * (1 + 0.45 * P.tier) });
+    }
+    dcText(front + P.dir * 220, 120, '☄ MƯA SAO BĂNG!', '#fdba74', 28); dcSnd('fire');
+    return true;
+  }
+  return false;
+}
+/** Bóng ở đầu hàng chờ ra trận. */
+function dcSpawn(side, k) {
+  const s = DC.s, P = s.sides[side], c = P.deck[k], d = DEF_BY_ID[c.id], m = DC_MUL[c.tier] * (1 + 0.08 * ((c.star || 1) - 1)), r = DC_R[c.tier], rg = dcRanged(d);
+  s.units.push({ id: s.nextId++, side, def: d, tier: c.tier, x: DC_BASE_X[side] + P.dir * 70, vx: 0, r, hp: d.hp * 0.9 * m * (rg ? 0.75 : 1), maxHp: d.hp * 0.9 * m * (rg ? 0.75 : 1),
+    atk: d.atk * 1.15 * m, spd: 38 + (d.spd || 230) * 0.12, hitCd: 0, skT: Math.min(12, (d.cd || 8) * 0.7), cost: DC_COST[c.tier], flash: 0, bob: Math.random() * 6, ranged: rg });
+  dcRing(DC_BASE_X[side] + P.dir * 70, DC_GROUND - r, r * 2, P.dir > 0 ? '#7dd3fc' : '#fb7185', 0.4, 4);
+  if (side === 0) dcSnd('cast');
+}
+/** Vị trí tiền tuyến của một bên (bóng xa nhất về phía địch, hoặc trước cổng thành). */
+function dcFront(side) {
+  const s = DC.s, dir = s.sides[side].dir; let f = DC_BASE_X[side] + dir * 120;
+  for (const u of s.units) if (u.side === side && (u.x - f) * dir > 0) f = u.x;
+  return f;
+}
+
+// ---------- MÔ PHỎNG ----------
+function dcStep(dt) {
+  const s = DC.s; if (!s || s.over) return;
+  s.t += dt;
+  for (const P of s.sides) {
+    const ek = P.i ? DC_DIFF[DC.diff].k : 1; P.gold += dt * (3 + P.tier * 1.2) * ek; P.xp += dt * 3 * ek;
+    P.meteorCd = Math.max(0, P.meteorCd - dt); P.hitFlash = Math.max(0, P.hitFlash - dt);
+    const q = P.queue[0];
+    if (q && s.units.filter((u) => u.side === P.i).length < DC_MAX_UNITS) { q.t += dt; if (q.t >= q.dur) { P.queue.shift(); dcSpawn(P.i, q.k); } }
+    // súng gác: bắn bóng địch gần thành nhất
+    if (P.turret) {
+      P.tCd -= dt;
+      if (P.tCd <= 0) {
+        const bx = DC_BASE_X[P.i]; let best = null, bd = 460;
+        for (const u of s.units) if (u.side !== P.i) { const d = Math.abs(u.x - bx); if (d < bd) { bd = d; best = u; } }
+        if (best) { P.tCd = 0.9; s.shots.push({ side: P.i, x: bx + P.dir * 44, y: 236, tgt: best.id, dmg: 9 * P.turret * (1 + 0.45 * P.tier) }); }
+      }
+    }
+  }
+  // bão pha lê: trận quá lâu thì cả 2 thành mất máu dần → luôn có kết thúc
+  if (s.t > DC_STORM_AT) for (const P of s.sides) P.hp -= dt * (6 + (s.t - DC_STORM_AT) * 0.12);
+  // bóng di chuyển & đánh nhau
+  const U = s.units;
+  for (const u of U) {
+    const P = s.sides[u.side], dir = P.dir;
+    u.hitCd = Math.max(0, u.hitCd - dt); u.skT -= dt; u.flash = Math.max(0, u.flash - dt);
+    let foe = null, fd = 1e9, ally = null, ad = 1e9;
+    for (const o of U) {
+      if (o === u || o.hp <= 0) continue;
+      const d = (o.x - u.x) * dir;
+      if (d <= -6) continue;
+      if (o.side !== u.side) { if (d < fd) { fd = d; foe = o; } } else if (d < ad) { ad = d; ally = o; }
+    }
+    const ebx = DC_BASE_X[1 - u.side], baseGap = (ebx - u.x) * dir - 64 - u.r;
+    // tuyệt kỹ: khi có địch trong tầm
+    if (u.skT <= 0 && ((foe && fd < 150) || baseGap < 90)) {
+      u.skT = Math.max(3, (u.def.cd || 8) * 0.85);
+      let n = 0;
+      for (const o of U) if (o.side !== u.side && o.hp > 0 && Math.abs(o.x - (u.x + dir * 60)) < 110) { dcHit(o, u.atk * 2.2, u, true); o.vx += dir * 260; n++; }
+      if (baseGap < 90) { dcHitBase(1 - u.side, u.atk * 2.2); n++; }
+      dcRing(u.x + dir * 50, DC_GROUND - u.r, 110, u.def.color, 0.45, 7);
+      dcBurst(u.x + dir * 40, DC_GROUND - u.r, u.def.color, 18, 300);
+      dcText(u.x, DC_GROUND - u.r * 2 - 44, u.def.ult || 'Tuyệt kỹ', '#fef3c7', 15, true);
+      if (n) dcSnd('slash');
+    }
+    // bóng đánh xa: địch/thành trong tầm thì đứng lại bắn
+    if (u.ranged && ((foe && fd < DC_RANGE) || baseGap < DC_RANGE - 60) && !(foe && fd <= u.r + foe.r + 2)) {
+      if (u.hitCd <= 0) { u.hitCd = 1.25; s.shots.push({ side: u.side, x: u.x + dir * u.r, y: DC_GROUND - u.r, tgt: foe && fd < DC_RANGE ? foe.id : -1 - (1 - u.side), dmg: u.atk * 0.85, color: u.def.color }); }
+    } else if (foe && fd <= u.r + foe.r + 2) {
+      if (u.hitCd <= 0) {
+        u.hitCd = 0.7; dcHit(foe, u.atk * (0.9 + Math.random() * 0.3), u, false);
+        const kb = 150 * (foe.r / u.r); u.vx = -dir * 150 * (foe.r / (u.r + foe.r)) * 2; foe.vx += dir * kb * (u.r / (u.r + foe.r));
+        dcSpark((u.x + foe.x) / 2, DC_GROUND - Math.min(u.r, foe.r));
+      }
+    } else if (baseGap <= 0) {
+      if (u.hitCd <= 0) { u.hitCd = 0.8; dcHitBase(1 - u.side, u.atk * 2); u.vx = -dir * 120; dcSpark(ebx - dir * 60, DC_GROUND - 30); }
+    } else {
+      // lăn tới, không chồng lên đồng đội phía trước
+      const room = ally ? ad - (u.r + ally.r + 6) : 1e9;
+      const want = Math.min(u.spd, Math.max(0, room) / Math.max(dt, 1e-3));
+      u.x += dir * Math.min(want, u.spd) * dt;
+    }
+    // đà bị đẩy lùi
+    if (u.vx) { u.x += u.vx * dt; u.vx *= Math.pow(0.02, dt); if (Math.abs(u.vx) < 4) u.vx = 0; }
+    u.x = Math.max(DC_BASE_X[0] + 40, Math.min(DC_BASE_X[1] - 40, u.x));
+  }
+  // bóng bị hạ: thưởng vàng + kinh nghiệm cho bên hạ
+  for (const u of U) if (u.hp <= 0 && !u.dead) {
+    u.dead = true; const K = s.sides[1 - u.side];
+    const kk = K.i ? DC_DIFF[DC.diff].k : 1; K.gold += Math.round(u.cost * 0.45 * kk); K.xp += u.cost * kk;
+    dcBurst(u.x, DC_GROUND - u.r, u.def.color, 26, 340); dcRing(u.x, DC_GROUND - u.r, u.r * 2.4, '#fff', 0.35, 4);
+    if (u.side === 1) dcText(u.x, DC_GROUND - u.r * 2 - 20, `+${Math.round(u.cost * 0.45)}💰`, '#fde68a', 16);
+    dcSnd('ko');
+  }
+  s.units = U.filter((u) => !u.dead);
+  // đạn súng gác
+  for (const b of s.shots) {
+    if (b.tgt < 0) { const bs = -b.tgt - 1, bx = DC_BASE_X[bs], dx = bx - b.x, dy = 200 - b.y, d = Math.hypot(dx, dy); if (d < 30) { dcHitBase(bs, b.dmg); b.done = true; dcSpark(b.x, b.y); continue; } b.x += (dx / d) * 620 * dt; b.y += (dy / d) * 620 * dt; continue; }
+    const t = s.units.find((u) => u.id === b.tgt);
+    if (!t) { b.done = true; continue; }
+    const tx = t.x, ty = DC_GROUND - t.r, dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy);
+    if (d < 14) { dcHit(t, b.dmg, null, false); b.done = true; dcSpark(tx, ty); continue; }
+    b.x += (dx / d) * 620 * dt; b.y += (dy / d) * 620 * dt;
+  }
+  s.shots = s.shots.filter((b) => !b.done);
+  // sao băng
+  for (const m of s.meteors) {
+    m.t += dt;
+    if (!m.hit && m.t >= m.dur) {
+      m.hit = true;
+      for (const u of s.units) if (u.side !== m.side && Math.abs(u.x - m.x) < 62) { dcHit(u, m.dmg, null, true); u.vx += (u.x < m.x ? -1 : 1) * 160; }
+      dcRing(m.x, DC_GROUND - 8, 70, '#fdba74', 0.4, 6); dcBurst(m.x, DC_GROUND - 8, '#fde68a', 16, 300); DC.shake = Math.min(14, (DC.shake || 0) + 4); dcSnd('boom');
+    }
+  }
+  s.meteors = s.meteors.filter((m) => m.t < m.dur + 0.05);
+  // hiệu ứng
+  for (const p of s.fx) { p.life -= dt; if (p.vx !== undefined) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 520 * dt; } }
+  s.fx = s.fx.filter((p) => p.life > 0);
+  for (const t of s.texts) { t.life -= dt; t.y -= 36 * dt; }
+  s.texts = s.texts.filter((t) => t.life > 0);
+  dcAi(dt);
+  // kết thúc
+  for (const P of s.sides) if (P.hp <= 0 && !s.over) { P.hp = 0; s.over = true; s.win = 1 - P.i; dcEnd(); }
+}
+function dcHit(u, dmg, src, big) {
+  u.hp -= dmg; u.flash = 0.15;
+  dcText(u.x + (Math.random() - 0.5) * 16, DC_GROUND - u.r * 2 - 10, '-' + Math.round(dmg), big ? '#fde047' : '#fff', big ? 20 : 15);
+}
+function dcHitBase(side, dmg) {
+  const P = DC.s.sides[side]; P.hp -= dmg; P.hitFlash = 0.2;
+  dcText(DC_BASE_X[side] + (Math.random() - 0.5) * 40, 150, '-' + Math.round(dmg), side ? '#fecdd3' : '#bae6fd', 18);
+  if (side === 0) DC.shake = Math.min(10, (DC.shake || 0) + 2);
+}
+const dcRing = (x, y, r, color, life, w) => DC.s.fx.push({ kind: 'ring', x, y, r, color, life, max: life, w });
+const dcText = (x, y, txt, color, size, banner) => { if (DC.s.texts.length > 60) DC.s.texts.shift(); DC.s.texts.push({ x, y, txt, color, size, life: banner ? 1.4 : 1, max: banner ? 1.4 : 1 }); };
+function dcBurst(x, y, color, n, sp) { const f = DC.s.fx; if (f.length > 500) return; for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, v = sp * (0.25 + Math.random() * 0.75); f.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0.4 + Math.random() * 0.4, max: 0.8, color, size: 2 + Math.random() * 3 }); } }
+function dcSpark(x, y) { dcBurst(x, y, '#fef3c7', 8, 260); DC.s.fx.push({ kind: 'star', x, y, life: 0.18, max: 0.18 }); dcSnd('hit'); }
+function dcSnd(n) { try { Sound.play(n); } catch { /* chưa bật âm thanh */ } }
+
+/** Máy: gọi bóng theo vàng đang có, để dành gọi bóng bậc cao, tự tiến hoá, lắp súng gác, dùng sao băng khi bị dồn. */
+function dcAi(dt) {
+  const s = DC.s, A = s.ai, P = s.sides[1];
+  A.think -= dt; if (A.think > 0) return;
+  A.think = (0.45 + Math.random() * 0.4) * DC_DIFF[DC.diff].think;
+  if (P.tier < 4 && P.xp >= DC_EVO[P.tier + 1] && Math.random() < 0.7) { dcAct(1, 'evolve'); return; }
+  const mine = s.units.filter((u) => u.side === 1).length, foes = s.units.filter((u) => u.side === 0);
+  const near = foes.filter((u) => u.x > DC_W * 0.55).length;
+  if (P.meteorCd <= 0 && (near >= 3 || foes.some((u) => u.x > DC_W - 500))) { dcAct(1, 'meteor'); return; }
+  if (P.turret < Math.min(3, P.tier) && P.gold > DC_TURRET_COST * (P.turret + 1) + 60 && Math.random() < 0.3) { dcAct(1, 'turret'); return; }
+  if (mine >= DC_MAX_UNITS || P.queue.length >= 2) return;
+  // ưu tiên bóng bậc cao nhất đủ tiền; thỉnh thoảng để dành
+  const order = [...Array(P.tier + 1).keys()].reverse();
+  if (A.save > 0) { A.save -= 1; if (foes.length < 3) return; }
+  for (const k of order) {
+    if (P.gold >= DC_COST[DC_TIERS[k]]) { dcAct(1, 'call', k); if (Math.random() < 0.25) A.save = 2; return; }
+  }
+}
+
+// ---------- VẼ ----------
+/** Dựng nền toàn đường một lần: hoàng hôn + phế tích cổ (thành ta) → hố xoáy giữa → thành phố neon (thành địch). */
+function dcBuildBg() {
+  const k = Math.min(1.5, DC.dpr), cv = document.createElement('canvas');
+  cv.width = Math.round(DC_W * k); cv.height = Math.round(DC_VH * k);
+  const c = cv.getContext('2d'); c.scale(k, k);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const sky = c.createLinearGradient(0, 0, 0, DC_VH);
+  sky.addColorStop(0, '#241f5e'); sky.addColorStop(0.42, '#6b3f8e'); sky.addColorStop(0.7, '#e98a6a'); sky.addColorStop(1, '#ffe2b0');
+  c.fillStyle = sky; c.fillRect(0, 0, DC_W, DC_VH);
+  const night = c.createLinearGradient(0, 0, 0, DC_VH);
+  night.addColorStop(0, '#050820'); night.addColorStop(0.55, '#121c48'); night.addColorStop(1, '#2b1d5a');
+  for (let x = 900; x < DC_W; x += 16) { const a = Math.min(1, Math.max(0, (x - 900) / 900)); c.globalAlpha = a * a * (3 - 2 * a); c.fillStyle = night; c.fillRect(x, 0, 17, DC_VH); }
+  c.globalAlpha = 1;
+  // mặt trời & mây hồng
+  const sun = c.createRadialGradient(330, 250, 0, 330, 250, 240); sun.addColorStop(0, 'rgba(255,243,207,1)'); sun.addColorStop(0.25, 'rgba(255,210,138,.85)'); sun.addColorStop(1, 'rgba(255,159,106,0)');
+  c.fillStyle = sun; c.fillRect(60, 0, 560, 450);
+  c.fillStyle = 'rgba(255,233,199,.4)'; for (let i = 0; i < 7; i++) { c.beginPath(); c.ellipse(80 + i * 140 + rnd() * 40, 70 + rnd() * 70, 60 + rnd() * 50, 7, 0, 0, 7); c.fill(); }
+  // sao trời đêm
+  c.fillStyle = '#fff'; for (let i = 0; i < 120; i++) { const x = 1500 + rnd() * 1380, y = rnd() * 220; c.globalAlpha = 0.4 + rnd() * 0.6; c.fillRect(x, y, 1.6, 1.6); }
+  c.globalAlpha = 1;
+  // núi xa
+  for (const [col, base, amp] of [['#8a5a9a', 240, 60], ['#4f3778', 268, 40]]) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, 300);
+    for (let x = 0; x <= 1700; x += 60) c.lineTo(x, base - rnd() * amp);
+    c.lineTo(1700, 300); c.closePath(); c.fill();
+  }
+  // phế tích: dãy vòm đá 2 tầng
+  const st = c.createLinearGradient(0, 110, 0, 300); st.addColorStop(0, '#b8a07a'); st.addColorStop(1, '#6f5d45');
+  for (const [x0, x1] of [[260, 880], [1000, 1220]]) {
+    c.fillStyle = st; c.fillRect(x0, 118, x1 - x0, 186);
+    c.fillStyle = '#d9c49d'; c.fillRect(x0, 112, x1 - x0, 8); c.fillRect(x0, 178, x1 - x0, 8);
+    c.fillStyle = 'rgba(78,63,110,.92)';
+    for (let x = x0 + 14; x + 56 < x1; x += 78) { c.beginPath(); c.moveTo(x, 304); c.lineTo(x, 226); c.arc(x + 28, 226, 28, Math.PI, 0); c.lineTo(x + 56, 304); c.fill(); }
+    for (let x = x0 + 18; x + 34 < x1; x += 52) { c.beginPath(); c.moveTo(x, 172); c.lineTo(x, 148); c.arc(x + 17, 148, 17, Math.PI, 0); c.lineTo(x + 34, 172); c.fill(); }
+    c.strokeStyle = '#4f7a2c'; c.lineWidth = 3; c.fillStyle = '#6ea83a';
+    for (let x = x0 + 40; x < x1; x += 150 + rnd() * 80) { c.beginPath(); c.moveTo(x, 118); let y = 118; for (let j = 0; j < 5; j++) { y += 16; c.quadraticCurveTo(x + (j % 2 ? 8 : -8), y - 8, x + (rnd() - 0.5) * 6, y); } c.stroke(); for (let j = 0; j < 5; j++) { c.beginPath(); c.arc(x + (j % 2 ? 4 : -4), 128 + j * 16, 4, 0, 7); c.fill(); } }
+  }
+  // cột đá & cờ
+  for (let i = 0; i < 9; i++) {
+    const x = 900 + i * 95 + rnd() * 30, h = 70 + rnd() * 110, broken = rnd() < 0.45;
+    const g = c.createLinearGradient(x, 0, x + 24, 0); g.addColorStop(0, '#f0dfba'); g.addColorStop(1, '#9a8462');
+    c.fillStyle = g; c.fillRect(x, 304 - h, 24, h);
+    if (!broken) { c.fillStyle = '#efdcb5'; c.fillRect(x - 6, 296 - h, 36, 10); } else { c.beginPath(); c.moveTo(x, 304 - h); c.lineTo(x + 10, 290 - h); c.lineTo(x + 24, 302 - h); c.fill(); }
+    c.strokeStyle = 'rgba(143,122,92,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 8, 304 - h + 6); c.lineTo(x + 8, 304); c.moveTo(x + 16, 304 - h + 6); c.lineTo(x + 16, 304); c.stroke();
+  }
+  for (const [x, col] of [[420, '#b5362e'], [700, '#3b5ba8'], [1120, '#a8302a'], [1290, '#2f4f96']]) {
+    c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, 240); c.lineTo(x, 306); c.stroke();
+    c.fillStyle = col; c.beginPath(); c.moveTo(x - 12, 246); c.lineTo(x + 12, 246); c.lineTo(x + 12, 280); c.lineTo(x, 272); c.lineTo(x - 12, 280); c.closePath(); c.fill();
+    c.fillStyle = '#f3d08a'; c.beginPath(); c.arc(x, 260, 4, 0, 7); c.fill();
+  }
+  // thành phố neon
+  for (let i = 0; i < 26; i++) {
+    const x = 1620 + i * 48 + rnd() * 20, w = 30 + rnd() * 40, h = 90 + rnd() * 190;
+    c.fillStyle = i % 2 ? '#10152f' : '#151b3d'; c.fillRect(x, 304 - h, w, h);
+    if (rnd() < 0.5) { c.beginPath(); c.moveTo(x, 304 - h); c.lineTo(x + w / 2, 284 - h); c.lineTo(x + w, 304 - h); c.fill(); }
+    c.strokeStyle = ['#22d3ee', '#f472b6', '#a78bfa'][i % 3]; c.lineWidth = 2; c.globalAlpha = 0.85;
+    c.beginPath(); c.moveTo(x + 6, 310 - h); c.lineTo(x + 6, 300); c.stroke();
+    if (w > 46) { c.beginPath(); c.moveTo(x + w - 8, 316 - h); c.lineTo(x + w - 8, 300); c.stroke(); }
+    c.globalAlpha = 1; c.fillStyle = 'rgba(103,232,249,.75)';
+    for (let j = 0; j < 4; j++) if (rnd() < 0.6) c.fillRect(x + 12 + rnd() * (w - 20), 304 - h + 20 + rnd() * (h - 40), 6, 3);
+  }
+  c.fillStyle = 'rgba(43,47,107,.85)'; for (let i = 0; i < 8; i++) { c.beginPath(); c.ellipse(1800 + i * 140, 60 + rnd() * 30, 80 + rnd() * 40, 18, 0, 0, 7); c.fill(); }
+  // mặt đất: cỏ + đường đá cuội (nửa đầu) → sàn kim loại neon (nửa sau)
+  const mid = DC_W / 2;
+  const gr = c.createLinearGradient(0, 300, 0, 450); gr.addColorStop(0, '#8cc152'); gr.addColorStop(1, '#3d6a28');
+  const mt = c.createLinearGradient(0, 300, 0, 450); mt.addColorStop(0, '#2d3760'); mt.addColorStop(1, '#0f142b');
+  c.fillStyle = mt; c.fillRect(0, 300, DC_W, 150);
+  c.fillStyle = gr; c.beginPath(); c.moveTo(0, 300); c.lineTo(mid, 300); c.lineTo(mid + 40, 450); c.lineTo(0, 450); c.fill();
+  for (let x = 0; x < mid + 20; x += 34) for (let row = 0; row < 4; row++) {
+    const y = DC_GROUND - 52 + row * 16, xx = x + (row % 2 ? 17 : 0); if (xx > mid + row * 6) continue;
+    c.fillStyle = ['#cdb995', '#bfab88', '#d3c09c', '#c4b18d'][(x / 34 + row) % 4 | 0]; c.beginPath(); c.roundRect(xx + 1, y, 31, 13, 5); c.fill();
+  }
+  c.fillStyle = '#5f8f36'; c.fillRect(0, DC_GROUND - 56, mid, 3);
+  for (let x = mid + 10; x < DC_W; x += 60) for (let row = 0; row < 3; row++) {
+    const y = DC_GROUND - 52 + row * 21; c.fillStyle = '#222a50'; c.fillRect(x + 1, y, 58, 19);
+    c.strokeStyle = 'rgba(34,211,238,.5)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + 6, y + 10); c.lineTo(x + 30, y + 10); c.lineTo(x + 36, y + 4); c.lineTo(x + 54, y + 4); c.stroke();
+  }
+  c.strokeStyle = '#22d3ee'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(mid + 10, DC_GROUND - 55); c.lineTo(DC_W, DC_GROUND - 55); c.stroke();
+  c.strokeStyle = '#f472b6'; c.lineWidth = 2; c.beginPath(); c.moveTo(mid + 20, DC_GROUND + 10); c.lineTo(DC_W, DC_GROUND + 10); c.stroke();
+  for (let x = mid + 80; x < DC_W; x += 120) { const g = c.createLinearGradient(0, DC_GROUND - 54, 0, DC_GROUND + 10); g.addColorStop(0, x % 240 ? 'rgba(244,114,182,.4)' : 'rgba(34,211,238,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x, DC_GROUND - 54, 18, 64); }
+  DC.bg = cv; DC.bgK = k;
+}
+function dcCrystal(c, x, y, tier, enemy, flash) {
+  const sz = 1 + tier * 0.09, col = enemy ? ['#ffe4ea', '#ff4d6d', '#8a0f2e'] : ['#f0fdff', '#5cc8ff', '#0b4fb3'];
+  const halo = c.createRadialGradient(x, y, 0, x, y, 90 * sz); halo.addColorStop(0, enemy ? 'rgba(251,113,133,.8)' : 'rgba(125,211,252,.8)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = halo; c.beginPath(); c.arc(x, y, 90 * sz, 0, 7); c.fill();
+  if (tier >= 2) { c.fillStyle = enemy ? 'rgba(251,113,133,.7)' : 'rgba(147,197,253,.75)'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * 26 * sz, y - 4); c.lineTo(x + s * 62 * sz, y - 34 * sz); c.lineTo(x + s * 44 * sz, y + 10); c.closePath(); c.fill(); } }
+  if (tier >= 3) { c.save(); c.strokeStyle = enemy ? '#fda4af' : '#c4b5fd'; c.lineWidth = 3; c.setLineDash([8, 9]); c.lineDashOffset = -performance.now() / 40; c.beginPath(); c.arc(x, y, 70 * sz, 0, 7); c.stroke(); c.restore(); }
+  const g = c.createLinearGradient(x - 30 * sz, y - 70 * sz, x + 30 * sz, y + 60 * sz); g.addColorStop(0, col[0]); g.addColorStop(0.45, col[1]); g.addColorStop(1, col[2]);
+  c.fillStyle = flash ? '#fff' : g; c.strokeStyle = col[0]; c.lineWidth = 2.5;
+  c.beginPath(); c.moveTo(x, y - 70 * sz); c.lineTo(x + 30 * sz, y - 10 * sz); c.lineTo(x + 18 * sz, y + 52 * sz); c.lineTo(x, y + 64 * sz); c.lineTo(x - 18 * sz, y + 52 * sz); c.lineTo(x - 30 * sz, y - 10 * sz); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(x, y - 70 * sz); c.lineTo(x + (enemy ? -8 : 8) * sz, y - 10 * sz); c.lineTo(x, y + 64 * sz); c.closePath(); c.fill();
+  if (tier >= 4) { c.fillStyle = '#fde047'; for (const [dx, dy] of [[0, -92], [-30, -80], [30, -80]]) { c.beginPath(); c.moveTo(x + dx * sz, y + dy * sz - 10); c.lineTo(x + dx * sz + 6, y + dy * sz + 2); c.lineTo(x + dx * sz - 6, y + dy * sz + 2); c.closePath(); c.fill(); } }
+}
+function dcDrawBase(c, side) {
+  const P = DC.s.sides[side], x = DC_BASE_X[side];
+  c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x, DC_GROUND + 2, 80, 12, 0, 0, 7); c.fill();
+  if (!side) {
+    const g = c.createLinearGradient(0, 250, 0, DC_GROUND); g.addColorStop(0, '#e6d2a8'); g.addColorStop(1, '#9a8462');
+    c.fillStyle = g; c.fillRect(x - 54, 256, 108, DC_GROUND - 256);
+    c.fillStyle = '#d9c49d'; for (let k = 0; k < 4; k++) c.fillRect(x - 58 + k * 29, 240, 22, 18);
+    c.strokeStyle = '#8f7a5c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 54, 284); c.lineTo(x + 54, 284); c.moveTo(x - 54, 314); c.lineTo(x + 54, 314); c.stroke();
+    c.fillStyle = '#3a2f4a'; c.beginPath(); c.moveTo(x - 13, DC_GROUND); c.lineTo(x - 13, DC_GROUND - 26); c.arc(x, DC_GROUND - 26, 13, Math.PI, 0); c.lineTo(x + 13, DC_GROUND); c.fill();
+    if (P.turret) { c.fillStyle = '#94a3b8'; c.fillRect(x + 44, 228, 24, 16); c.fillStyle = '#cbd5e1'; c.fillRect(x + 58, 232, 22 + P.turret * 4, 8); }
+  } else {
+    c.fillStyle = '#1b2140'; c.strokeStyle = '#f472b6'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x - 62, DC_GROUND); c.lineTo(x - 50, 280); c.lineTo(x + 50, 280); c.lineTo(x + 62, DC_GROUND); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#22d3ee'; c.beginPath(); c.moveTo(x - 46, 304); c.lineTo(x + 46, 304); c.moveTo(x - 52, 334); c.lineTo(x + 52, 334); c.stroke();
+    c.fillStyle = '#262f55'; c.strokeStyle = '#fb7185'; c.beginPath(); c.moveTo(x - 38, 280); c.lineTo(x - 30, 260); c.lineTo(x + 30, 260); c.lineTo(x + 38, 280); c.closePath(); c.fill(); c.stroke();
+    if (P.turret) { c.fillStyle = '#64748b'; c.fillRect(x - 68, 228, 24, 16); c.fillStyle = '#f9a8d4'; c.fillRect(x - 80 - P.turret * 4, 232, 22 + P.turret * 4, 8); }
+  }
+  dcCrystal(c, x, side ? 190 : 176, P.tier, !!side, P.hitFlash > 0.1);
+}
+function dcDrawVortex(c) {
+  const x = DC_W / 2, y = 150, t = performance.now() / 1000;
+  const g = c.createRadialGradient(x, y, 0, x, y, 170); g.addColorStop(0, '#000'); g.addColorStop(0.22, '#0b0620'); g.addColorStop(0.55, 'rgba(91,47,160,.7)'); g.addColorStop(1, 'rgba(42,31,85,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, 170, 0, 7); c.fill();
+  c.save(); c.translate(x, y); c.rotate(-t * 0.15); c.lineCap = 'round';
+  for (const [col, w, a] of [['rgba(139,92,246,.45)', 12, 0], ['rgba(96,165,250,.45)', 12, Math.PI], ['rgba(233,213,255,.8)', 3, 0.6], ['rgba(191,219,254,.8)', 3, Math.PI + 0.6]]) {
+    c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+    for (let k = 0; k <= 40; k++) { const r = 24 + k * 2.6, ang = a + k * 0.11; k ? c.lineTo(Math.cos(ang) * r, Math.sin(ang) * r) : c.moveTo(Math.cos(ang) * r, Math.sin(ang) * r); }
+    c.stroke();
+  }
+  c.restore();
+  c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, 22, 0, 7); c.fill();
+}
+function dcDrawUnit(c, u) {
+  const y = DC_GROUND - u.r + Math.sin(performance.now() / 160 + u.bob) * 1.5, P = DC.s.sides[u.side];
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(u.x, DC_GROUND + 1, u.r * 0.95, u.r * 0.25, 0, 0, 7); c.fill();
+  const im = dcImg(u.def.id), S = u.r * 3.2;
+  if (im.complete && im.naturalWidth) c.drawImage(im, u.x - S / 2, y - S / 2, S, S);
+  else { c.fillStyle = u.def.color; c.beginPath(); c.arc(u.x, y, u.r, 0, 7); c.fill(); }
+  if (u.flash > 0) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(u.x, y, u.r, 0, 7); c.fill(); }
+  // viền phe: xanh ta / đỏ địch
+  c.strokeStyle = u.side ? 'rgba(244,63,94,.9)' : 'rgba(56,189,248,.9)'; c.lineWidth = 2.5; c.beginPath(); c.arc(u.x, y, u.r + 2, 0, 7); c.stroke();
+  const w = u.r * 1.9, hy = y - u.r - 12;
+  c.fillStyle = '#0b1028'; c.fillRect(u.x - w / 2, hy, w, 5);
+  c.fillStyle = u.side ? '#f43f5e' : '#38bdf8'; c.fillRect(u.x - w / 2, hy, w * Math.max(0, u.hp / u.maxHp), 5);
+  c.fillStyle = P.dir > 0 ? '#bae6fd' : '#fecdd3'; c.font = '800 10px "Segoe UI",system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(u.tier, u.x - w / 2 - 6, hy + 5);
+}
+function dcRender() {
+  const cv = DC.cv, c = DC.ctx, s = DC.s; if (!cv || !s) return;
+  const vw = DC.vw, k = DC.dpr;
+  c.setTransform(k * DC.scale, 0, 0, k * DC.scale, 0, 0);
+  let sh = DC.shake || 0; DC.shake = Math.max(0, sh - 0.6);
+  const ox = sh ? (Math.random() - 0.5) * sh : 0, oy = sh ? (Math.random() - 0.5) * sh : 0;
+  c.drawImage(DC.bg, DC.cam * DC.bgK, 0, vw * DC.bgK, DC_VH * DC.bgK, 0, 0, vw, DC_VH);
+  c.save(); c.translate(-DC.cam + ox, oy);
+  if (DC.cam + vw > DC_W / 2 - 200 && DC.cam < DC_W / 2 + 200) dcDrawVortex(c);
+  for (const side of [0, 1]) if (Math.abs(DC_BASE_X[side] - (DC.cam + vw / 2)) < vw / 2 + 160) dcDrawBase(c, side);
+  for (const u of s.units) if (u.x > DC.cam - 60 && u.x < DC.cam + vw + 60) dcDrawUnit(c, u);
+  // đạn súng gác
+  for (const b of s.shots) { c.fillStyle = b.color || (b.side ? '#f9a8d4' : '#fde68a'); c.beginPath(); c.arc(b.x, b.y, b.color ? 6 : 5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(b.x - 1.5, b.y - 1.5, 2, 0, 7); c.fill(); }
+  // sao băng
+  for (const m of s.meteors) {
+    if (m.t < 0 || m.hit) continue; const p = m.t / m.dur, mx = m.x - (m.side ? -1 : 1) * 160 * (1 - p), my = -40 + (DC_GROUND - 8 + 40) * p;
+    const g = c.createLinearGradient(mx - (m.side ? -1 : 1) * 70, my - 180, mx, my); g.addColorStop(0, 'rgba(253,230,138,0)'); g.addColorStop(1, 'rgba(255,247,214,1)');
+    c.strokeStyle = g; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(mx - (m.side ? -1 : 1) * 70, my - 180); c.lineTo(mx, my); c.stroke();
+    c.fillStyle = '#fde68a'; c.beginPath(); c.arc(mx, my, 9, 0, 7); c.fill();
+  }
+  // hiệu ứng
+  for (const p of s.fx) {
+    const a = Math.max(0, p.life / p.max); c.globalAlpha = a;
+    if (p.kind === 'ring') { c.strokeStyle = p.color; c.lineWidth = p.w * a; c.beginPath(); c.arc(p.x, p.y, p.r * (1.15 - a * 0.6), 0, 7); c.stroke(); }
+    else if (p.kind === 'star') { c.fillStyle = '#fff3b0'; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 8 : 22, an = i * Math.PI / 5; c.lineTo(p.x + Math.cos(an) * r, p.y + Math.sin(an) * r); } c.fill(); }
+    else { c.fillStyle = p.color; c.fillRect(p.x, p.y, p.size, p.size); }
+  }
+  c.globalAlpha = 1; c.textAlign = 'center'; c.lineJoin = 'round';
+  for (const t of s.texts) {
+    c.globalAlpha = Math.min(1, t.life / t.max * 2); c.font = `800 ${t.size}px "Segoe UI",system-ui,sans-serif`;
+    c.lineWidth = 4; c.strokeStyle = '#140c2a'; c.strokeText(t.txt, t.x, t.y); c.fillStyle = t.color; c.fillText(t.txt, t.x, t.y);
+  }
+  c.globalAlpha = 1; c.restore();
+  // mũi tên chỉ thành ngoài màn hình
+  for (const side of [0, 1]) {
+    const bx = DC_BASE_X[side]; if (bx > DC.cam - 40 && bx < DC.cam + vw + 40) continue;
+    const right = bx > DC.cam, x = right ? vw - 64 : 64, dist = Math.round(Math.abs(bx - (DC.cam + (right ? vw : 0))) / 2.2);
+    c.fillStyle = side ? 'rgba(42,22,64,.92)' : 'rgba(27,33,80,.92)'; c.strokeStyle = side ? '#f472b6' : '#7dd3fc'; c.lineWidth = 2;
+    c.beginPath(); const dx = right ? 1 : -1; c.moveTo(x - dx * 52, 262); c.lineTo(x + dx * 28, 262); c.lineTo(x + dx * 50, 292); c.lineTo(x + dx * 28, 322); c.lineTo(x - dx * 52, 322); c.closePath(); c.fill(); c.stroke();
+    c.font = '800 12px "Segoe UI",system-ui,sans-serif'; c.fillStyle = side ? '#fda4af' : '#bae6fd'; c.textAlign = 'center';
+    c.fillText(side ? 'Thành địch' : 'Thành ta', x - dx * 8, 286); c.fillStyle = '#fff'; c.font = '800 15px "Segoe UI",system-ui,sans-serif'; c.fillText(dist + ' m', x - dx * 8, 306);
+  }
+  dcMini();
+}
+function dcMini() {
+  const m = DC.mini, c = DC.mctx, s = DC.s; if (!m) return;
+  const w = m.width, h = m.height, k = w / DC_W; c.clearRect(0, 0, w, h);
+  c.fillStyle = 'rgba(7,10,32,.85)'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#6b5a42'; c.fillRect(8, h / 2 - 2, w / 2 - 8, 4); c.fillStyle = 'rgba(34,211,238,.6)'; c.fillRect(w / 2, h / 2 - 2, w / 2 - 8, 4);
+  for (const u of s.units) { c.fillStyle = u.side ? '#f43f5e' : '#38bdf8'; c.beginPath(); c.arc(u.x * k, h / 2, u.r > 24 ? 4 : 3, 0, 7); c.fill(); }
+  c.fillStyle = '#7dd3fc'; c.fillRect(DC_BASE_X[0] * k - 4, h / 2 - 8, 8, 16); c.fillStyle = '#fb7185'; c.fillRect(DC_BASE_X[1] * k - 4, h / 2 - 8, 8, 16);
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(DC.cam * k + 1, 2, DC.vw * k - 2, h - 4);
+}
+
+// ---------- GIAO DIỆN ----------
+function dcHud() {
+  const s = DC.s, P = s.sides[0], E = s.sides[1];
+  const key = [Math.floor(P.gold), Math.floor(P.hp), Math.floor(E.hp), P.tier, E.tier, Math.floor(P.xp / 10), Math.ceil(P.meteorCd), P.turret, P.queue.map((q) => q.k + ':' + Math.floor(q.t * 10)).join(','), Math.floor(s.t), DC.running, DC.speed].join('|');
+  if (key === DC.hudKey) return; DC.hudKey = key;
+  const $q = (id) => document.getElementById(id);
+  $q('dcHpA').style.width = (100 * Math.max(0, P.hp) / P.maxHp) + '%'; $q('dcHpAt').textContent = `${Math.max(0, Math.round(P.hp)).toLocaleString('vi-VN')} / ${P.maxHp.toLocaleString('vi-VN')}`;
+  $q('dcHpE').style.width = (100 * Math.max(0, E.hp) / E.maxHp) + '%'; $q('dcHpEt').textContent = `${Math.max(0, Math.round(E.hp)).toLocaleString('vi-VN')} / ${E.maxHp.toLocaleString('vi-VN')}`;
+  $q('dcEtier').textContent = 'PHA LÊ ĐỊCH · BẬC ' + DC_TIERS[E.tier];
+  const mm = Math.floor(s.t / 60), ss = Math.floor(s.t % 60);
+  $q('dcGold').textContent = Math.floor(P.gold); $q('dcTime').textContent = `${mm}:${String(ss).padStart(2, '0')}`;
+  $q('dcTier').textContent = 'Bậc của bạn: ' + DC_TIERS[P.tier] + (s.t > DC_STORM_AT ? ' · ⚡ Bão Pha Lê' : '');
+  P.deck.forEach((cd, i) => {
+    const b = $q('dcCard' + i), lock = i > P.tier, cost = DC_COST[cd.tier];
+    b.classList.toggle('lock', lock); b.classList.toggle('poor', !lock && P.gold < cost);
+    const n = P.queue.filter((q) => q.k === i).length; b.querySelector('.qn').textContent = n ? '×' + n : ''; b.classList.toggle('full', !lock && P.queue.length >= DC_QUEUE_MAX);
+  });
+  const q0 = P.queue[0], qe = $q('dcQ');
+  qe.hidden = !P.queue.length;
+  if (P.queue.length) { $q('dcQbar').style.width = (100 * q0.t / q0.dur) + '%'; $q('dcQimgs').innerHTML = P.queue.map((q) => `<img src="${portraitUrl(DEF_BY_ID[P.deck[q.k].id], 64)}" alt="">`).join('') + `<span>${P.queue.length}/${DC_QUEUE_MAX}</span>`; }
+  $q('dcPause').textContent = DC.running ? '⏸' : '▶'; $q('dcSpd').textContent = '×' + DC.speed;
+  const nx = P.tier < 4 ? DC_EVO[P.tier + 1] : 0, prog = P.tier < 4 ? Math.min(1, P.xp / nx) : 1;
+  $q('dcEvoBar').style.width = (prog * 100) + '%'; $q('dcEvoPct').textContent = P.tier < 4 ? Math.floor(prog * 100) + '%' : 'MAX';
+  $q('dcEvoT').textContent = P.tier < 4 ? 'TIẾN HOÁ LÊN BẬC ' + DC_TIERS[P.tier + 1] : 'ĐÃ ĐẠT BẬC S';
+  $q('dcEvo').classList.toggle('ready', P.tier < 4 && prog >= 1);
+  $q('dcMet').classList.toggle('cool', P.meteorCd > 0); $q('dcMetT').textContent = P.meteorCd > 0 ? `hồi ${Math.ceil(P.meteorCd)}s` : 'sẵn sàng';
+  $q('dcTur').classList.toggle('poor', P.turret >= 3 || P.gold < DC_TURRET_COST * (P.turret + 1));
+  $q('dcTurT').textContent = P.turret >= 3 ? 'tối đa' : `💰${DC_TURRET_COST * (P.turret + 1)}`; $q('dcTurN').textContent = P.turret ? `Súng gác ${P.turret}` : 'Súng gác';
+}
+function dcBuildUi() {
+  if (!document.getElementById('dcStyle')) {
+    const st = document.createElement('style'); st.id = 'dcStyle';
+    st.textContent = `
+    #dcRoot{position:fixed;left:0;top:0;z-index:9000;background:#05081a;color:#eef2ff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+    #dcRoot button{font-family:inherit}
+    #dcRoot.rot{transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
+    #dcRoot canvas.main{position:absolute;left:0;top:0;display:block}
+    .dc-top{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:8px max(10px,env(safe-area-inset-left)) 0;pointer-events:none;align-items:start}
+    .dc-hp{background:linear-gradient(#232a66,#0b1030);border:2.5px solid #e8b44a;border-radius:12px;padding:4px 10px 6px;min-width:0}
+    .dc-hp.en{border-color:#f472b6;background:linear-gradient(#2a1640,#100820);text-align:right}
+    .dc-hp b{font:900 12px "Segoe UI",system-ui,sans-serif;color:#f3d08a;letter-spacing:.02em}.dc-hp.en b{color:#fda4af}
+    .dc-bar{position:relative;height:13px;border-radius:7px;background:#050820;border:1px solid #3b4590;margin-top:2px;overflow:hidden}
+    .dc-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#bae6fd,#38bdf8 50%,#0369a1);transition:width .2s}
+    .dc-hp.en .dc-bar{border-color:#5b2150}.dc-hp.en .dc-bar i{left:auto;right:0;background:linear-gradient(#fecdd3,#f43f5e 50%,#9f1239)}
+    .dc-bar span{position:absolute;inset:0;font:900 10px/13px "Segoe UI",system-ui,sans-serif;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
+    .dc-mid{background:linear-gradient(#232a66,#0b1030);border:2.5px solid #e8b44a;border-radius:14px;padding:3px 16px 4px;text-align:center;position:relative}
+    .dc-mid::before,.dc-mid::after{content:'';position:absolute;top:6px;width:34px;height:22px;background:linear-gradient(#fff0b8,#e8b44a 45%,#8a5a1c);clip-path:polygon(0 0,100% 40%,100% 100%,30% 70%)}
+    .dc-mid::before{left:-36px;transform:scaleX(-1)}.dc-mid::after{right:-36px}
+    .dc-mid .g{font:900 16px "Segoe UI",system-ui,sans-serif;color:#fbbf24;white-space:nowrap}.dc-mid .t{font:700 11px "Segoe UI",system-ui,sans-serif;color:#e0e7ff;white-space:nowrap}
+    .dc-mini{display:block;margin:8px auto 0;border:1.5px solid #e8b44a;border-radius:8px;pointer-events:auto;cursor:pointer;width:340px;max-width:100%;height:26px}
+    .dc-dock{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;gap:6px;align-items:stretch;padding:6px max(8px,env(safe-area-inset-left)) 8px;background:linear-gradient(#0b0f2c,#05081a);border-top:3px solid #e8b44a}
+    .dc-card{position:relative;flex:1 1 0;min-width:0;max-width:96px;border-radius:12px;border:2px solid #4b55a8;background:linear-gradient(#2b3478,#171d4a 55%,#0c1030);color:#e0e7ff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 2px 4px;font:700 10.5px "Segoe UI",system-ui,sans-serif;cursor:pointer;overflow:hidden}
+    .dc-card img{width:40px;height:40px;margin-bottom:-2px}
+    .dc-card .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .dc-card .co{font:900 11px "Segoe UI",system-ui,sans-serif;color:#fde68a;background:#3b2a0a;border:1px solid #fbbf24;border-radius:6px;padding:0 6px;line-height:13px;margin-top:1px}
+    .dc-card .tr{position:absolute;left:6px;top:3px;font:900 11px "Segoe UI",system-ui,sans-serif;color:#cbd5e1}
+    .dc-card .rent{position:absolute;right:4px;top:3px;font:700 8.5px "Segoe UI",system-ui,sans-serif;color:#a5b4fc}
+    .dc-card .qn{position:absolute;right:4px;bottom:20px;font:900 13px "Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+    .dc-card.full{filter:brightness(.7)}
+    .dc-q{position:absolute;left:10px;bottom:86px;background:#0b1030e6;border:1.5px solid #3b4590;border-radius:10px;padding:4px 8px;pointer-events:none;min-width:150px}
+    .dc-q[hidden]{display:none}
+    .dc-q b{font:700 10.5px "Segoe UI",system-ui,sans-serif;color:#9aa6cf}
+    .dc-q .qb{height:6px;border-radius:3px;background:#1e2350;margin:3px 0;overflow:hidden}.dc-q .qb i{display:block;height:100%;background:#38bdf8}
+    .dc-q .qi{display:flex;gap:3px;align-items:center}.dc-q .qi img{width:20px;height:20px}.dc-q .qi span{font:900 11px "Segoe UI",system-ui,sans-serif;color:#cbd5ff;margin-left:4px}
+    .dc-ctl{position:absolute;right:10px;top:118px;display:flex;gap:6px;pointer-events:auto}
+    .dc-ctl button{border:2px solid #4b55a8;background:#0e1433cc;color:#e0e7ff;border-radius:10px;font:900 13px "Segoe UI",system-ui,sans-serif;padding:2px 10px;cursor:pointer;min-width:38px}
+    .dc-diff{display:flex;gap:8px;margin:0 0 12px}.dc-diff button{flex:1;border:2px solid #4b55a8;background:#141a3a;color:#e0e7ff;border-radius:10px;padding:6px;font:900 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}.dc-diff button.on{border-color:#fbbf24;background:#2a1f5e;color:#fde68a}
+    .dc-pausebox{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:900 40px "Segoe UI",system-ui,sans-serif;color:#fde68a;text-shadow:0 3px 10px #000}
+    .dc-pausebox[hidden]{display:none}
+    .dc-card.poor{filter:saturate(.4) brightness(.8)}
+    .dc-card.lock{border-style:dashed;border-color:#3b4590;background:#0a0d26}.dc-card.lock img{opacity:.25;filter:grayscale(1)}.dc-card.lock .co{display:none}
+    .dc-card.lock::before{content:'🔒';position:absolute;top:14px;font-size:18px}
+    .dc-card:active:not(.lock){transform:translateY(2px)}
+    .dc-btn{position:relative;flex:0 0 auto;border-radius:12px;border:2px solid #4b55a8;background:linear-gradient(#2b3478,#0c1030);color:#e0e7ff;font:900 12px "Segoe UI",system-ui,sans-serif;cursor:pointer;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+    .dc-btn small{font:700 10px "Segoe UI",system-ui,sans-serif;color:#fbbf24}
+    .dc-evo{width:210px;border:2.5px solid #e8b44a;align-items:stretch;text-align:left}
+    .dc-evo .et{color:#fbbf24;font-size:12.5px;line-height:1.45;padding-top:2px;white-space:nowrap}
+    .dc-evo .eb{position:relative;height:13px;border-radius:7px;background:#050820;border:1px solid #5b4a1c;margin-top:4px;overflow:hidden}
+    .dc-evo .eb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#fff3b0,#fbbf24 50%,#b45309)}
+    .dc-evo .eb span{position:absolute;inset:0;text-align:center;font:900 10px/13px "Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+    .dc-evo.ready{box-shadow:0 0 0 2px #fde68a,0 0 18px #fbbf24;animation:dcPulse 1s ease-in-out infinite}
+    @keyframes dcPulse{50%{box-shadow:0 0 0 2px #fde68a,0 0 30px #fbbf24}}
+    .dc-met{border-color:#fb923c;background:linear-gradient(#7a2e0e,#2a0f06);width:88px}.dc-met small{color:#fdba74}.dc-met.cool{filter:saturate(.5) brightness(.75)}
+    .dc-tur{width:80px}.dc-tur.poor{filter:saturate(.4) brightness(.75)}
+    .dc-x{position:absolute;right:10px;top:84px;pointer-events:auto;border:2px solid #4b55a8;background:#0e1433cc;color:#e0e7ff;border-radius:10px;font:900 12px "Segoe UI",system-ui,sans-serif;padding:3px 10px;cursor:pointer}
+    .dc-x.arm{border-color:#f43f5e;color:#fecdd3}
+    .dc-follow{position:absolute;left:10px;top:84px;pointer-events:auto;border:2px solid #4b55a8;background:#0e1433cc;color:#e0e7ff;border-radius:10px;font:900 12px "Segoe UI",system-ui,sans-serif;padding:3px 10px;cursor:pointer}
+    .dc-follow[hidden]{display:none}
+    .dc-end{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,26,.72)}
+    .dc-end[hidden]{display:none}
+    .dc-endbox{background:linear-gradient(#232a66,#0b1030);border:3px solid #e8b44a;border-radius:20px;padding:16px 26px;text-align:center;min-width:300px}
+    .dc-endbox h2{margin:0;font:900 34px "Segoe UI",system-ui,sans-serif;color:#fbbf24}.dc-endbox p{margin:6px 0 12px;color:#cbd5ff}
+    .dc-endbox .row{display:flex;gap:10px;justify-content:center}
+    .dc-intro{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,26,.78)}
+    .dc-intro[hidden]{display:none}
+    .dc-intro .dc-endbox{max-width:560px;text-align:left}
+    .dc-intro ul{margin:6px 0 12px;padding-left:18px;color:#dbe2ff;font-size:14px;line-height:1.45}
+    body.dc-on #chatFab{z-index:9500;bottom:96px}
+    `;
+    document.head.appendChild(st);
+  }
+  const root = document.createElement('div'); root.id = 'dcRoot';
+  const P = DC.s.sides[0];
+  root.innerHTML = `<canvas class="main" id="dcCv"></canvas>
+    <div class="dc-top">
+      <div class="dc-hp"><b>PHA LÊ CỦA BẠN</b><div class="dc-bar"><i id="dcHpA"></i><span id="dcHpAt"></span></div></div>
+      <div><div class="dc-mid"><div class="g">💰 <span id="dcGold">0</span> · ⏱ <span id="dcTime">0:00</span></div><div class="t" id="dcTier"></div></div><canvas class="dc-mini" id="dcMini" width="360" height="26"></canvas></div>
+      <div class="dc-hp en"><b id="dcEtier">PHA LÊ ĐỊCH</b><div class="dc-bar"><i id="dcHpE"></i><span id="dcHpEt"></span></div></div>
+    </div>
+    <button class="dc-follow" id="dcFollow" hidden>🎯 Theo tiền tuyến</button>
+    <button class="dc-x" id="dcExit">✕ Thoát</button>
+    <div class="dc-ctl"><button id="dcPause" aria-label="Tạm dừng">⏸</button><button id="dcSpd" aria-label="Tốc độ">×1</button></div>
+    <div class="dc-q" id="dcQ" hidden><b>Đang ra quân</b><div class="qb"><i id="dcQbar"></i></div><div class="qi" id="dcQimgs"></div></div>
+    <div class="dc-pausebox" id="dcPaused" hidden>⏸ Tạm dừng</div>
+    <div class="dc-dock">
+      ${P.deck.map((c, i) => { const d = DEF_BY_ID[c.id]; return `<button class="dc-card" id="dcCard${i}" data-dccall="${i}" title="${escapeHtml(d.name)}"><span class="tr">${c.tier}</span>${c.rent ? '<span class="rent">mượn</span>' : ''}<img src="${portraitUrl(d, 96)}" alt=""><span class="nm">${escapeHtml(d.name)}</span><span class="co">💰${DC_COST[c.tier]}</span><span class="qn"></span></button>`; }).join('')}
+      <button class="dc-btn dc-evo" id="dcEvo"><span class="et" id="dcEvoT"></span><span class="eb"><i id="dcEvoBar"></i><span id="dcEvoPct"></span></span></button>
+      <button class="dc-btn dc-met" id="dcMet">☄ Mưa Sao Băng<small id="dcMetT"></small></button>
+      <button class="dc-btn dc-tur" id="dcTur"><span id="dcTurN">Súng gác</span><small id="dcTurT"></small></button>
+    </div>
+    <div class="dc-intro" id="dcIntro"><div class="dc-endbox"><h2>⚔ Đại Chiến Pha Lê</h2>
+      <ul><li>Bấm thẻ bên dưới để <b>gọi quả cầu</b> ra trận – bóng tự lăn sang, va chạm và tung tuyệt kỹ.</li>
+      <li>Bóng gọi ra <b>xếp hàng</b> ra trận lần lượt (tối đa 5). Bóng pháp sư, xạ thủ… <b>đứng sau bắn xa</b>.</li>
+      <li>Hạ bóng địch được <b>vàng & kinh nghiệm</b>. Đầy thanh thì <b>Tiến hoá</b> để mở bóng bậc cao hơn.</li>
+      <li><b>☄ Mưa Sao Băng</b> quét đường trước tiền tuyến · <b>Súng gác</b> bảo vệ thành.</li>
+      <li>Đường dài gấp 3 màn hình: vuốt ngang hoặc chạm bản đồ nhỏ để xem. Phá Pha Lê địch để thắng!</li></ul>
+      <div class="dc-diff">${Object.entries(DC_DIFF).map(([k, v]) => `<button data-dcdiff="${k}" class="${DC.diff === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>
+      <div class="row"><button class="btn gold" id="dcGo">⚔ Bắt đầu</button><button class="btn" id="dcBack">🏠 Về Sảnh</button></div></div></div>
+    <div class="dc-end" id="dcEnd" hidden><div class="dc-endbox"><h2 id="dcEndT"></h2><p id="dcEndP"></p><div class="row"><button class="btn gold" id="dcAgain">⚔ Đấu lại</button><button class="btn" id="dcHome">🏠 Về Sảnh</button></div></div></div>`;
+  document.body.appendChild(root);
+  DC.root = root; DC.cv = root.querySelector('#dcCv'); DC.ctx = DC.cv.getContext('2d');
+  DC.mini = root.querySelector('#dcMini'); DC.mctx = DC.mini.getContext('2d');
+  root.addEventListener('click', dcOnClick);
+  dcBindPan();
+}
+function dcOnClick(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  Sound.ensure && Sound.ensure();
+  if (b.dataset.dccall !== undefined) {
+    const i = +b.dataset.dccall, P = DC.s.sides[0], c = P.deck[i];
+    if (i > P.tier) { dcToast(`🔒 Tiến hoá lên bậc ${c.tier} để gọi bóng này`); return; }
+    if (P.queue.length >= DC_QUEUE_MAX) { dcToast('Hàng chờ đã đầy (5)'); return; }
+    if (P.gold < DC_COST[c.tier]) { dcToast('Chưa đủ vàng'); return; }
+    dcAct(0, 'call', i);
+    return;
+  }
+  if (b.id === 'dcEvo') { if (!dcAct(0, 'evolve')) dcToast(DC.s.sides[0].tier >= 4 ? 'Đã đạt bậc S' : 'Chưa đủ kinh nghiệm – hạ thêm bóng địch'); return; }
+  if (b.id === 'dcMet') { if (!dcAct(0, 'meteor')) dcToast('Mưa Sao Băng đang hồi'); else dcFollowFront(); return; }
+  if (b.id === 'dcTur') { if (!dcAct(0, 'turret')) dcToast(DC.s.sides[0].turret >= 3 ? 'Súng gác đã tối đa' : 'Chưa đủ vàng'); return; }
+  if (b.dataset.dcdiff) { DC.diff = b.dataset.dcdiff; try { localStorage.setItem('dcplDiff', DC.diff); } catch { /* bỏ qua */ } DC.root.querySelectorAll('[data-dcdiff]').forEach((x) => x.classList.toggle('on', x === b)); return; }
+  if (b.id === 'dcPause') { if (DC.s.over || !DC.root.querySelector('#dcIntro').hidden) return; DC.running = !DC.running; DC.root.querySelector('#dcPaused').hidden = DC.running; return; }
+  if (b.id === 'dcSpd') { DC.speed = DC.speed === 1 ? 2 : 1; return; }
+  if (b.id === 'dcFollow') { DC.follow = true; b.hidden = true; return; }
+  if (b.id === 'dcExit') {
+    if (DC.s.over || Date.now() < DC.exitArm) { dcClose(); return; }
+    DC.exitArm = Date.now() + 2500; b.classList.add('arm'); b.textContent = 'Bấm lần nữa để thoát';
+    setTimeout(() => { if (DC.root) { b.classList.remove('arm'); b.textContent = '✕ Thoát'; } }, 2500); return;
+  }
+  if (b.id === 'dcGo') { DC.root.querySelector('#dcIntro').hidden = true; DC.running = true; return; }
+  if (b.id === 'dcBack' || b.id === 'dcHome') { dcClose(); return; }
+  if (b.id === 'dcAgain') { dcClose(); openDaiChien(true); }
+}
+function dcToast(t) { const s = DC.s; if (!s) return; dcText(DC.cam + DC.vw / 2, 230, t, '#fde68a', 18, true); }
+function dcFollowFront() { DC.follow = true; const f = DC.root && DC.root.querySelector('#dcFollow'); if (f) f.hidden = true; }
+/** Vuốt ngang để kéo camera · chạm bản đồ nhỏ để nhảy tới. Màn hình dọc: cả khung xoay 90° nên trục ngang của game là trục dọc màn hình. */
+function dcBindPan() {
+  let drag = null;
+  const along = (e) => (DC.rot ? e.clientY : e.clientX);
+  DC.cv.addEventListener('pointerdown', (e) => { drag = { p: along(e), cam: DC.cam }; DC.cv.setPointerCapture(e.pointerId); });
+  DC.cv.addEventListener('pointermove', (e) => {
+    if (!drag) return; const d = (along(e) - drag.p) / DC.scale;
+    if (Math.abs(d) > 6) { DC.follow = false; DC.followAt = performance.now(); const f = DC.root.querySelector('#dcFollow'); if (f) f.hidden = false; }
+    DC.cam = Math.max(0, Math.min(DC_W - DC.vw, drag.cam - d));
+  });
+  const up = () => { drag = null; }; DC.cv.addEventListener('pointerup', up); DC.cv.addEventListener('pointercancel', up);
+  DC.mini.addEventListener('pointerdown', (e) => {
+    const r = DC.mini.getBoundingClientRect(), f = DC.rot ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
+    DC.cam = Math.max(0, Math.min(DC_W - DC.vw, f * DC_W - DC.vw / 2)); DC.follow = false; DC.followAt = performance.now();
+    const fb = DC.root.querySelector('#dcFollow'); if (fb) fb.hidden = false; e.stopPropagation();
+  });
+}
+function dcResize() {
+  if (!DC.root) return;
+  const W = window.innerWidth, H = window.innerHeight; DC.rot = H > W * 1.05;
+  const w = DC.rot ? H : W, h = DC.rot ? W : H;
+  DC.root.classList.toggle('rot', DC.rot); DC.root.style.width = w + 'px'; DC.root.style.height = h + 'px';
+  const ch = h - 78; DC.scale = ch / DC_VH; DC.vw = Math.max(640, Math.min(1280, Math.round(w / DC.scale)));
+  DC.dpr = Math.min(2, window.devicePixelRatio || 1);
+  DC.cv.style.width = w + 'px'; DC.cv.style.height = ch + 'px'; DC.cv.width = Math.round(w * DC.dpr); DC.cv.height = Math.round(ch * DC.dpr);
+  DC.scale = (w / DC.vw); // khớp chiều ngang, chiều dọc theo DC_VH
+  DC.cv.style.height = Math.round(DC_VH * DC.scale) + 'px'; DC.cv.height = Math.round(DC_VH * DC.scale * DC.dpr);
+  DC.cv.style.top = Math.max(0, ch - DC_VH * DC.scale) + 'px';
+  if (!DC.bg) dcBuildBg();
+  DC.cam = Math.max(0, Math.min(DC_W - DC.vw, DC.cam));
+}
+function dcLoop(now) {
+  if (!DC.on) return;
+  const dt = Math.min(0.05, (now - (DC.last || now)) / 1000); DC.last = now;
+  if (DC.running && !document.hidden) for (let n = 0; n < DC.speed; n++) dcStep(dt);
+  if (DC.follow || (!DC.follow && now - DC.followAt > 6000 && DC.running)) {
+    if (!DC.follow) { DC.follow = true; const f = DC.root.querySelector('#dcFollow'); if (f) f.hidden = true; }
+    const target = Math.max(0, Math.min(DC_W - DC.vw, dcFront(0) - DC.vw * 0.55));
+    DC.cam += (target - DC.cam) * Math.min(1, dt * 2.5);
+  }
+  dcRender(); dcHud();
+  DC.raf = requestAnimationFrame(dcLoop);
+}
+function dcRewardLeft() { try { const r = JSON.parse(localStorage.getItem('dcplDay') || '{}'), d = new Date().toISOString().slice(0, 10); return r.d === d ? Math.max(0, DC_DAY_MAX - (r.n | 0)) : DC_DAY_MAX; } catch { return DC_DAY_MAX; } }
+function dcRewardUse() { try { const d = new Date().toISOString().slice(0, 10), r = JSON.parse(localStorage.getItem('dcplDay') || '{}'); localStorage.setItem('dcplDay', JSON.stringify({ d, n: (r.d === d ? r.n | 0 : 0) + 1 })); } catch { /* bỏ qua */ } }
+function dcEnd() {
+  const s = DC.s, won = s.win === 0, left = dcRewardLeft();
+  let gold = 0;
+  if (left > 0) { gold = won ? DC_REWARD_WIN + s.sides[0].tier * 10 : DC_REWARD_LOSE; dcRewardUse(); addGold(gold); }
+  dcSnd(won ? 'win' : 'ko');
+  const box = DC.root.querySelector('#dcEnd');
+  box.querySelector('#dcEndT').textContent = won ? '🏆 CHIẾN THẮNG!' : '💔 Pha Lê đã vỡ';
+  box.querySelector('#dcEndP').textContent = `Độ khó ${DC_DIFF[DC.diff].label} · ` + (won ? 'Bạn đã phá Pha Lê địch' : 'Máy đã phá Pha Lê của bạn') + ` · ${Math.floor(s.t / 60)} phút ${Math.floor(s.t % 60)} giây · ` +
+    (gold ? `+${gold} Vàng (còn ${left - 1} lượt thưởng hôm nay)` : `hết lượt thưởng hôm nay (${DC_DAY_MAX}/ngày)`);
+  box.hidden = false;
+}
+/** Mở minigame từ Sảnh. */
+function openDaiChien(skipIntro) {
+  if (DC.on) return;
+  if (UI.view === 'arena') { toast('Đang trong trận – kết thúc trận trước.'); return; }
+  try { Sound.ensure(); } catch { /* bỏ qua */ }
+  DC.on = true; DC.speed = 1; DC.s = dcNewState(); DC.cam = 0; DC.follow = true; DC.hudKey = ''; DC.running = !!skipIntro; DC.last = 0; DC.shake = 0;
+  document.body.classList.add('dc-on');
+  dcBuildUi(); dcResize();
+  if (skipIntro) DC.root.querySelector('#dcIntro').hidden = true;
+  window.addEventListener('resize', dcResize);
+  DC.raf = requestAnimationFrame(dcLoop);
+}
+function dcClose() {
+  DC.on = false; cancelAnimationFrame(DC.raf); window.removeEventListener('resize', dcResize);
+  if (DC.root) DC.root.remove(); DC.root = null; DC.cv = null; DC.s = null;
+  document.body.classList.remove('dc-on');
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-dcpl]')) openDaiChien(); });
+window.__dc = { DC, dcAct, dcStep, openDaiChien, dcClose };
 
 window.__orbGame = { RANK, rankInfo, rankEmblem, startRanked, loadRank, openRankBoard, openRankHistory, encodeSnap, applySnap, openRestore, exportCode, parseCode, WAKE, _step: (dt) => step(dt), _beginRun: () => beginRun(), MAIL, loadMail, claimMail, openMailbox, ACC, getSb, pushNow, signOutAcc, MM, goPage, quickBot, startMatchmaking, createBattleRoom, viewPlayer, removeFriend, G, NET, Save, UI, HALL, setMode, startLocal, toggleLobbyReady, spinWheel, openWheel, addGold, onEnter, goLobby, goHall, enterLobby, openInvite, sendFriendRequest, inviteFriend, openCollection, claimQuest };
 </script>

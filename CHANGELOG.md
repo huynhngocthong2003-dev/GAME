@@ -1,5 +1,12 @@
 # Changelog
 
+## Đấu Trường – Minigame mới ⚔ Đại Chiến Pha Lê (bản đấu máy)
+- Nút "⚔ ĐẠI CHIẾN PHA LÊ" ở Sảnh. Hai Pha Lê Thành Trì đối đầu trên đường dài gấp 3 màn hình (camera vuốt ngang, bản đồ thu nhỏ, mũi tên chỉ thành ngoài màn hình).
+- Gọi quả cầu thật trong game (bậc D→S, mỗi bậc lấy bóng đã sở hữu nhiều sao nhất, chưa có thì mượn tạm), xếp hàng ra quân tối đa 5; bóng tự lăn, va chạm nảy lùi, tung tuyệt kỹ; bóng pháp sư/xạ thủ đứng sau bắn xa.
+- Hạ bóng địch được vàng & kinh nghiệm → Tiến hoá D→S (Pha Lê đổi hình, mở bóng bậc cao). Mưa Sao Băng (hồi 40s), Súng gác 3 cấp. Độ khó Dễ/Thường/Khó, tạm dừng, tốc độ ×2; Bão Pha Lê từ phút 5 để trận luôn kết thúc.
+- Điện thoại cầm dọc: tự xoay ngang. Thưởng: thắng 120+ Vàng, thua 20 Vàng, tối đa 10 lượt thưởng/ngày.
+- Mô phỏng được viết tách riêng (mọi hành động qua dcAct) để bước sau nối 1v1 người thật; nút chat hiện trong minigame khi đang ở phòng trực tuyến.
+
 ## Đấu Trường – Binh Trưởng Dây Móc: bền hơn khi đánh đông người
 - Đang móc dây kẹp tường: nhận ít hơn 50% sát thương; đang đu dây di chuyển: nhận ít hơn 15% sát thương.
 - Sát thương ép tường 32 → 28 để 1v1 không quá mạnh.
