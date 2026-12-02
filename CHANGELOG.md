@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Rùa Huyền Vũ mọc giáp mỗi 7 giây (2026-12-02)
+- Rùa Huyền Vũ: mai mọc thêm 1 tấm giáp mỗi **7 giây** (trước 10 giây); vẫn bắt đầu 2 tấm, tối đa 3.
+- Mô phỏng 1v1 với bậc D: tỉ lệ thắng trung bình ≈ 42%.
+
 ## Đấu Trường – Vòng Quay ít ra trùng hơn (2026-12-02)
 - Tỉ lệ ra từng bậc giữ nguyên (S 5% · A 10% · B 20% · C 30% · D 35%, quay 10 riêng), nhưng trong cùng bậc **bóng chưa có dễ ra gấp 3 lần** bóng đã có. Áp dụng cho cả Bảo Hiểm bậc S và lượt bảo đảm bậc A khi quay 10.
 - Quay 10: bóng vừa ra trong lượt đó coi như đã có → ít ra trùng ngay trong cùng một lần quay.
