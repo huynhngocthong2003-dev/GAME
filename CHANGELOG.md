@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Phòng Chờ: chế độ Ngẫu nhiên hiện 🎲, bấm Chọn bóng mở ngay danh sách
+- Chế độ 🎲 Ngẫu nhiên · 3 ván: mọi ô cả 2 đội hiện "🎲 Bóng ngẫu nhiên" (bóng được bốc mỗi ván).
+- Chế độ 🎯 Chọn bóng: bấm nút là mở ngay danh sách bóng của bạn; bấm ô máy để chọn bóng cho máy.
+
 ## Đấu Trường – Phòng Chờ gọn, nút Sẵn sàng / Bắt đầu luôn trong tầm mắt (2026-12-02)
 - Nút ✅ Sẵn sàng và ⚔ Bắt đầu trận (cỡ vừa) được ghim ở cuối màn hình (ngay trên thanh menu), kèm 1 dòng nhắc ngắn – không cần lướt.
 - Bớt chữ:

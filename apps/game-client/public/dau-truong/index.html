@@ -1285,6 +1285,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .startdock .startrow { gap: 8px; flex-wrap: nowrap; }
   .startdock .bigbtn { flex: 1; min-height: 0; padding: 9px 10px; font-size: 15px; border-radius: 12px; }
   .startdock #startHint { font-size: 11px; margin-top: 3px; }
+.orbrnd{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#3b3f6b,#151833);border:2px dashed #fbbf24;box-shadow:0 0 12px #fbbf2455}
 </style>
 </head>
 <body>
@@ -7402,7 +7403,8 @@ function renderSlots() {
           : `<button class="mini inv" data-act="inv">＋ Mời người chơi</button><button class="mini" data-act="bot">🤖 Thêm máy</button>${swapAllowed() ? '<button class="mini" data-act="sit">🪑 Chuyển sang ô này</button>' : ''}`;
       return `<div class="slot empty" data-i="${i}" style="${border}"><div class="plus">＋</div><div style="min-width:0"><div class="lbl">${label}</div><div class="who">Ô trống – đang chờ người chơi</div><div class="acts">${acts}</div></div></div>`;
     }
-    const d = NET.room ? null : DEF_BY_ID[s.b]; // phòng trực tuyến: bóng ngẫu nhiên khi vào trận
+    const rnd = !NET.room && lobbyPlay() === 'series'; // chế độ Bóng ngẫu nhiên: cả 2 đội đều bốc bóng ngẫu nhiên mỗi ván
+    const d = NET.room || rnd ? null : DEF_BY_ID[s.b]; // phòng trực tuyến: bóng ngẫu nhiên khi vào trận
     const human = s.kind === 'me' || s.kind === 'human';
     const pnum = human ? seats.slice(0, i + 1).filter((x) => x.kind === 'me' || x.kind === 'human').length : 0;
     const who = s.kind === 'me' ? `<b style="color:#f0abfc">Người chơi ${pnum} (Bạn)</b>` : s.kind === 'human' ? `👤 Người chơi ${pnum}: ${escapeHtml(s.name || '')}` : '🤖 Bot';
@@ -7412,8 +7414,8 @@ function renderSlots() {
       : '';
     const canRemove = s.kind === 'bot' && (!NET.room || NET.role === 'host');
     return `<button class="slot${i === UI.active ? ' active' : ''}${s.kind === 'me' ? ' mine' : ''}${!NET.room && s.kind === 'me' && !s.picked ? ' needpick' : ''}" data-i="${i}" style="${border}">
-      ${d ? orbIconHtml(d) : ''}
-      <div><div class="lbl">${label} · ${who} · <span class="badge sm ${d ? d.tier : 'D'}">${d ? d.tier : '?'}</span></div><div class="who">${NET.room ? '🎲 Bóng ngẫu nhiên cùng bậc' : s.kind === 'me' && !s.picked ? '<span class="pickcta">👆 Bấm để chọn bóng</span>' : human && !s.picked ? '— chưa chọn —' : d ? d.name : '?'}</div>${status} ${friendChip(s)}${swapBtnHtml(s, i)}${!NET.room && lobbyPlay() === 'pick' && !s.ready && (s.kind === 'me' || s.kind === 'bot') ? ' <span class="fchip">✏ Đổi</span>' : ''}</div>
+      ${d ? orbIconHtml(d) : rnd ? '<div class="orbrnd">🎲</div>' : ''}
+      <div><div class="lbl">${label} · ${who} · <span class="badge sm ${d ? d.tier : 'D'}">${d ? d.tier : '?'}</span></div><div class="who">${NET.room || rnd ? '🎲 Bóng ngẫu nhiên' : s.kind === 'me' && !s.picked ? '<span class="pickcta">👆 Bấm để chọn bóng</span>' : human && !s.picked ? '— chưa chọn —' : d ? d.name : '?'}</div>${status} ${friendChip(s)}${swapBtnHtml(s, i)}${!NET.room && lobbyPlay() === 'pick' && !s.ready && (s.kind === 'me' || s.kind === 'bot') ? ' <span class="fchip">✏ Đổi</span>' : ''}</div>
       ${canRemove ? `<span class="rm" data-rm="${i}" title="Bỏ máy – để trống chờ người chơi">✕</span>` : ''}
     </button>`;
   }).join('');
@@ -11036,7 +11038,9 @@ function loadoutPanelHtml(where) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-lplay]');
-  if (b) setLobbyPlay(b.dataset.lplay);
+  if (!b) return;
+  setLobbyPlay(b.dataset.lplay);
+  if (b.dataset.lplay === 'pick') { const me = UI.kinds.indexOf('me'); if (me >= 0) openPicker(me); } // bấm 🎯 Chọn bóng → mở ngay danh sách bóng
 });
 document.addEventListener('change', (e) => {
   const cb = e.target.closest('[data-dauto]'); if (!cb) return;
