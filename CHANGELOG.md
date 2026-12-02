@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: 👥 Chơi với bạn (1v1) + chat trong trận
+- Màn giới thiệu có "👥 Chơi với bạn": Tạo phòng (mã PL-xxx, sao chép lời mời kèm link ?pl=xxx mở thẳng phòng) hoặc nhập mã để vào phòng. Chủ phòng bên trái, bạn bên phải; mỗi người dùng bộ bóng của chính mình.
+- Chủ phòng chạy trận và gửi ảnh chụp ~6 lần/giây; người vào phòng gửi lệnh (gọi bóng, tiến hoá, sao băng, súng gác) có số thứ tự, tự mô phỏng giữa các ảnh chụp cho mượt.
+- 💬 Chat nhanh trong trận: 6 câu mẫu + ô gõ (60 ký tự), hiện bong bóng tên người gửi.
+- Đối thủ rời trận → bạn thắng; "Đấu lại" mở ván mới cùng người bạn. Khi chơi với bạn không có tạm dừng/×2. Thưởng dùng chung lượt thưởng ngày.
+
 ## Đấu Trường – Đại Chiến Pha Lê: sửa không bấm được Bắt đầu trên điện thoại cầm dọc
 - Khung giới thiệu quá cao khi game xoay ngang nên nút Bắt đầu/Về Sảnh bị đẩy ra ngoài màn hình. Khung gọn lại, cuộn được, nút đặt ngay dưới độ khó (luật chơi xuống cuối).
 
