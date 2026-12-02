@@ -8282,7 +8282,7 @@ function openWheel() {
   Sound.ensure();
   if (!Wheel.list.length) buildWheelList();
   $('wheelModal').classList.add('show');
-  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt: 1 🎫 Vé (mua bằng Vàng trong Cửa Hàng) hoặc ${STAR_PULL} ⭐ Tinh Tú · quay 10: 10 Vé hoặc ${STAR_PULL10.toLocaleString('vi-VN')} ⭐ · Bảo Hiểm: ${PITY_MAX} lượt chưa ra bậc S thì lượt kế chắc chắn S · Trùng bóng đã có → mảnh nâng sao (S 10 · A 8 · B 6 · C 5 · D 4), bóng đã 5★ → Tinh Tú: ${DUP_STARS_TXT}.</span>`;
+  $('wheelResult').innerHTML = `<span class="hint">Mỗi lượt: 1 🎫 Vé (mua bằng Vàng trong Cửa Hàng) hoặc ${STAR_PULL} ⭐ Tinh Tú · quay 10: 10 Vé hoặc ${STAR_PULL10.toLocaleString('vi-VN')} ⭐ · Bảo Hiểm: ${PITY_MAX} lượt chưa ra bậc S thì lượt kế chắc chắn S · Bóng <b>chưa có</b> dễ ra gấp 3 lần bóng đã có · Trùng bóng đã có → mảnh nâng sao (S 10 · A 8 · B 6 · C 5 · D 4), bóng đã 5★ → Tinh Tú: ${DUP_STARS_TXT}.</span>`;
   wheelButtons();
   renderGold();
   SLOT.lastInfo = '';
@@ -8305,8 +8305,18 @@ function spinWheel() {
 function rollSlot(odds = TIER_ODDS) {
   let r = Math.random(), tier = 'D';
   for (const t of ['S', 'A', 'B', 'C', 'D']) { if (r < odds[t]) { tier = t; break; } r -= odds[t]; }
+  return pickInTier(tier);
+}
+/** Trong cùng bậc: bóng chưa có được ưu tiên gấp WHEEL_NEW_W lần bóng đã có (giảm ra trùng; tỉ lệ bậc giữ nguyên). */
+const WHEEL_NEW_W = 3;
+function pickInTier(tier) {
   const cands = Wheel.list.map((x, i) => (x.tier === tier ? i : -1)).filter((i) => i >= 0);
-  return cands[Math.floor(Math.random() * cands.length)];
+  const pend = Wheel.pend || new Set();
+  const w = cands.map((i) => { const id = Wheel.list[i].d.id; return isUnlocked(id) || pend.has(id) ? 1 : WHEEL_NEW_W; });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0), pick = cands[cands.length - 1];
+  for (let k = 0; k < cands.length; k++) { if (r < w[k]) { pick = cands[k]; break; } r -= w[k]; }
+  pend.add(Wheel.list[pick].d.id);
+  return pick;
 }
 
 // ----- Máy quay "Vòng Quay Định Mệnh": 4 cuộn bậc (S/A/B/C/D) + cuộn giữa chứa quả bóng trong khung ngôi sao -----
@@ -8584,9 +8594,11 @@ function spinWheel10() {
   if (!Wheel.list.length) buildWheelList();
   if (!payPulls(SPIN10)) return;
   questProgress('spins', SPIN10);
+  Wheel.pend = new Set(); // quay 10: bóng vừa ra trong lượt này coi như đã có
   const rolls = [...Array(SPIN10)].map(() => rollPity(TIER_ODDS_X10));
+  Wheel.pend = null;
   // bảo đảm quay 10: ít nhất 1 bóng bậc A trở lên
-  if (!rolls.some((i) => ['S', 'A'].includes(Wheel.list[i].tier))) { const c = Wheel.list.map((x, k) => (x.tier === 'A' ? k : -1)).filter((k) => k >= 0); rolls[9] = c[Math.floor(Math.random() * c.length)]; }
+  if (!rolls.some((i) => ['S', 'A'].includes(Wheel.list[i].tier))) { rolls[9] = pickInTier('A'); }
   const rank = (i) => TIER_ORDER.indexOf(Wheel.list[i].tier);
   const best = rolls.reduce((a, b) => (rank(b) < rank(a) ? b : a), rolls[0]);
   spinTo(best, () => finishSpin10(rolls), 3600);
@@ -11626,7 +11638,7 @@ function rollPity(odds) {
   ecoInit();
   Save.pity++;
   let i;
-  if (Save.pity >= PITY_MAX) { const c = Wheel.list.map((x, k) => (x.tier === 'S' ? k : -1)).filter((k) => k >= 0); i = c[Math.floor(Math.random() * c.length)]; }
+  if (Save.pity >= PITY_MAX) i = pickInTier('S');
   else i = rollSlot(odds);
   if (Wheel.list[i].tier === 'S') Save.pity = 0;
   return i;

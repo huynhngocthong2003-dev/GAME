@@ -1,5 +1,13 @@
 # Changelog
 
+## Đấu Trường – Vòng Quay ít ra trùng hơn (2026-12-02)
+- Tỉ lệ ra từng bậc giữ nguyên (S 5% · A 10% · B 20% · C 30% · D 35%, quay 10 riêng), nhưng trong cùng bậc **bóng chưa có dễ ra gấp 3 lần** bóng đã có. Áp dụng cho cả Bảo Hiểm bậc S và lượt bảo đảm bậc A khi quay 10.
+- Quay 10: bóng vừa ra trong lượt đó coi như đã có → ít ra trùng ngay trong cùng một lần quay.
+- Mô phỏng tỉ lệ ra trùng (trước → sau):
+  - Đã có 25% số bóng: 26% → 10%
+  - Đã có 50%: 51% → 26%
+  - Đã có 80%: 82% → 60%
+
 ## Đấu Trường – cân bằng theo đấu vòng tròn trong bậc (2026-12-01)
 - Phượng Hoàng Bất Diệt: sức mạnh sau tái sinh ×3 → ×2,2.
 - Binh Trưởng Dây Móc: mỗi nhát móc 26 → 21 sát thương.
