@@ -12019,7 +12019,7 @@ function ushardIconHtml(size = 48) {
 function bagShardsHtml() {
   const list = Object.entries(Save.shards).filter(([id, n]) => DEF_BY_ID[id] && n > 0)
     .sort((a, b) => TIER_ORDER.indexOf(DEF_BY_ID[a[0]].tier) - TIER_ORDER.indexOf(DEF_BY_ID[b[0]].tier) || b[1] - a[1]);
-  const uni = `<div class="bagrow shard uni">${ushardIconHtml(40)}<div class="bagtx"><b>Mảnh Vạn Năng</b><div class="fst">Từ quay trùng bóng · nâng sao cho <b>bóng nào cũng được</b> (dùng sau mảnh riêng của bóng)</div></div><span class="bagn">${Save.ushard | 0}</span></div>`;
+  const uni = `<div class="bagrow shard uni">${ushardIconHtml(40)}<div class="bagtx"><b>Mảnh Vạn Năng</b><div class="fst">Từ quay trùng bóng hoặc mua bằng ⭐ Tinh Tú ở Chợ Mảnh · nâng sao cho <b>bóng nào cũng được</b> (dùng sau mảnh riêng của bóng)</div></div><span class="bagn">${Save.ushard | 0}</span></div>`;
   if (!list.length) return uni + '<div class="empty">Chưa có mảnh riêng của bóng nào. Mua ở Cửa Hàng › Chợ Mảnh (mảnh của đúng bóng đó).</div>';
   return uni + list.map(([id, n]) => {
     const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), k = starOf(id);
@@ -12155,9 +12155,21 @@ function shopCosHtml() {
       <div class="shact">${own ? (c.kind === 'emote' ? '<span class="st ok">✔ Đã có</span>' : `<button class="btn sm ${on ? 'purple' : 'primary'}" data-cosq="${c.id}">${on ? '✔ Đang dùng' : 'Trang bị'}</button>`) : priceBtn(`data-cos="${c.id}"`, c.gold, c.star)}</div></div>`;
   }).join('')}</div></div>`).join('') + '<div class="hint" style="text-align:left">Ngoại trang hiển thị cho bóng của bạn trên màn hình của bạn (vệt di chuyển, va chạm, hào quang); khung viền hiện ở ảnh đại diện; biểu cảm dùng được trong Sảnh.</div>';
 }
+const USHARD_PACKS = [{ n: 5, star: 300 }, { n: 25, star: 1500 }]; // 🌟 Mảnh Vạn Năng mua bằng Tinh Tú (60 ⭐/mảnh)
+function buyUshard(i) {
+  const pk = USHARD_PACKS[i];
+  if (!pk || !payStars(pk.star)) return;
+  ecoInit(); Save.ushard = (Save.ushard | 0) + pk.n; persist();
+  Sound.play('coin'); toast(`🌟 +${pk.n} Mảnh Vạn Năng (có ${Save.ushard}) – nâng sao cho bóng nào cũng được.`, 3500);
+  renderShop();
+}
 function shopShardHtml() {
   const ids = shardMarket(), st = shopState();
-  return `<div class="shsec"><h4>Mảnh bóng hôm nay <small>· đổi mới sau <b>${resetCountdown('daily')}</b></small></h4><div class="shgrid shards">${ids.map((id) => {
+  return `<div class="shsec"><h4>🌟 Mảnh Vạn Năng <small>· nâng sao cho bóng nào cũng được · đang có <b>${Save.ushard | 0}</b></small></h4>
+    <div class="shgrid shards">${USHARD_PACKS.map((pk, i) => `<div class="shitem shard uni">${ushardIconHtml(64)}
+      <div class="shnm">Mảnh Vạn Năng ×${pk.n}</div><div class="shsub">Dùng cho mọi bóng · ${Math.round(pk.star / pk.n)} ⭐/mảnh</div>
+      <div class="shact"><button class="btn sm starbtn" data-ushbuy="${i}">⭐ ${pk.star.toLocaleString('vi-VN')}</button></div><div class="shsub">Mua không giới hạn</div></div>`).join('')}</div></div>
+  <div class="shsec"><h4>Mảnh bóng hôm nay <small>· đổi mới sau <b>${resetCountdown('daily')}</b></small></h4><div class="shgrid shards">${ids.map((id) => {
     const d = DEF_BY_ID[id], own = Save.unlocked.includes(id), have = (Save.shards && Save.shards[id]) | 0, need = SHARD_NEED[d.tier];
     return `<div class="shitem shard" style="--ring:${TIERS[d.tier].ring}">${shardIconHtml(d, 64)}
       <div class="shnm"><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)}</div>
@@ -12243,6 +12255,8 @@ document.addEventListener('click', (e) => {
   if (r) { buyRes(r.dataset.res); return; }
   const sh = e.target.closest('[data-shard]');
   if (sh) { buyShard(sh.dataset.shard); return; }
+  const ush = e.target.closest('[data-ushbuy]');
+  if (ush) { buyUshard(+ush.dataset.ushbuy); return; }
   const ev = e.target.closest('[data-evq]');
   if (ev) { claimEvent(ev.dataset.evq); return; }
   const en = e.target.closest('[data-bstar]');

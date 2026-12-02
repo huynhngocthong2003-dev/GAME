@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – mua Mảnh Vạn Năng bằng Tinh Tú (2026-12-02)
+- Cửa Hàng › Chợ Mảnh: mục 🌟 Mảnh Vạn Năng ở đầu, gói ×5 = 300 ⭐ và ×25 = 1.500 ⭐ (60 ⭐/mảnh), mua không giới hạn.
+
 ## Đấu Trường – chat dùng được cả khi đang đấu (2026-12-02)
 - Nút 💬 chat nằm trên các màn quay bậc, chọn bóng, VS và kết quả, nên chat được suốt trận ở mọi phòng trực tuyến: phòng bạn bè, Hỗn Chiến, Xếp Hạng 1v1, Xếp Hạng Đôi (trước bị các màn này che mất).
 
