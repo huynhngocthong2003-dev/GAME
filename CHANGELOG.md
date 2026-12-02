@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: Mưa Sao Băng hồi chậm hơn
+- Hồi chiêu Mưa Sao Băng 40 → 75 giây; lần dùng đầu tiên từ giây 30 (trước: giây 12). Áp dụng cho cả người chơi và máy.
+
 ## Đấu Trường – Đại Chiến Pha Lê: màn chọn đội hình, lên bậc S kịp, bão nhẹ
 - Màn mở đầu thay bằng "⚔ Chọn đội hình": 5 ô D/C/B/A/S, bấm ô để chọn bóng đã sở hữu cho từng bậc (lưu lại cho trận sau); độ khó, Đấu máy / Chơi với bạn / Về Sảnh; luật chơi gọn trong nút ❓.
 - Tiến hoá nhanh hơn (kinh nghiệm 280/650/1.150/1.800, +4/giây) → bậc S khoảng phút 2,5.
