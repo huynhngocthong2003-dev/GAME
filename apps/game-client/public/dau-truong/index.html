@@ -13425,14 +13425,25 @@ function dcAct(side, kind, arg) {
   }
   return false;
 }
+/** Cân bằng bậc D & C: trong minigame bóng D/C chỉ có chiêu chung, nên mọi bóng cùng bậc dùng chỉ số trung bình của bậc
+ *  (máu, sát thương, tốc độ, hồi chiêu); bóng đánh xa giảm máu/sát thương theo DC_RANGED_K để bù lợi thế bắn từ xa. */
+const DC_NORM_TIERS = ['D', 'C'], DC_RANGED_K = { D: { hp: 1, atk: 1 }, C: { hp: 1, atk: 1 } };
+let DC_NORM = null;
+function dcNorm(d) {
+  if (!DC_NORM_TIERS.includes(d.tier)) return null;
+  if (!DC_NORM) { DC_NORM = {}; for (const t of DC_NORM_TIERS) { const L = ROSTER.filter((x) => x.tier === t && !SUMMON_ONLY.has(x.id)), n = L.length, av = (f) => L.reduce((a, x) => a + (+x[f] || 0), 0) / n; DC_NORM[t] = { hp: av('hp'), atk: av('atk'), spd: av('spd'), cd: 7 }; } }
+  const b = DC_NORM[d.tier], rk = dcRanged(d) ? DC_RANGED_K[d.tier] : { hp: 1, atk: 1 };
+  return { hp: b.hp * rk.hp, atk: b.atk * rk.atk, spd: b.spd, cd: b.cd };
+}
 /** Bóng ngẫu nhiên trong một bậc (máy đổi bóng mỗi lần gọi quân). */
 const dcRandBall = (t) => { const pool = ROSTER.filter((d) => d.tier === t && !SUMMON_ONLY.has(d.id)); return pool[Math.floor(Math.random() * pool.length)]; };
 /** Bóng ở đầu hàng chờ ra trận. */
 function dcSpawn(side, k) {
   const s = DC.s, P = s.sides[side], c = P.deck[k];
-  const d = DEF_BY_ID[c.id], m = DC_MUL[c.tier] * (1 + 0.08 * ((c.star || 1) - 1)), r = DC_R[c.tier], rg = dcRanged(d);
-  s.units.push({ id: s.nextId++, side, def: d, tier: c.tier, x: DC_BASE_X[side] + P.dir * 70, vx: 0, r, hp: d.hp * 0.9 * m * (rg ? 0.75 : 1), maxHp: d.hp * 0.9 * m * (rg ? 0.75 : 1),
-    atk: d.atk * 1.15 * m * (DC_ATKX[c.tier] || 1), spd: 38 + (d.spd || 230) * 0.12, hitCd: 0, skT: Math.min(12, (d.cd || 8) * 0.7), cost: DC_COST[c.tier], flash: 0, bob: Math.random() * 6, ranged: rg });
+  const d = DEF_BY_ID[c.id], nm = dcNorm(d), m = DC_MUL[c.tier] * (1 + 0.08 * ((c.star || 1) - 1)), r = DC_R[c.tier], rg = dcRanged(d);
+  const bHp = nm ? nm.hp : d.hp * (rg ? 0.75 : 1), bAtk = nm ? nm.atk : d.atk, bSpd = nm ? nm.spd : d.spd || 230, bCd = nm ? nm.cd : d.cd || 8;
+  s.units.push({ id: s.nextId++, side, def: d, tier: c.tier, x: DC_BASE_X[side] + P.dir * 70, vx: 0, r, hp: bHp * 0.9 * m, maxHp: bHp * 0.9 * m, cdBase: bCd,
+    atk: bAtk * 1.15 * m * (DC_ATKX[c.tier] || 1), spd: 38 + bSpd * 0.12, hitCd: 0, skT: Math.min(12, bCd * 0.7), cost: DC_COST[c.tier], flash: 0, bob: Math.random() * 6, ranged: rg });
   dcRing(DC_BASE_X[side] + P.dir * 70, DC_GROUND - r, r * 2, P.dir > 0 ? '#7dd3fc' : '#fb7185', 0.4, 4);
   if (side === DC.me) dcSnd('cast');
 }
@@ -13506,7 +13517,7 @@ function dcStep(dt) {
       { const busy = s.texts.filter((t) => t.max > 1.2 && t.life > 0.7 && Math.abs(t.x - u.x) < 260).length; dcText(u.x, DC_GROUND - u.r * 2 - 48 - busy * 24, '✦ ' + (u.def.ult || 'Tuyệt kỹ'), u.side === DC.me ? '#bae6fd' : '#fecdd3', 16, true); }
       dcBurst(u.x, DC_GROUND - u.r, u.def.color, 14, 240); dcSnd('cast');
     } else if (u.skT <= 0 && ((foe && fd < 150) || skBase)) {
-      u.skT = Math.max(3, (u.def.cd || 8) * 0.85);
+      u.skT = Math.max(3, (u.cdBase || u.def.cd || 8) * 0.85);
       let n = 0;
       for (const o of U) if (o.side !== u.side && o.hp > 0 && Math.abs(o.x - (u.x + dir * 60)) < 110) { dcHit(o, atk * 2.2, u, true); o.vx += dir * 260; n++; }
       if (skBase) { if (u.ranged) s.shots.push({ side: u.side, x: u.x + dir * u.r, y: DC_GROUND - u.r - 10, tgt: -1 - (1 - u.side), dmg: atk * 2.2, color: u.def.color, big: 1 }); else dcHitBase(1 - u.side, atk * 2.2); n++; }

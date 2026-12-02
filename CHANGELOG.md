@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: cân bằng bậc D & C
+- Trước: bóng D/C dùng chỉ số gốc của Đấu Trường (nơi kỹ năng riêng bù chỉ số) nên chênh lệch lớn trong minigame (D: Tân Binh 100% – Học Viên Pháp Sư 0%; C: Tia Sét Vàng 100% – Thợ Săn Sấm Sét 11%).
+- Nay mọi bóng cùng bậc D/C dùng chỉ số trung bình của bậc (máu, sát thương, tốc độ, hồi chiêu 7 giây). Đấu vòng tròn 1v1: chênh lệch máu còn lại trong ±2% ở mọi cặp.
+
 ## Đấu Trường – Đại Chiến Pha Lê: 💾 lưu đội hình
 - Màn chọn đội hình có 3 ô "Đội 1/2/3": 💾 lưu đội hình đang chọn, bấm đội đã lưu để dùng (đánh dấu ✓, lần sau mở tự nạp đội đó). 🎲 Bốc lại quay về bốc ngẫu nhiên mỗi trận.
 - Bóng trong đội đã lưu mà không còn sở hữu thì ô đó tự thay bằng bóng ngẫu nhiên cùng bậc. Đội hình lưu trên máy.
