@@ -1,7 +1,7 @@
 # Changelog
 
 ## Đấu Trường – Đại Chiến Pha Lê: chiêu riêng cho từng bóng bậc A & S
-- 43 bóng A/S mỗi bóng một chiêu riêng dựa trên tuyệt kỹ gốc: tia Kamehameha, Lãnh Địa chém, Getsuga (sóng kiếm khí), Tường Băng chặn đường, Xoáy Tinh Vân/Lỗ Đen hút địch, Hoá Thân Khổng Lồ dậm đất, Phân Thân (Tề Thiên, Hư Ảnh), Slime tách đôi, Ma Vương triệu hồi, Phượng Hoàng tái sinh 1 lần, Nhật Thực tối trời + thiên thạch, Bumerang quay về, Hồ Hoả tự đuổi, Xúc tu Kraken, Cổng dịch chuyển, Rối dây (đi lùi), Đảo trọng trường (nhấc rồi dập), Trạm hồi máu, Mèo Máy rút bảo bối ngẫu nhiên…
+- 43 bóng A/S mỗi bóng một chiêu riêng dựa trên tuyệt kỹ gốc: tia Kamehameha, Lãnh Địa chém, Getsuga (sóng kiếm khí), Tường Băng chặn đường, Xoáy Tinh Vân/Lỗ Đen hút địch, Hoá Thân Khổng Lồ (hiện hình Titan như Đấu Trường, to ×1,9) dậm đất, Phân Thân (Tề Thiên, Hư Ảnh), Slime tách đôi, Ma Vương triệu hồi, Phượng Hoàng tái sinh 1 lần, Nhật Thực tối trời + thiên thạch, Bumerang quay về, Hồ Hoả tự đuổi, Xúc tu Kraken, Cổng dịch chuyển, Rối dây (đi lùi), Đảo trọng trường (nhấc rồi dập), Trạm hồi máu, Mèo Máy rút bảo bối ngẫu nhiên…
 - Trạng thái mới trên bóng: choáng/đóng băng, chậm, bỏng, giảm sát thương, rối loạn, khổng lồ; tên chiêu hiện ✦ trên đầu bóng (không chồng nhau).
 - Chơi với bạn: ảnh chụp trận gửi kèm trạng thái & phân thân để 2 máy thấy giống nhau.
 

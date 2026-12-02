@@ -5130,8 +5130,8 @@ const TITAN_MAX = 3;
 /** Chỉ được hoá thân khi trận đã qua bấy nhiêu giây. */
 const TITAN_AFTER = 10;
 /** Dạng khổng lồ: da cơ bắp đỏ, tóc dài sẫm, mắt hổ phách phát sáng, hàm răng nhe (vẽ đè lên thân). */
-function drawTitanForm(o) {
-  const x = o.x, y = o.y, r = o.r, c = ctx;
+function drawTitanForm(o, c = ctx) {
+  const x = o.x, y = o.y, r = o.r;
   c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
   const sk = c.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
   sk.addColorStop(0, '#f3a07c'); sk.addColorStop(0.6, '#c2553a'); sk.addColorStop(1, '#6b1d12');
@@ -13901,14 +13901,15 @@ function dcDrawVortex(c) {
   c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, 22, 0, 7); c.fill();
 }
 function dcDrawUnit(c, u) {
-  const sc = (u.big || 0) > DC.s.t ? 1.55 : 1, lift = (u.lift || 0) > DC.s.t ? 46 : 0;
+  const sc = (u.big || 0) > DC.s.t ? (u.def.titan ? 1.9 : 1.55) : 1, lift = (u.lift || 0) > DC.s.t ? 46 : 0;
   const y = DC_GROUND - u.r * sc - lift + Math.sin(performance.now() / 160 + u.bob) * 1.5, P = DC.s.sides[u.side];
   if (u.ghost) c.globalAlpha = 0.55;
   c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(u.x, DC_GROUND + 1, u.r * 0.95, u.r * 0.25, 0, 0, 7); c.fill();
   const im = dcImg(u.def.id), S = u.r * 3.2 * sc;
   if (sc > 1) { const g = c.createRadialGradient(u.x, y, u.r, u.x, y, u.r * 2.4); g.addColorStop(0, 'rgba(251,146,60,.5)'); g.addColorStop(1, 'rgba(251,146,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(u.x, y, u.r * 2.4, 0, 7); c.fill(); }
   if (u.susanoo > DC.s.t) { c.save(); c.globalAlpha = 0.45; c.fillStyle = '#a855f7'; c.beginPath(); c.ellipse(u.x, y - u.r * 0.4, u.r * 1.7, u.r * 2, 0, 0, 7); c.fill(); c.restore(); }
-  if (im.complete && im.naturalWidth) c.drawImage(im, u.x - S / 2, y - S / 2, S, S);
+  if (sc > 1 && u.def.titan) { try { drawTitanForm({ x: u.x, y, r: u.r * sc }, c); } catch { c.drawImage(im, u.x - S / 2, y - S / 2, S, S); } } // Hoá Thân Khổng Lồ: hiện hình Titan như trong Đấu Trường
+  else if (im.complete && im.naturalWidth) c.drawImage(im, u.x - S / 2, y - S / 2, S, S);
   else { c.fillStyle = u.def.color; c.beginPath(); c.arc(u.x, y, u.r * sc, 0, 7); c.fill(); }
   if (u.flash > 0) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(u.x, y, u.r, 0, 7); c.fill(); }
   // viền phe: xanh ta / đỏ địch
