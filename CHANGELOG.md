@@ -1,5 +1,12 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: màn chọn đội hình, lên bậc S kịp, bão nhẹ
+- Màn mở đầu thay bằng "⚔ Chọn đội hình": 5 ô D/C/B/A/S, bấm ô để chọn bóng đã sở hữu cho từng bậc (lưu lại cho trận sau); độ khó, Đấu máy / Chơi với bạn / Về Sảnh; luật chơi gọn trong nút ❓.
+- Tiến hoá nhanh hơn (kinh nghiệm 280/650/1.150/1.800, +4/giây) → bậc S khoảng phút 2,5.
+- Bão Pha Lê từ phút 9 (trước: phút 5), rút nhẹ 3 máu/giây tăng chậm – chỉ là chốt chặn trận quá dài.
+- "Đà tiến quân": bóng càng tiến xa khỏi thành mình đánh càng mạnh (tối đa +35% sát thành địch) để trận ngã ngũ bằng giao tranh, không phải bằng bão.
+- Máu Pha Lê tăng ít theo bậc (1.100 → 1.700). Độ khó chỉnh lại: Dễ ~85% · Thường ~70% · Khó ~15–25% (mô phỏng người chơi khá).
+
 ## Đấu Trường – Đại Chiến Pha Lê: cân bằng độ khó
 - Máy chọn quân hợp lý: ưu tiên bóng bậc cao nhất, chưa đủ tiền thì để dành, chỉ gọi bóng rẻ khi bị ép; tiến hoá ngay khi đủ.
 - Độ khó = vàng/kinh nghiệm × tốc độ ra quân của máy: Dễ 0,92 × chậm 10% · Thường 1,1 × nhanh 10% · Khó 1,5 × nhanh 30%.
