@@ -14096,7 +14096,7 @@ function dcBuildUi() {
     .dc-help{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #4b55a8;background:#141a3a;color:#e0e7ff;font-size:16px;cursor:pointer}
     .dc-team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}
     .dc-slot{position:relative;border-radius:14px;border:2px solid #4b55a8;background:linear-gradient(#2b3478,#0c1030);padding:6px 4px 6px;text-align:center;cursor:pointer;color:#e0e7ff;min-width:0}
-    .dc-slot img{width:44px;height:44px;display:block;margin:0 auto}
+    .dc-slot img{width:56px;height:56px;display:block;margin:0 auto}
     .dc-slot .t{position:absolute;left:7px;top:4px;font-weight:900;font-size:13px}
     .dc-slot .n{font-weight:800;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
     .dc-slot .s{font-size:10.5px;color:#fbbf24;display:block}.dc-slot .s.r{color:#a5b4fc}
@@ -14110,17 +14110,9 @@ function dcBuildUi() {
     .dc-pc.on{border-color:#fbbf24;background:#2a1f5e}
     .dc-pc.lock{opacity:.4;cursor:default}.dc-pc.lock small{color:#9aa6cf}
     #dcRules{margin-top:10px}
-    .dc-rnd{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-    .dc-actrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dc-actrow .dc-diff{margin:0;flex:1 1 220px}.dc-actrow .row{flex:2 1 300px;margin:0}
+    .dc-rnd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
     .dc-rnd button{flex:none;border:2px solid #fbbf24;background:#2a1f5e;color:#fde68a;border-radius:10px;padding:5px 12px;font:900 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
     .dc-rnd span{font-size:12px;color:#9aa6cf}
-    .dc-enemy{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;padding:3px 10px;border-radius:12px;background:#2a1640;border:1.5px solid #f472b6}
-    .dc-enemy[hidden]{display:none}
-    .dc-enemy b{font-size:12.5px;color:#fda4af;margin-right:4px}
-    .dc-enemy span{position:relative;display:inline-block}.dc-enemy img{width:32px;height:32px;display:block}
-    .dc-enemy .q em{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#100820;border:1.5px dashed #f472b6;font-style:normal;font-size:15px}
-    .dc-enemy small{font-size:11.5px;color:#f9a8d4}
-    .dc-enemy i{position:absolute;right:-2px;bottom:-2px;font:900 10px "Segoe UI",system-ui,sans-serif;font-style:normal;background:#100820;color:#fecdd3;border-radius:5px;padding:0 3px}
     body.dc-on #chatFab{z-index:9500;bottom:96px}
     #dcRoot:has(.dc-intro:not([hidden])) .dc-chatbtn,#dcRoot:has(.dc-intro:not([hidden])) .dc-chat{display:none}
     #dcRoot input{font:16px "Segoe UI",system-ui,sans-serif;color:#eef2ff;background:#0b1030;border:1.5px solid #4b55a8;border-radius:10px;padding:7px 10px;user-select:text;-webkit-user-select:text}
@@ -14158,9 +14150,9 @@ function dcBuildUi() {
     </div>
     <div class="dc-intro" id="dcIntro"><div class="dc-endbox dc-sel"><div class="dc-selh"><h2>⚔ Chọn đội hình</h2><button class="dc-help" id="dcHelp" aria-label="Luật chơi">❓</button></div>
       <div class="dc-team" id="dcTeam"></div>
-      <div class="dc-rnd"><button id="dcShuffle" title="Mỗi trận đội hình được bốc ngẫu nhiên · vào trận rồi giữ nguyên">🎲 Bốc lại</button><div class="dc-enemy" id="dcTeamE"></div></div>
-      <div class="dc-actrow"><div class="dc-diff">${Object.entries(DC_DIFF).map(([k, v]) => `<button data-dcdiff="${k}" class="${DC.diff === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>
-      <div class="row"><button class="btn gold" id="dcGo">⚔ Đấu máy</button><button class="btn purple" id="dcFriend">👥 Chơi với bạn</button><button class="btn" id="dcBack">🏠 Sảnh</button></div></div>
+      <div class="dc-rnd"><button id="dcShuffle">🎲 Bốc lại đội hình</button><span>Mỗi trận đội hình được bốc ngẫu nhiên · vào trận rồi giữ nguyên</span></div>
+      <div class="dc-diff">${Object.entries(DC_DIFF).map(([k, v]) => `<button data-dcdiff="${k}" class="${DC.diff === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>
+      <div class="row"><button class="btn gold" id="dcGo">⚔ Đấu máy</button><button class="btn purple" id="dcFriend">👥 Chơi với bạn</button><button class="btn" id="dcBack">🏠 Về Sảnh</button></div>
       <ul id="dcRules" hidden><li>Bấm thẻ bên dưới để <b>gọi quả cầu</b> ra trận – bóng tự lăn sang, va chạm và tung tuyệt kỹ.</li>
       <li>Bóng gọi ra <b>xếp hàng</b> ra trận lần lượt (tối đa 5). Bóng pháp sư, xạ thủ… <b>đứng sau bắn xa</b>.</li>
       <li>Hạ bóng địch được <b>vàng & kinh nghiệm</b>. Đầy thanh thì <b>Tiến hoá</b> để mở bóng bậc cao hơn.</li>
@@ -14188,16 +14180,8 @@ function dcBuildUi() {
 }
 function dcTeamRender() {
   const r = DC.root; if (!r || !DC.s) return; const P = DC.s.sides[DC.me];
-  dcEnemyRender();
   r.querySelector('#dcTeam').innerHTML = P.deck.map((c, i) => { const d = DEF_BY_ID[c.id];
     return `<button class="dc-slot ${c.tier}" data-dcslot="${i}"><span class="t">${c.tier}</span><span class="ch">✎</span><img src="${portraitUrl(d, 96)}" alt=""><span class="n">${escapeHtml(d.name)}</span><span class="s ${c.rent ? 'r' : ''}">${c.rent ? 'mượn tạm' : '★'.repeat(c.star || 1)}</span></button>`; }).join('');
-}
-function dcEnemyRender() {
-  const r = DC.root, el = r && r.querySelector('#dcTeamE'); if (!el) return;
-  if (DC.net) { el.hidden = true; return; }
-  el.hidden = false;
-  // đội hình máy giữ bí mật: chỉ biết máy có 1 bóng mỗi bậc, bốc ngẫu nhiên mỗi trận
-  el.innerHTML = '<b>🤖 Đội hình máy</b>' + DC_TIERS.map((t) => `<span class="q"><em>❓</em><i>${t}</i></span>`).join('') + '<small>bí mật · bốc ngẫu nhiên mỗi trận</small>';
 }
 function dcPickOpen(i) {
   const r = DC.root, P = DC.s.sides[DC.me], c = P.deck[i], t = c.tier;
