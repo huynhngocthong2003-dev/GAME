@@ -1,5 +1,13 @@
 # Changelog
 
+## Đấu Trường – Phòng Chờ đấu máy 2 chế độ, Chơi Ngay vào Phòng Chờ, Bổ trợ 3 ô (2026-12-02)
+- **Chơi Ngay** vào Phòng Chờ trước (chọn chế độ, bổ trợ, rồi ✅ Sẵn sàng → Bắt đầu).
+- Phòng Chờ đấu máy có 2 chế độ (game nhớ lựa chọn):
+  - 🎲 **Bóng ngẫu nhiên:** loạt 3 ván, mỗi ván bốc 1 bậc và chọn 1 trong 4 bóng;
+  - 🎯 **Chọn bóng:** dòng "Bóng của bạn" kèm nút **Đổi bóng** (chuyển sang chế độ này thì bảng chọn tự mở), đấu 1 trận với máy cùng bậc.
+- **🎒 Bổ trợ cho trận** làm lại thành 3 ô đều nhau (Thẻ Bùa · Bình Hồi Sinh · Đá Đổi Hệ): biểu tượng, số lượng, công dụng, công tắc bật/tắt hoặc nút "Đổi ngay". Hiện ở Phòng Chờ đấu máy và màn chọn bóng (bản gọn).
+- Màn chọn bóng cho phép cuộn khi màn hình thấp.
+
 ## Đấu Trường – thanh 🎒 Bổ trợ ở màn chọn bóng (2026-12-02)
 - Màn chọn bóng mỗi ván đấu với máy có thanh **🎒 Bổ trợ**:
   - tick Thẻ Bùa / Bình Hồi Sinh (hiện số đang có) để dùng cho ván đó;

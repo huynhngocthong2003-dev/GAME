@@ -1228,6 +1228,45 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .dload small { color: var(--muted); }
   .togcol { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .togcol .tog { display: flex; align-items: center; gap: 8px; }
+  /* Phòng Chờ đấu máy: chọn chế độ */
+  .lplay { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+  .lplay button { display: flex; flex-direction: column; gap: 3px; padding: 10px 8px; border-radius: 12px; border: 2px solid rgba(148,163,184,.3); background: rgba(15,23,42,.6); color: #e2e8f0; text-align: center; cursor: pointer; }
+  .lplay button b { font-size: 15px; }
+  .lplay button small { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .lplay button.on { border-color: #facc15; background: linear-gradient(180deg, rgba(250,204,21,.18), rgba(15,23,42,.6)); box-shadow: 0 0 14px rgba(250,204,21,.25); }
+  /* 🎒 Bổ trợ: 3 ô đều nhau */
+  .ldpanel { margin-top: 10px; padding: 10px; border-radius: 14px; background: rgba(15,23,42,.7); border: 1px solid rgba(250,204,21,.3); }
+  .ldhead { font-weight: 900; font-size: 14px; color: #fde68a; margin-bottom: 8px; text-align: left; }
+  .ldhead small { font-weight: 600; color: var(--muted); font-size: 11px; }
+  .ldgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ldcard { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; border-radius: 12px; background: linear-gradient(180deg, rgba(30,41,59,.95), rgba(15,23,42,.95)); border: 1px solid rgba(148,163,184,.25); text-align: center; min-height: 150px; }
+  .ldcard.empty { opacity: .6; }
+  .ldic { font-size: 30px; line-height: 1; }
+  .ldnm { font-weight: 900; font-size: 13px; }
+  .ldn { font-weight: 900; color: #fde68a; font-size: 13px; }
+  .ldeff { font-size: 10.5px; color: var(--muted); line-height: 1.3; flex: 1; }
+  .ldctl { min-height: 30px; display: grid; place-items: center; width: 100%; }
+  .ldoff { font-size: 10.5px; color: #94a3b8; }
+  .ldbtn { width: 100%; }
+  .ldsw { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; }
+  .ldsw input { display: none; }
+  .ldsw span { position: relative; width: 34px; height: 18px; border-radius: 9px; background: #475569; transition: background .2s; }
+  .ldsw span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .ldsw input:checked + span { background: #22c55e; }
+  .ldsw input:checked + span::after { left: 18px; }
+  .ldsw em { font-style: normal; color: #e2e8f0; }
+  #rkDraft .ldpanel { max-width: 560px; margin: 10px auto 0; }
+  /* màn chọn bóng: ô bổ trợ gọn (ẩn mô tả), cho cuộn nếu màn thấp */
+  #rkDraft { overflow-y: auto; }
+  #rkDraft .ldcard { min-height: 0; padding: 6px 4px; gap: 2px; }
+  #rkDraft .ldeff { display: none; }
+  #rkDraft .ldic { font-size: 22px; }
+  #rkDraft .ldhead { margin-bottom: 6px; }
+  .lpick { display: flex; align-items: center; gap: 10px; margin: 4px 0; padding: 8px 10px; border-radius: 12px; background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.35); }
+  .lpick img { border-radius: 50%; flex: none; }
+  .lpick .lpnm { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; }
+  .lpick .lpnm small { color: var(--muted); font-size: 11px; }
+  .lpick .lpnm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -1279,7 +1318,7 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
       <div class="slots lobbyslots" id="slots"></div>
       <div id="tierInfo"></div>
       <div class="hint" id="netStatus" style="margin-top:8px"></div>
-      <div class="hint" style="margin-top:4px">Loạt 3 ván: mỗi ván bốc 1 bậc, ai cũng chọn 1 trong 4 bóng cùng bậc (đấu máy &amp; phòng bạn bè), chỉ cần ✅ Sẵn sàng · ô trống: ＋ Mời / 🤖 Thêm máy · ✕ bỏ máy.</div>
+      <div class="hint" style="margin-top:4px">Đấu máy: chọn 🎲 Bóng ngẫu nhiên (loạt 3 ván) hoặc 🎯 Chọn bóng (bấm ô của bạn để chọn) · Phòng bạn bè: loạt 3 ván bốc bậc · ô trống: ＋ Mời / 🤖 Thêm máy · ✕ bỏ máy.</div>
     </div>
 
     <div class="startrow">
@@ -7319,7 +7358,7 @@ function friendTierInfoHtml() {
     ${miss.length ? `<br>Bậc chưa có bóng thì ván đó dùng tạm bóng ngẫu nhiên của bậc ấy · ${miss.map((r) => `<b>${escapeHtml(r.nm)}</b>: ${r.lack.join(', ')}`).join(' · ')}` : ''}</div>`;
 }
 function renderSlots() {
-  { const ti = $('tierInfo'); if (ti) ti.innerHTML = friendTierInfoHtml(); }
+  { const ti = $('tierInfo'); if (ti) ti.innerHTML = NET.room ? friendTierInfoHtml() : lobbyModeHtml() + loadoutPanelHtml('lobby'); }
   const el = $('slots');
   const mode = NET.room && NET.lob ? NET.lob.mode : G.mode;
   const m = MODES[mode];
@@ -7664,7 +7703,7 @@ function onEnter() {
   if (why) { toast(why); return; }
   if (NET.role === 'client') return;
   if (NET.role === 'host') { hostStartMatch(); return; }
-  startPractice();
+  startLocalPlay();
 }
 
 /** Nút "Về Phòng Chờ" (sau trận / trong đấu trường). */
@@ -7902,7 +7941,7 @@ function onStart() {
   if (G.phase === 'run' && G.paused && !G.koDone) { togglePause(); return; }
   if (NET.role === 'client') return;
   if (NET.role === 'host') { hostStartMatch(); return; }
-  startPractice();
+  startLocalPlay();
 }
 
 /** Đấu lại ngay (trong đấu trường, không cần về sảnh). */
@@ -7911,7 +7950,8 @@ function onRestart() {
   if (NET.role === 'host') { hostStartMatch(true); return; }
   // đấu lại với máy: đổi sang máy khác cùng bậc, không lặp lại bóng đã gặp
   if (isRankedMatch()) { startLocal(); return; }
-  startPractice();
+  if (lobbyPlay() === 'pick') { UI.faced = UI.faced || new Set(); UI.kinds.forEach((k, i) => { if (k === 'bot') UI.faced.add(UI.slots[i]); }); rerollBots(); }
+  startLocalPlay();
 }
 
 function syncButtons() {
@@ -7975,13 +8015,13 @@ function startBlocker() {
   const minS = MODES[G.mode].minStart;
   if (minS) { if (UI.kinds.length - emp < minS) return `Hỗn Chiến cần ít nhất ${minS} người chơi hoặc máy – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`; }
   else if (emp) return `Còn ${emp} ô trống – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`;
-  if (!UI.meReady) return 'Bấm ✅ Sẵn sàng – loạt 3 ván: mỗi ván bốc 1 bậc, bạn chọn 1 trong 4 bóng.';
+  if (!UI.meReady) return lobbyPlay() === 'pick' ? 'Bấm 🎯 Đổi bóng để chọn bóng muốn đấu, rồi bấm ✅ Sẵn sàng.' : 'Bấm ✅ Sẵn sàng – loạt 3 ván: mỗi ván bốc 1 bậc, bạn chọn 1 trong 4 bóng.';
   return '';
 }
 
 function toggleLobbyReady() {
   Sound.ensure();
-  if (NET.room) UI.mePicked = true; // phòng trực tuyến: bóng ngẫu nhiên khi vào trận
+  if (NET.room || lobbyPlay() === 'series') UI.mePicked = true; // phòng trực tuyến / đấu máy bóng ngẫu nhiên: không cần chọn bóng trước
   if (!UI.mePicked) { const i = lobbySeats().findIndex((x) => x.kind === 'me'); if (i >= 0) openPicker(i); return; }
   UI.meReady = !UI.meReady;
   Sound.play(UI.meReady ? 'coin' : 'tick');
@@ -10927,6 +10967,60 @@ async function createBattleRoom(mode) {
   else toast('Đã mở Phòng Chờ (chưa kết nối máy chủ – chỉ thêm máy được).');
 }
 /** Đấu với máy: dùng quả cầu đang trang bị, lấp ô trống bằng máy, vào trận ngay. */
+// ----- PHÒNG CHỜ ĐẤU MÁY: 2 chế độ – 🎲 Bóng ngẫu nhiên (loạt 3 ván bốc bậc) · 🎯 Chọn bóng (tự chọn bóng, 1 trận) -----
+const lobbyPlay = () => { try { return localStorage.getItem('orbLobbyPlay') === 'pick' ? 'pick' : 'series'; } catch { return 'series'; } };
+function setLobbyPlay(v) {
+  try { localStorage.setItem('orbLobbyPlay', v); } catch { /* bỏ qua */ }
+  UI.meReady = false;
+  if (v === 'pick') { const me = UI.kinds.indexOf('me'); if (!isUnlocked(UI.myBall)) UI.myBall = unlockedIds()[0]; if (me >= 0) UI.slots[me] = UI.myBall; UI.mePicked = true; rerollBots(); }
+  renderSlots();
+}
+/** Bắt đầu đấu máy theo chế độ Phòng Chờ đang chọn. */
+function startLocalPlay() {
+  if (NET.room) return;
+  if (lobbyPlay() === 'pick') {
+    const me = UI.kinds.indexOf('me');
+    if (me >= 0 && !isUnlocked(UI.slots[me])) UI.slots[me] = isUnlocked(UI.myBall) ? UI.myBall : unlockedIds()[0];
+    RANK.series = null;
+    $('victory').classList.remove('show');
+    showView('arena');
+    startLocal();
+    return;
+  }
+  startPractice();
+}
+function lobbyModeHtml() {
+  const v = lobbyPlay();
+  return `<div class="lplay"><button data-lplay="series" class="${v === 'series' ? 'on' : ''}"><b>🎲 Bóng ngẫu nhiên</b><small>Loạt 3 ván · mỗi ván bốc 1 bậc, chọn 1 trong 4 bóng</small></button>
+    <button data-lplay="pick" class="${v === 'pick' ? 'on' : ''}"><b>🎯 Chọn bóng</b><small>Tự chọn bóng của bạn · đấu 1 trận với máy cùng bậc</small></button></div>
+    ${v === 'pick' ? (() => { const me = UI.kinds.indexOf('me'), d = DEF_BY_ID[UI.slots[me]] || DEF_BY_ID[UI.myBall];
+      return d ? `<div class="lpick"><img src="${portraitUrl(d, 96)}" width="44" height="44" alt=""><div class="lpnm"><small>Bóng của bạn</small><b><span class="badge sm ${d.tier}">${d.tier}</span> ${escapeHtml(d.name)}</b> <span class="cstar">${starTxt(starOf(d.id) || 1)}</span></div><button class="btn sm gold" data-lpick="1">🎯 Đổi bóng</button></div>` : ''; })() : ''}`;
+}
+/** 3 ô Bổ trợ đều nhau: Thẻ Bùa · Bình Hồi Sinh · Đá Đổi Hệ. where: 'lobby' | 'draft' | 'ranked' */
+function loadoutPanelHtml(where) {
+  ecoInit();
+  const n = (k) => Save.items[k] | 0, ranked = where === 'ranked';
+  const card = (k, short, eff, ctrl) => `<div class="ldcard ${n(k) ? '' : 'empty'}"><div class="ldic">${ITEMS[k].icon}</div><div class="ldnm">${short}</div>
+    <div class="ldn">×${n(k)}</div><div class="ldeff">${eff}</div><div class="ldctl">${ctrl}</div></div>`;
+  const tog = (k) => (ranked ? '<span class="ldoff">Không dùng ở Xếp Hạng</span>'
+    : n(k) ? `<label class="ldsw"><input type="checkbox" data-dauto="${k}" ${Save.auto[k] ? 'checked' : ''}><span></span><em>${Save.auto[k] ? 'Đang bật' : 'Đang tắt'}</em></label>` : '<span class="ldoff">Hết · mua ở Cửa Hàng</span>');
+  const swap = where === 'lobby' ? '<span class="ldoff">Dùng ở màn chọn bóng</span>'
+    : `<button class="btn sm ldbtn" id="dSwap" ${n('swap') ? '' : 'disabled'}>Đổi ngay</button>`;
+  return `<div class="ldpanel"><div class="ldhead">🎒 Bổ trợ cho trận${where === 'lobby' ? ' <small>(tự dùng khi vào trận đấu máy)</small>' : ''}</div><div class="ldgrid">
+    ${card('charm', 'Thẻ Bùa', 'Lá chắn 15% máu + tăng tốc 3 giây đầu trận', tog('charm'))}
+    ${card('revive', 'Bình Hồi Sinh', 'Bóng đầu tiên bị hạ hồi sinh với 40% máu', tog('revive'))}
+    ${card('swap', 'Đá Đổi Hệ', 'Đổi 4 lựa chọn bóng mới cùng bậc', swap)}</div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lplay]');
+  if (b) { const was = lobbyPlay(); setLobbyPlay(b.dataset.lplay); if (b.dataset.lplay === 'pick' && was !== 'pick') { const me = UI.kinds.indexOf('me'); if (me >= 0) openPicker(me); } return; }
+  if (e.target.closest('[data-lpick]')) { const me = UI.kinds.indexOf('me'); if (me >= 0) openPicker(me); }
+});
+document.addEventListener('change', (e) => {
+  const cb = e.target.closest('[data-dauto]'); if (!cb) return;
+  ecoInit(); Save.auto[cb.dataset.dauto] = cb.checked; persist();
+  const em = cb.parentElement && cb.parentElement.querySelector('em'); if (em) em.textContent = cb.checked ? 'Đang bật' : 'Đang tắt';
+});
 function quickBot(mode) {
   if (NET.room) { toast('Bạn đang ở phòng trực tuyến – rời phòng trước khi đấu với máy.'); return; }
   Sound.ensure();
@@ -10936,7 +11030,10 @@ function quickBot(mode) {
   UI.slots[me] = UI.myBall;
   UI.kinds.forEach((k, i) => { if (k === 'empty') UI.kinds[i] = 'bot'; });
   UI.quick = '';
-  startPractice();
+  rerollBots();
+  UI.mePicked = true; UI.meReady = false; // chế độ Chọn bóng: chọn sẵn bóng chính, bấm ô của bạn để đổi
+  enterLobby(); // vào Phòng Chờ trước: chọn chế độ, bổ trợ, rồi ✅ Sẵn sàng
+  toast('🏟 Phòng Chờ đấu máy – chọn chế độ rồi bấm ✅ Sẵn sàng.');
 }
 /** Bấm Sẵn sàng ở bảng chọn bóng (Chơi Ngay) → vào trận với máy cùng bậc. */
 function quickReady() {
@@ -12505,18 +12602,6 @@ const closeReveal = () => { const el = $('rkReveal'); if (el) el.classList.remov
 /** Chọn 1 trong 4 bóng cùng bậc cho ván hiện tại (hết giờ tự chọn ngẫu nhiên). */
 const DRAFT_MS = 10000;
 const DRAFT = { timer: 0, done: false };
-/** Thanh 🎒 Bổ trợ ở màn chọn bóng khi đấu với máy: bật/tắt Thẻ Bùa · Bình Hồi Sinh cho ván này + nút Đá Đổi Hệ. */
-function draftLoadoutHtml(b) {
-  ecoInit();
-  const ranked = !b.practice && RANK.cur && RANK.cur.bot;
-  if (!b.practice && !ranked) return '';
-  const n = (k) => Save.items[k] | 0;
-  const tog = (k) => `<label class="dtog ${n(k) ? '' : 'off'}"><input type="checkbox" data-dauto="${k}" ${Save.auto[k] ? 'checked' : ''} ${n(k) ? '' : 'disabled'}> ${ITEMS[k].icon} ${ITEMS[k].name} <small>(có ${n(k)})</small></label>`;
-  return `<div class="dload"><b>🎒 Bổ trợ</b>
-    ${b.practice ? tog('charm') + tog('revive') : '<span class="fst">Xếp Hạng: không dùng Thẻ Bùa / Bình Hồi Sinh</span>'}
-    <button class="btn sm" id="dSwap" ${n('swap') ? '' : 'disabled'}>${ITEMS.swap.icon} Đổi 4 lựa chọn <small>(còn ${n('swap')})</small></button>
-    ${n('charm') + n('revive') + n('swap') ? '' : '<span class="fst">Mua ở Cửa Hàng › Bổ Trợ Chiến Thuật</span>'}</div>`;
-}
 function openDraft(b, seat, onPick, leftMs = DRAFT_MS) {
   let el = $('rkDraft');
   if (!el) { el = document.createElement('div'); el.id = 'rkDraft'; document.body.appendChild(el); }
@@ -12532,7 +12617,7 @@ function openDraft(b, seat, onPick, leftMs = DRAFT_MS) {
       <div class="dst"><span>❤ ${Math.round(d.hp)}</span><span>⚔ ${d.atk}</span><span>➤ ${d.spd}</span></div></button>`; }).join('')}</div>
     <div class="dbar"><i id="dBar"></i></div>
     <div class="dhint" id="dHint">Bấm để chọn · hết giờ sẽ tự chọn ngẫu nhiên</div>
-    ${draftLoadoutHtml(b)}
+    ${b.practice ? loadoutPanelHtml('draft') : RANK.cur && RANK.cur.bot ? loadoutPanelHtml('ranked') : ''}
   </div>`;
   el.classList.add('show');
   DRAFT.done = false;
@@ -12548,7 +12633,6 @@ function openDraft(b, seat, onPick, leftMs = DRAFT_MS) {
     onPick(id);
   };
   el.querySelectorAll('.dcard').forEach((c) => (c.onclick = () => pick(c.dataset.pick)));
-  el.querySelectorAll('[data-dauto]').forEach((cb) => (cb.onchange = () => { ecoInit(); Save.auto[cb.dataset.dauto] = cb.checked; persist(); }));
   const sw = $('dSwap');
   if (sw) sw.onclick = () => {
     if (DRAFT.done) return;
