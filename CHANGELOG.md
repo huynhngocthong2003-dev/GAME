@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: thành mới, hoạt ảnh bóng, cân bằng mọi bậc
+- Thành ta: lâu đài đá 2 tháp mái nhọn (màu mái theo bậc), cờ bay, cổng song sắt, đuốc lập loè, vòng phù văn (bậc A+), mái vàng (bậc S), súng gác trên tháp. Thành địch: pháo đài công nghệ bệ lục giác, 2 trụ năng lượng có vòng sáng, lò phản ứng, khiên năng lượng, đèn ăng-ten, bảng hologram. Hư hại: nứt dưới 50% máu, khói dưới 25%.
+- Bóng to hơn ~15%, nảy khi lăn, bẹp khi va chạm, chớp trắng khi trúng đòn, vỡ mảnh + chớp sáng khi bị hạ. Tiền cảnh khu neon: thùng hàng kim loại có thanh chéo/đinh tán, ống dẫn có vòng đèn phát sáng.
+- Cân bằng trong từng bậc: D/C/B dùng chỉ số trung bình của bậc (đấu vòng tròn chênh lệch máu còn ±2%). A/S: chỉ số gốc & hồi chiêu theo bậc, hệ số chiêu riêng chỉnh theo cả đấu tay đôi lẫn đánh đông (bóng đánh lan yếu tay đôi nhưng mạnh khi đông). Hoá Thân Khổng Lồ giảm (×1,25 sát thương, 4 giây, hồi 10%), Phượng Hoàng tái sinh 30%.
+
 ## Đấu Trường – Đại Chiến Pha Lê: tiến hoá đều 2 bên, giữ đúng đội hình đã chọn
 - Sửa lỗi chơi với bạn: hệ số độ khó (chỉ dành cho máy) bị áp nhầm cho người vào phòng → vàng & kinh nghiệm 2 bên lệch. Nay khi chơi với bạn 2 bên luôn bằng nhau.
 - Đấu máy: kinh nghiệm 2 bên luôn như nhau (tiến hoá đều); độ khó chỉ ảnh hưởng vàng & tốc độ ra quân của máy. Mô phỏng: Dễ ~83% · Thường ~44% · Khó ~17%.
