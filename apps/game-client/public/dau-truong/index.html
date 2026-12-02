@@ -13338,6 +13338,9 @@ const DC_GROUND = 366;                              // mặt đường (bóng l�
 const DC_BASE_X = [120, DC_W - 120];                // vị trí 2 thành
 const DC_TIERS = ['D', 'C', 'B', 'A', 'S'];
 const DC_COST = { D: 40, C: 80, B: 150, A: 260, S: 420 };
+/** Bóng S mạnh (đo đấu tay đôi) tốn thêm vàng khi gọi. */
+const DC_COST_X = { titanshifter: 480, gojo: 460, rosesword: 460, karma: 460, aquaslime: 450, wukong: 450, darkblade: 440, parasite: 440, phoenix: 440, ninefox: 440 };
+const dcCostOf = (c) => (c.tier === 'S' && DC_COST_X[c.id]) || DC_COST[c.tier];
 const DC_CALL_CD = { D: 1.6, C: 2.4, B: 3.4, A: 4.8, S: 6.5 };
 const DC_MUL = { D: 1, C: 1.3, B: 1.7, A: 2.2, S: 2.9 };   // hệ số máu/sát thương theo bậc
 const DC_R = { D: 23, C: 25, B: 28, A: 31, S: 35 };
@@ -13390,7 +13393,7 @@ function dcAct(side, kind, arg) {
   const P = s.sides[side];
   if (kind === 'call') {
     const c = P.deck[arg]; if (!c || arg > P.tier) return false;
-    const cost = DC_COST[c.tier]; if (P.gold < cost || P.queue.length >= DC_QUEUE_MAX) return false;
+    const cost = dcCostOf(c); if (P.gold < cost || P.queue.length >= DC_QUEUE_MAX) return false;
     P.gold -= cost; P.queue.push({ k: arg, t: 0, dur: DC_CALL_CD[c.tier] * (side === 1 && !DC.net ? DC_DIFF[DC.diff].sp : 1) }); // độ khó: máy ra quân nhanh/chậm hơn
     if (side === DC.me) dcSnd('coin');
     return true;
@@ -13444,7 +13447,7 @@ function dcSpawn(side, k) {
   const d = DEF_BY_ID[c.id], nm = dcNorm(d), m = DC_MUL[c.tier] * (1 + 0.08 * ((c.star || 1) - 1)), r = DC_R[c.tier], rg = dcRanged(d);
   const bHp = nm ? nm.hp : d.hp * (rg ? 0.75 : 1), bAtk = nm ? nm.atk : d.atk, bSpd = nm ? nm.spd : d.spd || 230, bCd = nm ? nm.cd : d.cd || 8;
   s.units.push({ id: s.nextId++, side, def: d, tier: c.tier, x: DC_BASE_X[side] + P.dir * 70, vx: 0, r, hp: bHp * 0.9 * m, maxHp: bHp * 0.9 * m, cdBase: bCd,
-    atk: bAtk * 1.15 * m * (DC_ATKX[c.tier] || 1), spd: 38 + bSpd * 0.12, hitCd: 0, skT: Math.min(12, bCd * 0.7), cost: DC_COST[c.tier], flash: 0, bob: Math.random() * 6, ranged: rg });
+    atk: bAtk * 1.15 * m * (DC_ATKX[c.tier] || 1), spd: 38 + bSpd * 0.12, hitCd: 0, skT: Math.min(12, bCd * 0.7), cost: dcCostOf(c), flash: 0, bob: Math.random() * 6, ranged: rg });
   dcRing(DC_BASE_X[side] + P.dir * 70, DC_GROUND - r, r * 2, P.dir > 0 ? '#7dd3fc' : '#fb7185', 0.4, 4);
   if (side === DC.me) dcSnd('cast');
 }
@@ -13796,7 +13799,7 @@ function dcAi(dt) {
   // ưu tiên bóng bậc cao nhất đã mở; chưa đủ tiền thì để dành – chỉ gọi bóng rẻ khi bị ép
   const pressure = foes.some((u) => u.x > DC_W - 900) || mine.length + P.queue.length < foes.length;
   for (let k = P.tier; k >= 0; k--) {
-    if (P.gold >= DC_COST[DC_TIERS[k]]) { dcAct(1, 'call', k); return; }
+    if (P.gold >= dcCostOf(P.deck[k])) { dcAct(1, 'call', k); return; }
     if (!pressure && k >= P.tier - 1) return; // để dành gọi bóng mạnh
   }
 }
@@ -14180,7 +14183,7 @@ function dcHud() {
   $q('dcGold').textContent = Math.floor(P.gold); $q('dcTime').textContent = `${mm}:${String(ss).padStart(2, '0')}`;
   $q('dcTier').textContent = 'Bậc của bạn: ' + DC_TIERS[P.tier] + (s.t > DC_STORM_AT ? ' · ⚡ Bão Pha Lê' : '');
   P.deck.forEach((cd, i) => {
-    const b = $q('dcCard' + i), lock = i > P.tier, cost = DC_COST[cd.tier];
+    const b = $q('dcCard' + i), lock = i > P.tier, cost = dcCostOf(cd); { const co = b.querySelector('.co'); if (co && co.dataset.v !== String(cost)) { co.dataset.v = cost; co.textContent = '💰' + cost; } }
     b.classList.toggle('lock', lock); b.classList.toggle('poor', !lock && P.gold < cost);
     const n = P.queue.filter((q) => q.k === i).length; b.querySelector('.qn').textContent = n ? '×' + n : ''; b.classList.toggle('full', !lock && P.queue.length >= DC_QUEUE_MAX);
   });
@@ -14332,7 +14335,7 @@ function dcBuildUi() {
     <div class="dc-q" id="dcQ" hidden><b>Đang ra quân</b><div class="qb"><i id="dcQbar"></i></div><div class="qi" id="dcQimgs"></div></div>
     <div class="dc-pausebox" id="dcPaused" hidden>⏸ Tạm dừng</div>
     <div class="dc-dock">
-      ${P.deck.map((c, i) => { const d = DEF_BY_ID[c.id]; return `<button class="dc-card" id="dcCard${i}" data-dccall="${i}" title="${escapeHtml(d.name)}"><span class="tr">${c.tier}</span>${c.rent ? '<span class="rent">mượn</span>' : ''}<img src="${portraitUrl(d, 96)}" alt=""><span class="nm">${escapeHtml(d.name)}</span><span class="co">💰${DC_COST[c.tier]}</span><span class="qn"></span></button>`; }).join('')}
+      ${P.deck.map((c, i) => { const d = DEF_BY_ID[c.id]; return `<button class="dc-card" id="dcCard${i}" data-dccall="${i}" title="${escapeHtml(d.name)}"><span class="tr">${c.tier}</span>${c.rent ? '<span class="rent">mượn</span>' : ''}<img src="${portraitUrl(d, 96)}" alt=""><span class="nm">${escapeHtml(d.name)}</span><span class="co">💰${dcCostOf(c)}</span><span class="qn"></span></button>`; }).join('')}
       <button class="dc-btn dc-evo" id="dcEvo"><span class="et" id="dcEvoT"></span><span class="eb"><i id="dcEvoBar"></i><span id="dcEvoPct"></span></span></button>
       <button class="dc-btn dc-met" id="dcMet">☄ Mưa Sao Băng<small id="dcMetT"></small></button>
       <button class="dc-btn dc-tur" id="dcTur"><span id="dcTurN">Súng gác</span><small id="dcTurT"></small></button>
@@ -14403,7 +14406,7 @@ function dcOnClick(e) {
     const i = +b.dataset.dccall, P = DC.s.sides[DC.me], c = P.deck[i];
     if (i > P.tier) { dcToast(`🔒 Tiến hoá lên bậc ${c.tier} để gọi bóng này`); return; }
     if (P.queue.length >= DC_QUEUE_MAX) { dcToast('Hàng chờ đã đầy (5)'); return; }
-    if (P.gold < DC_COST[c.tier]) { dcToast('Chưa đủ vàng'); return; }
+    if (P.gold < dcCostOf(c)) { dcToast('Chưa đủ vàng'); return; }
     dcDo('call', i);
     return;
   }

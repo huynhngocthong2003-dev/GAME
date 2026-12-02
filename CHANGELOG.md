@@ -1,5 +1,8 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: bóng S mạnh tốn thêm vàng
+- Giá gọi bóng S (mặc định 420): Hoá Thân Khổng Lồ 480 · Lục Nhãn, Nữ Kiếm Hồng Quang, Nghịch Đảo Nhân Quả 460 · Ma Vương Slime, Tề Thiên 450 · Kiếm Sĩ Hắc Ảnh, Ký Sinh Trùng, Phượng Hoàng, Cửu Vĩ Hồ 440 (theo tỉ lệ thắng tay đôi). Áp dụng cả máy & chơi với bạn; giá hiện đúng trên thẻ.
+
 ## Đấu Trường – Đại Chiến Pha Lê: thành mới, hoạt ảnh bóng, cân bằng mọi bậc
 - Thành ta: lâu đài đá 2 tháp mái nhọn (màu mái theo bậc), cờ bay, cổng song sắt, đuốc lập loè, vòng phù văn (bậc A+), mái vàng (bậc S), súng gác trên tháp. Thành địch: pháo đài công nghệ bệ lục giác, 2 trụ năng lượng có vòng sáng, lò phản ứng, khiên năng lượng, đèn ăng-ten, bảng hologram. Hư hại: nứt dưới 50% máu, khói dưới 25%.
 - Bóng to hơn ~15%, nảy khi lăn, bẹp khi va chạm, chớp trắng khi trúng đòn, vỡ mảnh + chớp sáng khi bị hạ. Tiền cảnh khu neon: thùng hàng kim loại có thanh chéo/đinh tán, ống dẫn có vòng đèn phát sáng.
