@@ -1267,6 +1267,19 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
   .lpick .lpnm { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; }
   .lpick .lpnm small { color: var(--muted); font-size: 11px; }
   .lpick .lpnm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Phòng Chờ gọn: thanh nút Sẵn sàng / Bắt đầu ghim cuối màn hình (trên thanh menu) */
+  .startdock { position: sticky; bottom: calc(var(--navH, 78px) + 6px); z-index: 15; margin: 8px -4px; padding: 8px 8px 4px; border-radius: 16px;
+    background: rgba(8,12,28,.92); backdrop-filter: blur(6px); border: 1px solid rgba(250,204,21,.35); box-shadow: 0 -6px 20px rgba(0,0,0,.45); }
+  .startdock .startrow { margin: 0; }
+  .startdock #startHint { margin: 4px 0 0; font-size: 12px; min-height: 0; }
+  .startdock #startHint:empty { display: none; }
+  #view-lobby, .lobbyview { padding-bottom: 8px; }
+  /* phòng chờ đấu máy: chế độ & bổ trợ gọn */
+  .lplay button small { display: none; }
+  #tierInfo .ldeff, #tierInfo .ldhead small { display: none; }
+  #tierInfo .ldcard { min-height: 0; padding: 6px 4px; gap: 2px; }
+  #tierInfo .ldic { font-size: 22px; }
+  body.nav-on.in-lobby #toast { bottom: calc(92px + 128px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -1318,14 +1331,15 @@ svg.gi { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 2p
       <div class="slots lobbyslots" id="slots"></div>
       <div id="tierInfo"></div>
       <div class="hint" id="netStatus" style="margin-top:8px"></div>
-      <div class="hint" style="margin-top:4px">Đấu máy: chọn 🎲 Bóng ngẫu nhiên (loạt 3 ván) hoặc 🎯 Chọn bóng (bấm ô của bạn để chọn) · Phòng bạn bè: loạt 3 ván bốc bậc · ô trống: ＋ Mời / 🤖 Thêm máy · ✕ bỏ máy.</div>
     </div>
 
-    <div class="startrow">
-      <button class="btn bigbtn readybtn" id="btnLobbyReady">✅ Sẵn sàng</button>
-      <button class="btn primary bigbtn grow" id="btnEnter">⚔ Bắt đầu trận</button>
+    <div class="startdock">
+      <div class="startrow">
+        <button class="btn bigbtn readybtn" id="btnLobbyReady">✅ Sẵn sàng</button>
+        <button class="btn primary bigbtn grow" id="btnEnter">⚔ Bắt đầu trận</button>
+      </div>
+      <div class="hint" id="startHint"></div>
     </div>
-    <div class="hint" id="startHint"></div>
     <div class="box">
       <h3>Chế độ & Bối cảnh</h3>
       <div class="row" style="margin-bottom:8px">
@@ -7387,15 +7401,14 @@ function renderSlots() {
     const human = s.kind === 'me' || s.kind === 'human';
     const pnum = human ? seats.slice(0, i + 1).filter((x) => x.kind === 'me' || x.kind === 'human').length : 0;
     const who = s.kind === 'me' ? `<b style="color:#f0abfc">Người chơi ${pnum} (Bạn)</b>` : s.kind === 'human' ? `👤 Người chơi ${pnum}: ${escapeHtml(s.name || '')}` : '🤖 Bot';
-    const status = !human ? '<span class="st bot">🤖 Bot · luôn sẵn sàng</span>'
-      : s.ready ? '<span class="st ok">✅ Đã sẵn sàng</span>'
+    const status = !human ? (NET.room ? '<span class="st bot">🤖 Bot · luôn sẵn sàng</span>' : '')
+      : s.ready ? '<span class="st ok">✅ Sẵn sàng</span>'
       : NET.room ? '<span class="st wait">⏳ Chưa sẵn sàng</span>'
-      : s.picked ? `<span class="st pick">✔ Đã chọn ${d ? d.name : ''}</span>`
-      : '<span class="st wait">⏳ Đang chọn bóng</span>';
+      : '';
     const canRemove = s.kind === 'bot' && (!NET.room || NET.role === 'host');
     return `<button class="slot${i === UI.active ? ' active' : ''}${s.kind === 'me' ? ' mine' : ''}${!NET.room && s.kind === 'me' && !s.picked ? ' needpick' : ''}" data-i="${i}" style="${border}">
       ${d ? orbIconHtml(d) : ''}
-      <div><div class="lbl">${label} · ${who} · <span class="badge sm ${d ? d.tier : 'D'}">${d ? d.tier : '?'}</span></div><div class="who">${NET.room ? '🎲 Bóng ngẫu nhiên cùng bậc' : s.kind === 'me' && !s.picked ? '<span class="pickcta">👆 Bấm để chọn bóng</span>' : human && !s.picked ? '— chưa chọn —' : d ? d.name : '?'}</div>${status} ${friendChip(s)}${swapBtnHtml(s, i)}${!NET.room && s.kind === 'me' && s.picked && !s.ready ? ' <span class="fchip">✏ Đổi bóng</span>' : ''}</div>
+      <div><div class="lbl">${label} · ${who} · <span class="badge sm ${d ? d.tier : 'D'}">${d ? d.tier : '?'}</span></div><div class="who">${NET.room ? '🎲 Bóng ngẫu nhiên cùng bậc' : s.kind === 'me' && !s.picked ? '<span class="pickcta">👆 Bấm để chọn bóng</span>' : human && !s.picked ? '— chưa chọn —' : d ? d.name : '?'}</div>${status} ${friendChip(s)}${swapBtnHtml(s, i)}${!NET.room && lobbyPlay() === 'pick' && !s.ready && (s.kind === 'me' || s.kind === 'bot') ? ' <span class="fchip">✏ Đổi</span>' : ''}</div>
       ${canRemove ? `<span class="rm" data-rm="${i}" title="Bỏ máy – để trống chờ người chơi">✕</span>` : ''}
     </button>`;
   }).join('');
@@ -7691,6 +7704,7 @@ function showView(v) {
   $('arenaView').hidden = v !== 'arena';
   $('bottomNav').hidden = v === 'arena';
   document.body.classList.toggle('nav-on', v !== 'arena');
+  document.body.classList.toggle('in-lobby', v === 'lobby'); // Phòng Chờ: thông báo nổi đẩy lên trên thanh nút Sẵn sàng/Bắt đầu
   if (v === 'hall') renderPage(); else { renderAppbar(); syncNav(); }
   if (v === 'arena') requestAnimationFrame(resize);
   window.scrollTo(0, 0);
@@ -7996,7 +8010,7 @@ function syncLobbyButtons() {
   if (ranked) { en.disabled = true; en.textContent = '🏆 Tự vào trận khi cả hai sẵn sàng'; }
   const emptyN = lobbySeats().filter((x) => x.kind === 'empty').length;
   const skip = emptyN && MODES[NET.room && NET.lob ? NET.lob.mode : G.mode].minStart ? ` (${emptyN} ô trống sẽ bỏ qua – trận ${lobbySeats().length - emptyN} người)` : '';
-  $('startHint').textContent = why || (NET.role === 'client' ? '' : 'Tất cả đã sẵn sàng – bấm Bắt đầu trận!' + skip);
+  $('startHint').textContent = why || (NET.role === 'client' ? '' : '👉 Bấm ⚔ Bắt đầu trận!' + skip);
 }
 
 /** Lý do chưa thể bắt đầu (rỗng = được bắt đầu). */
@@ -8020,7 +8034,7 @@ function startBlocker() {
   const minS = MODES[G.mode].minStart;
   if (minS) { if (UI.kinds.length - emp < minS) return `Hỗn Chiến cần ít nhất ${minS} người chơi hoặc máy – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`; }
   else if (emp) return `Còn ${emp} ô trống – bấm ＋ Mời người chơi hoặc 🤖 Thêm máy.`;
-  if (!UI.meReady) return lobbyPlay() === 'pick' ? 'Bấm vào ô bóng của bạn (hoặc ô máy) để đổi bóng, rồi bấm ✅ Sẵn sàng.' : 'Bấm ✅ Sẵn sàng – loạt 3 ván: mỗi ván bốc 1 bậc, bạn chọn 1 trong 4 bóng.';
+  if (!UI.meReady) return lobbyPlay() === 'pick' ? 'Bấm ô bóng để đổi · rồi ✅ Sẵn sàng' : 'Bấm ✅ Sẵn sàng';
   return '';
 }
 
@@ -10996,7 +11010,7 @@ function startLocalPlay() {
 }
 function lobbyModeHtml() {
   const v = lobbyPlay();
-  return `<div class="lplay"><button data-lplay="series" class="${v === 'series' ? 'on' : ''}"><b>🎲 Bóng ngẫu nhiên</b><small>Loạt 3 ván · mỗi ván bốc 1 bậc, chọn 1 trong 4 bóng</small></button>
+  return `<div class="lplay"><button data-lplay="series" class="${v === 'series' ? 'on' : ''}"><b>🎲 Ngẫu nhiên · 3 ván</b><small>Loạt 3 ván · mỗi ván bốc 1 bậc, chọn 1 trong 4 bóng</small></button>
     <button data-lplay="pick" class="${v === 'pick' ? 'on' : ''}"><b>🎯 Chọn bóng</b><small>Bấm ô của bạn / ô máy để chọn bóng · đấu 1 trận</small></button></div>
 `;
 }
@@ -11017,7 +11031,7 @@ function loadoutPanelHtml(where) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-lplay]');
-  if (b) { setLobbyPlay(b.dataset.lplay); if (b.dataset.lplay === 'pick') toast('🎯 Bấm vào ô bóng của bạn hoặc ô máy để chọn bóng.'); }
+  if (b) setLobbyPlay(b.dataset.lplay);
 });
 document.addEventListener('change', (e) => {
   const cb = e.target.closest('[data-dauto]'); if (!cb) return;
@@ -11037,7 +11051,6 @@ function quickBot(mode) {
   rerollBots();
   UI.mePicked = true; UI.meReady = false; // chế độ Chọn bóng: chọn sẵn bóng chính, bấm ô của bạn để đổi
   enterLobby(); // vào Phòng Chờ trước: chọn chế độ, bổ trợ, rồi ✅ Sẵn sàng
-  toast('🏟 Phòng Chờ đấu máy – chọn chế độ rồi bấm ✅ Sẵn sàng.');
 }
 /** Bấm Sẵn sàng ở bảng chọn bóng (Chơi Ngay) → vào trận với máy cùng bậc. */
 function quickReady() {

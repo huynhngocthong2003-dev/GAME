@@ -1,5 +1,15 @@
 # Changelog
 
+## Đấu Trường – Phòng Chờ gọn, nút Sẵn sàng / Bắt đầu luôn trong tầm mắt (2026-12-02)
+- Nút ✅ Sẵn sàng và ⚔ Bắt đầu trận được ghim ở cuối màn hình (ngay trên thanh menu), kèm 1 dòng nhắc ngắn – không cần lướt.
+- Bớt chữ:
+  - bỏ đoạn hướng dẫn dài;
+  - nút chế độ chỉ còn "🎲 Ngẫu nhiên · 3 ván" / "🎯 Chọn bóng";
+  - ô Bổ trợ ở Phòng Chờ gọn (ẩn mô tả);
+  - ô máy bỏ "luôn sẵn sàng", ô của bạn bỏ dòng "Đã chọn …";
+  - bỏ thông báo thừa khi vào Phòng Chờ.
+- Thông báo nổi trong Phòng Chờ hiện phía trên thanh nút, không che nút.
+
 ## Đấu Trường – chọn bóng bằng cách bấm ô (2026-12-02)
 - Phòng Chờ đấu máy, chế độ 🎯 Chọn bóng: bỏ dòng "Bóng của bạn / Đổi bóng". Giờ bấm vào **ô bóng của bạn** để mở danh sách đổi bóng; bấm vào **ô máy** để chọn bóng cho máy (máy dùng được mọi bóng).
 - Bóng đã chọn cho máy được giữ nguyên khi bạn đổi bóng của mình; đổi chế độ 1v1/2v2… hoặc vào lại Chơi Ngay thì máy chọn lại ngẫu nhiên.
