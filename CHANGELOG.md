@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: hiệu ứng hoành tráng cho mọi bóng S + chế độ máy yếu
+- Mọi bóng S có lớp hiệu ứng riêng (chỉ hình ảnh, sát thương giữ nguyên): Lãnh Địa hiện miếu thờ đỏ + chém xuyên màn hình; Siêu Tân Tinh có mặt trời nhỏ trên đầu & vũng nham thạch; Phượng Hoàng dang cánh lửa, tái sinh có cột lửa; Cuồng Phong mây đen mưa & sét đánh tạo hố; Tường Băng phủ băng nhọn, tường vỡ vụn khi tan; Xoáy Tinh Vân hút đá vụn; Đảo Trọng Trường nghiêng màn hình, đá bay lên rồi nện hố rộng; Gậy Như Ý dài vàng óng xé rãnh, phân thân hiện từ mây; Lửa Thanh Tẩy cột sáng & vòng phù văn; Lãnh Địa Khép Kín vòng tím co lại; Cửu Vĩ Hồ xoè 9 đuôi; Kiếm Sĩ Hắc Ảnh tối màn hình + chém chéo xanh–đỏ; Ma Vương Slime cổng nước; Túi Bảo Bối vẽ riêng từng món (cửa, đèn pin, chong chóng, súng hơi); Tia Nghịch Đảo gương vỡ; Đảo Nghịch đảo màu màn hình + dấu “?”; Ký Sinh/Slime vũng nhầy; Móc Câu xích sắt & mỏ neo nện hố.
+- Nút 🎨 Đồ hoạ: Tự động / Cao / Thấp (lưu lại). Tự động: nếu máy chạy dưới ~38 khung hình/giây trong 3 giây thì tự chuyển Thấp. Thấp: độ phân giải 1x, bỏ mây/chim/ánh đèn/tiền cảnh, hạt còn 1/3, vết đất đơn giản, bỏ hiệu ứng trang trí nặng. Dùng được cả khi chơi với bạn.
+
 ## Đấu Trường – Đại Chiến Pha Lê: chiêu bậc S hoành tráng hơn, phá mặt đường
 - Lục Nhãn (Gojo): tụ Hách 🔵 × Thương 🔴 hợp nhất thành quả cầu tím Hư Thức khổng lồ (vòng xanh–đỏ quay quanh), phóng thẳng xuyên qua mọi bóng địch, xé mặt đường thành rãnh nứt tím phát sáng; chớp tím & rung màn hình.
 - Mặt đường bị phá rồi tự liền sau vài giây (đốm sáng xanh chạy dọc vết): Kamehameha để lại vệt cháy (tia dày hơn, có quả cầu tụ khí), Titan dậm đất thành hố, thiên thạch Nhật Thực/Thiên Thạch tạo miệng hố, Nữ Kiếm Hồng Quang lướt để lại vết chém, Lãnh Địa để lại vết chém dưới đất.
