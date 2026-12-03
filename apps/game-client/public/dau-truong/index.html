@@ -14264,7 +14264,7 @@ function dcRender() {
     else if (p.kind === 'puff') { c.fillStyle = '#fef9c3'; const r = 18 + 26 * (1 - a); for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(p.x + Math.cos(i * 1.26) * r * 0.7, p.y + Math.sin(i * 1.26) * r * 0.45, r * 0.6, 0, 7); c.fill(); } }
     else if (p.kind === 'shrink') { c.strokeStyle = '#c4b5fd'; c.lineWidth = 6 * a + 2; c.setLineDash([18, 10]); c.lineDashOffset = now * 60; c.beginPath(); c.ellipse(p.x, p.y, p.r * a + 20, (p.r * a + 20) * 0.35, 0, 0, 7); c.stroke(); c.setLineDash([]); c.strokeStyle = '#7c3aed'; c.lineWidth = 3; c.beginPath(); c.ellipse(p.x, p.y, p.r * a * 0.6 + 10, (p.r * a * 0.6 + 10) * 0.35, 0, 0, 7); c.stroke(); }
     else if (p.kind === 'xslash') { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, a * 2); c.lineCap = 'round'; for (const [col, s2] of [['#38bdf8', 1], ['#f43f5e', -1]]) { c.strokeStyle = col; c.lineWidth = 14 * a; c.beginPath(); c.moveTo(p.x - 160, p.y - s2 * 150); c.lineTo(p.x + 160, p.y + s2 * 150); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); } c.restore(); }
-    else if (p.kind === 'portal') { const k = Math.min(1, (p.max - p.life) * 4); c.save(); c.translate(p.x, DC_GROUND - 4); c.scale(1, 0.3); for (let i = 0; i < 4; i++) { c.strokeStyle = i % 2 ? '#7dd3fc' : '#0ea5e9'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 80 * k - i * 16, now * 4 + i, now * 4 + i + 4.5); c.stroke(); } c.fillStyle = 'rgba(8,47,73,.8)'; c.beginPath(); c.arc(0, 0, 30 * k, 0, 7); c.fill(); c.restore(); c.fillStyle = 'rgba(125,211,252,.35)'; c.fillRect(p.x - 40 * k, DC_GROUND - 140 * k, 80 * k, 140 * k); }
+    else if (p.kind === 'portal') { const k = Math.min(1, (p.max - p.life) * 4); c.save(); c.translate(p.x, DC_GROUND - 4); c.scale(1, 0.3); for (let i = 0; i < 4; i++) { c.strokeStyle = i % 2 ? '#7dd3fc' : '#0ea5e9'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, Math.max(0.5, 80 * k - i * 16), now * 4 + i, now * 4 + i + 4.5); c.stroke(); } c.fillStyle = 'rgba(8,47,73,.8)'; c.beginPath(); c.arc(0, 0, 30 * k, 0, 7); c.fill(); c.restore(); c.fillStyle = 'rgba(125,211,252,.35)'; c.fillRect(p.x - 40 * k, DC_GROUND - 140 * k, 80 * k, 140 * k); }
     else if (p.kind === 'door') { const k = Math.min(1, (p.max - p.life) * 5); c.save(); c.translate(p.x, DC_GROUND); c.scale(k, 1); c.fillStyle = '#f472b6'; c.fillRect(-32, -110, 64, 110); c.strokeStyle = '#831843'; c.lineWidth = 4; c.strokeRect(-32, -110, 64, 110); c.fillStyle = '#fde68a'; c.beginPath(); c.arc(20, -55, 5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(-26, -104, 10 * (1 - a), 98); c.restore(); }
     else if (p.kind === 'cone') { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(p.x0, 0, p.x1, 0); g.addColorStop(0, 'rgba(254,240,138,.9)'); g.addColorStop(1, 'rgba(254,240,138,.1)'); c.fillStyle = g; c.beginPath(); c.moveTo(p.x0, p.y - 6); c.lineTo(p.x1, p.y - 90); c.lineTo(p.x1, p.y + 60); c.lineTo(p.x0, p.y + 6); c.fill(); c.restore(); }
     else if (p.kind === 'copter') { c.save(); c.translate(p.x, p.y - 30 * (1 - a)); c.fillStyle = '#facc15'; c.fillRect(-3, 0, 6, 18); c.strokeStyle = '#fde68a'; c.lineWidth = 5; c.lineCap = 'round'; const w = Math.cos(now * 30) * 34; c.beginPath(); c.moveTo(-w, 0); c.lineTo(w, 0); c.stroke(); c.restore(); }
@@ -14632,19 +14632,21 @@ function dcResize() {
   if (!DC.bg) dcBuildBg();
   DC.cam = Math.max(0, Math.min(DC_W - DC.vw, DC.cam));
 }
+/** Lỗi trong 1 khung hình không được làm đứng trận: ghi lại 1 lần rồi chạy tiếp. */
+function dcLoopErr(e) { if (!DC.errOnce) { DC.errOnce = 1; console.warn('Đại Chiến Pha Lê – bỏ qua lỗi khung hình:', e); } }
 function dcLoop(now) {
   if (!DC.on) return;
   // giới hạn khung hình cho đỡ nóng máy; đang dừng / màn chờ / hết trận chỉ vẽ 12 khung/giây
   const idle = !DC.running || (DC.s && DC.s.over) || document.hidden, gap = 1000 / (idle ? 12 : dcFpsCap()) - 4;
   if (DC.last && now - DC.last < gap) { DC.raf = requestAnimationFrame(dcLoop); return; }
   const dt = Math.min(0.05, (now - (DC.last || now)) / 1000); DC.last = now;
-  if (DC.running && !document.hidden) for (let n = 0; n < DC.speed; n++) dcStep(dt);
+  try { if (DC.running && !document.hidden) for (let n = 0; n < DC.speed; n++) dcStep(dt); } catch (e) { dcLoopErr(e); }
   if (DC.follow || (!DC.follow && now - DC.followAt > 6000 && DC.running)) {
     if (!DC.follow) { DC.follow = true; const f = DC.root.querySelector('#dcFollow'); if (f) f.hidden = true; }
     const target = Math.max(0, Math.min(DC_W - DC.vw, dcFront(DC.me) - DC.vw * (DC.me ? 0.45 : 0.55)));
     DC.cam += (target - DC.cam) * Math.min(1, dt * 2.5);
   }
-  dcNetTick(); dcRender(); dcHud(); dcFpsWatch(now);
+  try { dcNetTick(); dcRender(); dcHud(); dcFpsWatch(now); } catch (e) { dcLoopErr(e); if (DC.s) DC.s.fx = []; for (let k = 0; k < 40 && DC.ctx; k++) DC.ctx.restore(); }
   DC.raf = requestAnimationFrame(dcLoop);
 }
 function dcRewardLeft() { try { const r = JSON.parse(localStorage.getItem('dcplDay') || '{}'), d = new Date().toISOString().slice(0, 10); return r.d === d ? Math.max(0, DC_DAY_MAX - (r.n | 0)) : DC_DAY_MAX; } catch { return DC_DAY_MAX; } }

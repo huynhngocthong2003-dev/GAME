@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Sửa lỗi đứng game ở Đại Chiến Pha Lê
+- Sửa: Ma Vương Slime triệu hồi lính làm đứng cả trận (hiệu ứng cổng nước vẽ vòng tròn bán kính âm ở khung hình đầu).
+- Bảo vệ vòng lặp: lỗi trong một khung hình chỉ bị bỏ qua, trận vẫn chạy tiếp. Đã chạy thử trực tiếp cả 25 tuyệt kỹ bậc S.
+
 ## Đấu Trường – Giảm nóng máy
 - Đại Chiến Pha Lê giới hạn khung hình: Tự động trên điện thoại 30 khung/giây (độ nét tối đa 1,5x), Cao 60, Thấp 30. Màn chờ / tạm dừng / hết trận chỉ vẽ 12 khung/giây. Đo trên giả lập điện thoại: CPU bận ~97% → ~33% (Tự động), ~18% (Thấp).
 - Khi mở Đại Chiến Pha Lê, vòng lặp game chính và hoạt ảnh Sảnh phía sau tạm nghỉ.
