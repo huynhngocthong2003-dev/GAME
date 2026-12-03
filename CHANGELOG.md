@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: chiêu bậc S hoành tráng hơn, phá mặt đường
+- Lục Nhãn (Gojo): tụ Hách 🔵 × Thương 🔴 hợp nhất thành quả cầu tím Hư Thức khổng lồ (vòng xanh–đỏ quay quanh), phóng thẳng xuyên qua mọi bóng địch, xé mặt đường thành rãnh nứt tím phát sáng; chớp tím & rung màn hình.
+- Mặt đường bị phá rồi tự liền sau vài giây (đốm sáng xanh chạy dọc vết): Kamehameha để lại vệt cháy (tia dày hơn, có quả cầu tụ khí), Titan dậm đất thành hố, thiên thạch Nhật Thực/Thiên Thạch tạo miệng hố, Nữ Kiếm Hồng Quang lướt để lại vết chém, Lãnh Địa để lại vết chém dưới đất.
+- Mọi chiêu bậc S: chớp màn hình theo màu chiêu + 2 vòng sóng lớn + nhiều hạt hơn.
+
 ## Đấu Trường – Đại Chiến Pha Lê: bóng S mạnh tốn thêm vàng
 - Giá gọi bóng S (mặc định 420): Hoá Thân Khổng Lồ 480 · Lục Nhãn, Nữ Kiếm Hồng Quang, Nghịch Đảo Nhân Quả 460 · Ma Vương Slime, Tề Thiên 450 · Kiếm Sĩ Hắc Ảnh, Ký Sinh Trùng, Phượng Hoàng, Cửu Vĩ Hồ 440 (theo tỉ lệ thắng tay đôi). Áp dụng cả máy & chơi với bạn; giá hiện đúng trên thẻ.
 
