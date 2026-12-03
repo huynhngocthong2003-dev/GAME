@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: cân bằng bậc S lấy Lục Nhãn (Gojo) làm chuẩn
+- Mỗi bóng S có hệ số máu & công riêng (0,96–1,10), tự dò bằng đấu vòng tròn bậc S qua 6 vòng sao cho độ chênh máu trung bình của từng bóng bằng Lục Nhãn (Lục Nhãn giữ nguyên = 1). Sau cân bằng: chênh lệch so với Lục Nhãn trong ±1,4% máu; khoảng tỉ lệ thắng cao–thấp giảm từ 69 xuống ~30 điểm, đa số bóng 46–55%.
+- Vì sức mạnh đã ngang nhau, mọi bóng S cùng giá với Lục Nhãn: 460 vàng (trước 420–480).
+
 ## Đấu Trường – Đại Chiến Pha Lê: sửa Trạm Năng Lượng, tăng sức Hắc Ảnh / Ký Sinh / Móc Câu
 - Trạm Năng Lượng (bậc A): bỏ vùng hồi máu cả nhóm (gần như hồi liên tục). Giờ: hồi 15% máu cho bản thân + dựng 1 trạm (trạm mới thay trạm cũ) – đồng minh đứng gần trạm đánh nhanh hơn 40% (dấu ⚡).
 - Kiếm Sĩ Hắc Ảnh: mỗi nhát trong 10 nhát chém lan thêm 1 địch gần đó (60%).

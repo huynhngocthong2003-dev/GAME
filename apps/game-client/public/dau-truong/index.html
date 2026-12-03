@@ -13341,9 +13341,9 @@ const DC_VH = 450;                                  // chiều cao khung nhìn l
 const DC_GROUND = 366;                              // mặt đường (bóng lăn trên đây)
 const DC_BASE_X = [120, DC_W - 120];                // vị trí 2 thành
 const DC_TIERS = ['D', 'C', 'B', 'A', 'S'];
-const DC_COST = { D: 40, C: 80, B: 150, A: 260, S: 420 };
+const DC_COST = { D: 40, C: 80, B: 150, A: 260, S: 460 }; // bậc S: mọi bóng cùng giá Lục Nhãn (đã cân sức mạnh theo Lục Nhãn)
 /** Bóng S mạnh (đo đấu tay đôi) tốn thêm vàng khi gọi. */
-const DC_COST_X = { titanshifter: 480, gojo: 460, rosesword: 460, karma: 460, aquaslime: 450, wukong: 450, darkblade: 440, parasite: 440, phoenix: 440, ninefox: 440 };
+const DC_COST_X = {};
 const dcCostOf = (c) => (c.tier === 'S' && DC_COST_X[c.id]) || DC_COST[c.tier];
 const DC_CALL_CD = { D: 1.6, C: 2.4, B: 3.4, A: 4.8, S: 6.5 };
 const DC_MUL = { D: 1, C: 1.3, B: 1.7, A: 2.2, S: 2.9 };   // hệ số máu/sát thương theo bậc
@@ -13448,7 +13448,7 @@ const dcRandBall = (t) => { const pool = ROSTER.filter((d) => d.tier === t && !S
 /** Bóng ở đầu hàng chờ ra trận. */
 function dcSpawn(side, k) {
   const s = DC.s, P = s.sides[side], c = P.deck[k];
-  const d = DEF_BY_ID[c.id], nm = dcNorm(d), m = DC_MUL[c.tier] * (1 + 0.08 * ((c.star || 1) - 1)), r = DC_R[c.tier], rg = dcRanged(d);
+  const d = DEF_BY_ID[c.id], nm = dcNorm(d), m = DC_MUL[c.tier] * (1 + 0.08 * ((c.star || 1) - 1)) * (DC_PWR[c.id] || 1), r = DC_R[c.tier], rg = dcRanged(d);
   const bHp = nm ? nm.hp : d.hp * (rg ? 0.75 : 1), bAtk = nm ? nm.atk : d.atk, bSpd = nm ? nm.spd : d.spd || 230, bCd = nm ? nm.cd : d.cd || 8;
   s.units.push({ id: s.nextId++, side, def: d, tier: c.tier, x: DC_BASE_X[side] + P.dir * 70, vx: 0, r, hp: bHp * 0.9 * m, maxHp: bHp * 0.9 * m, cdBase: bCd,
     atk: bAtk * 1.15 * m * (DC_ATKX[c.tier] || 1), spd: 38 + bSpd * 0.12, hitCd: 0, skT: Math.min(12, bCd * 0.7), cost: dcCostOf(c), flash: 0, bob: Math.random() * 6, ranged: rg });
@@ -13626,6 +13626,8 @@ function dcTemp(u, id, x, life, hpK, atkK) {
   dcRing(x, DC_GROUND - r, r * 2.2, d.color, 0.4, 4);
 }
 /** Hệ số sát thương chiêu S để các bóng S cân nhau (đo cùng tình huống: 1 bóng S đánh 6 bia, lấy mốc trung vị). */
+/** Hệ số sức mạnh riêng (máu & công) – bậc S cân theo Lục Nhãn (Gojo) làm chuẩn = 1. */
+const DC_PWR = { sukuna: 1.08, goku: 1.08, darkblade: 1.00, rosesword: 0.96, hookcaptain: 1.02, titanshifter: 0.96, nebula: 1.04, karma: 0.97, solar: 1.07, gadget: 1.10, wukong: 1.01, slimeking: 1.08, hook: 0.98, parasite: 1.00, eclipse: 1.06, shrinkdomain: 1.08, invert: 1.08, storm: 1.08, icewall: 1.07, gravity: 1.08, purifier: 1.06, phoenix: 1.01, ninefox: 1.01, aquaslime: 1.02 };
 const DC_SKM = { solar: 0.67, eclipse: 0.64, purifier: 1.1, sukuna: 0.78, storm: 0.58, gravity: 0.85, phoenix: 0.47, karma: 0.36, goku: 0.94, nebula: 0.67, shrinkdomain: 1.61, invert: 1.68, hook: 1.41, rosesword: 1.02, darkblade: 1.17, ninefox: 1.3, wukong: 1.33, hookcaptain: 1.56, gojo: 1.64, parasite: 1.46, icewall: 1.12, slimeking: 0.96, aquaslime: 1.08, armorgiant: 0.65, saitama: 0.66, unicorn: 0.68, phantom: 0.63, tanjiro: 0.93, station: 0.91, redscarf: 0.98, puppet: 1.02, ichigo: 1.0, gomu: 1.02, starfall: 1.02, singularity: 1.0, meteor: 1.34, kraken: 1.31, portal: 1.4, itachi: 1.09, magnetron: 1.78, boomerang: 2.29, titanshifter: 0.7, gadget: 2.48 };
 /** Bậc S đánh mạnh hơn một chút so với các bậc dưới. */
 const DC_ATKX = { S: 1.12 };
