@@ -13661,7 +13661,9 @@ const DC_SK = {
     for (let k = 0; k < 4; k++) dcLater(0.1 + k * 0.13, () => { const o = T.filter((x) => x.hp > 0)[k % Math.max(1, T.filter((x) => x.hp > 0).length)]; if (!o) return; const y = dcY(o); if (k % 2) pts.push([(pts[pts.length - 1][0] + o.x) / 2, DC_GROUND - 4]); pts.push([o.x, y]); R.life = R.max; const again = R.hitIds = R.hitIds || new Set(); dcHit(o, atk * 1.3 * (again.has(o.id) ? 0.45 : 1), u, true); again.add(o.id); dcSt(o, 'stun', 0.7); dcSpark(o.x, y); dcRing(o.x, y, 46, '#e2e8f0', 0.35, 5); dcShards(o.x, y, 6, ['#fde68a', '#cbd5e1'], 260); DC.shake = Math.min(10, (DC.shake || 0) + 2);
       if (k === 3) { o.x -= dir * 80; dcScar(o.x - 36, o.x + 36, 'crater', '#94a3b8', 3.5); dcText(o.x, y - 44, 'GIẬT!', '#e2e8f0', 16); } }); } },
   // Ký Sinh Trùng: ký sinh mục tiêu chính + lây sang 2 địch gần nhất – làm chậm & hút máu về cho bản thân
-  parasite: { range: 300, fn(u, f, atk) { const T = [f, ...dcNear(u, f.x, 160).filter((o) => o !== f).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x)).slice(0, 2)]; T.forEach((o, i) => { dcSt(o, 'slow', 4.5); dcSt(o, 'leechT', 4.5); o.leech = u.id; o.leechD = atk * 0.35; dcRing(o.x, dcY(o), o.r + 10, '#84cc16', 0.6, 4); if (i) dcFx({ kind: 'goo', x0: f.x, x1: o.x, y: dcY(f), uid: o.id, life: 1, max: 1 }); }); } },
+  // Ký Sinh Trùng: bắn 1 con ký sinh bay sang bám lên bóng địch; con ký sinh tự lan sang bóng địch lân cận (trong 140) –
+  // bóng nhiễm đầu tiên lan 2 lần, đời sau lan 1 lần (tối đa 5 bóng). Bóng nhiễm bị làm chậm & hút máu về cho Ký Sinh Trùng.
+  parasite: { range: 300, fn(u, f, atk) { const x0 = u.x, y0 = dcY(u), tt = Math.min(0.6, Math.abs(f.x - u.x) / 520 + 0.12); dcFx({ kind: 'parafly', x0, y0, tid: f.id, x1: f.x, y1: dcY(f), life: tt, max: tt }); dcLater(tt, () => { const o = DC.s.units.find((x) => x.id === f.id && x.hp > 0); if (o) dcInfect(o, u, atk, 0); }); } },
   eclipse: { range: 380, fn(u, f, atk, dir) { DC.s.fx.push({ kind: 'dark', life: 2.2, max: 2.2 }); const T = dcFoes(u, u.x, u.x + dir * 500); for (let k = 0; k < 5; k++) { const o = T[k % Math.max(1, T.length)] || f; const x = o.x + (Math.random() - 0.5) * 30; DC.s.meteors.push({ side: u.side, x, t: -0.3 - k * 0.25, dur: 0.7, dmg: atk * 1.5, crater: 1 }); } } },
   shrinkdomain: { range: 380, fn(u, f, atk, dir) { const cx = u.x + dir * 220; dcRing(cx, DC_GROUND - 30, 420, '#a78bfa', 0.9, 8); for (const o of dcNear(u, cx, 420)) { o.x += (cx - o.x) * 0.6; dcSt(o, 'slow', 3); dcHit(o, atk * 1.5, u, false); } } },
   invert: { range: 340, fn(u, f, atk) { for (const o of dcNear(u, f.x, 260)) { dcSt(o, 'conf', 2.6); dcHit(o, atk * 0.9, u, false); } dcRing(f.x, dcY(f), 260, '#22d3ee', 0.7, 6); } },
@@ -13714,10 +13716,27 @@ const DC_SKFX = {
   gadget(u, f, dir) { const g = u.gad | 0; if (g === 0) dcFx({ kind: 'door', x: f.x, life: 0.9, max: 0.9 }); else if (g === 1) dcFx({ kind: 'cone', x0: u.x, x1: f.x, y: dcY(u), life: 0.6, max: 0.6 }); else if (g === 2) dcFx({ kind: 'copter', x: f.x, y: dcY(f) - 50, life: 1.2, max: 1.2 }); else { for (let k = 0; k < 4; k++) dcLater(k * 0.07, () => dcRing(u.x + dir * (60 + k * 90), dcY(u), 40 + k * 10, '#e2e8f0', 0.4, 6)); dcScar(u.x + dir * u.r, dcClampX(u.x + dir * 400), 'trench', '#e2e8f0', 3); } },
   karma(u, f, dir) { dcFx({ kind: 'mirror', x: u.x + dir * 30, y: dcY(u), life: 0.6, max: 0.6 }); for (let k = 0; k < 10; k++) { const x = u.x + dir * (40 + k * 42); dcShards(x, dcY(u), 1, [k % 2 ? '#f0abfc' : '#ffffff'], 200, 80); } DC.s.fx.push({ kind: 'tint', color: '240,171,252', life: 0.35, max: 0.35 }); },
   invert(u, f) { dcFx({ kind: 'invert', life: 0.45, max: 0.45 }); for (let k = 0; k < 6; k++) dcFx({ kind: 'qmark', x: f.x + (Math.random() - 0.5) * 360, y: DC_GROUND - 60 - Math.random() * 120, life: 1.2, max: 1.2 }); },
-  parasite(u, f) { dcFx({ kind: 'goo', x0: u.x, x1: f.x, y: dcY(u), uid: f.id, life: 1.4, max: 1.4 }); dcScar(f.x - 50, f.x + 50, 'goo', '#84cc16', 4.5); },
   slimeking(u, f, dir) { dcScar(u.x - 70, u.x + dir * 90, 'goo', '#4ade80', 4); dcShards(u.x, dcY(u), 10, ['#86efac', '#22c55e'], 220); },
   hookcaptain(u, f, dir) { dcFx({ kind: 'chain', x0: u.x, x1: dcClampX(u.x + dir * 420), y: dcY(u), life: 0.5, max: 0.5, anchor: 1 }); const x = u.x + dir * (u.r + 40); dcScar(x - 40, x + 40, 'crater', '#7dd3fc', 3.5); dcShards(x, DC_GROUND - 10, 12, ['#fde68a', '#94a3b8'], 300); DC.shake = Math.min(12, (DC.shake || 0) + 3); },
 };
+/** Ký sinh lên bóng o (đời gen): làm chậm + hút máu 4,5 giây, hẹn giờ lan sang bóng lân cận. */
+function dcInfect(o, u, atk, gen) {
+  dcSt(o, 'slow', 4.5); dcSt(o, 'leechT', 4.5); o.leech = u.id; o.leechD = atk * 0.35 * (gen ? 0.8 : 1); o.paraGen = gen; o.paraLeft = gen === 0 ? 2 : gen === 1 ? 1 : 0; o.paraNext = DC.s.t + 0.9; o.paraAtk = atk;
+  dcRing(o.x, dcY(o), o.r + 12, '#84cc16', 0.5, 4); dcBurst(o.x, dcY(o), '#a3e635', 10, 160); if (gen === 0) dcScar(o.x - 40, o.x + 40, 'goo', '#84cc16', 4);
+}
+/** Bóng đang nhiễm: tới giờ thì con ký sinh nhảy sang bóng cùng phe chưa nhiễm gần nhất. */
+function dcParaSpread() {
+  const s = DC.s;
+  for (const o of s.units) {
+    if (!(o.paraLeft > 0) || !((o.leechT || 0) > s.t) || o.hp <= 0 || s.t < o.paraNext) continue;
+    const src = s.units.find((x) => x.id === o.leech); if (!src) { o.paraLeft = 0; continue; }
+    const n = s.units.filter((x) => x.side === o.side && x.hp > 0 && x !== o && !((x.leechT || 0) > s.t) && Math.abs(x.x - o.x) <= 140 + x.r).sort((a, b) => Math.abs(a.x - o.x) - Math.abs(b.x - o.x))[0];
+    o.paraNext = s.t + 0.9; if (!n) continue;
+    o.paraLeft--; n.leechT = s.t + 0.5; // giữ chỗ để không bị nhiễm 2 lần trong lúc nhảy
+    const g = o.paraGen + 1, atk = o.paraAtk; dcFx({ kind: 'parafly', x0: o.x, y0: dcY(o), tid: n.id, x1: n.x, y1: dcY(n), life: 0.35, max: 0.35, hop: 1 });
+    dcLater(0.35, () => { if (n.hp > 0) dcInfect(n, src, atk, g); });
+  }
+}
 /** Bóng bị hạ: Phượng Hoàng tái sinh 1 lần. */
 function dcOnDeath(u) {
   if (u.def.id === 'phoenix' && !u.temp && !u.revived) { u.revived = 1; u.hp = u.maxHp * 0.3; dcSt(u, 'stun', 1.2); dcSt(u, 'dr', 1.2); u.egg = DC.s.t + 1.2; dcRing(u.x, dcY(u), 90, '#f97316', 0.8, 8); dcBurst(u.x, dcY(u), '#fdba74', 30, 300); dcText(u.x, dcY(u) - 50, 'TÁI SINH!', '#fb923c', 20); dcFx({ kind: 'pillar', x: u.x, w: 110, color: '251,146,60', life: 1.3, max: 1.3 }); dcFx({ kind: 'wings', uid: u.id, life: 1.6, max: 1.6 }); dcScar(u.x - 60, u.x + 60, 'burn', '#f97316', 4); return true; }
@@ -13729,7 +13748,7 @@ function dcSkStep(dt) {
   for (const L of s.later.splice(0)) { if (s.t >= L.t) { try { L.fn(); } catch { /* bóng đã mất */ } } else s.later.push(L); }
   for (const u of s.units) {
     if ((u.burnT || 0) > s.t && u.burn) { u.hp -= u.burn * dt; if (Math.random() < dt * 3) DC.s.fx.push({ x: u.x + (Math.random() - 0.5) * u.r, y: dcY(u), vx: 0, vy: -60, life: 0.5, max: 0.5, color: u.blackFire ? '#4c1d95' : '#f97316', size: 4 }); }
-    if ((u.leechT || 0) > s.t) { const src = s.units.find((o) => o.id === u.leech); u.hp -= u.leechD * dt; if (src && !(src.noHeal > s.t)) src.hp = Math.min(src.maxHp, src.hp + u.leechD * dt); }
+    if ((u.leechT || 0) > s.t && u.leechD) { const src = s.units.find((o) => o.id === u.leech); u.hp -= u.leechD * dt; if (src && !(src.noHeal > s.t)) src.hp = Math.min(src.maxHp, src.hp + u.leechD * dt); }
   }
   for (const p of s.proj) {
     p.x += p.v * dt; p.dist = (p.dist || 0) + Math.abs(p.v * dt);
@@ -13761,6 +13780,7 @@ function dcSkStep(dt) {
     if (z.kind === 'domain' && Math.random() < dt * 14) { const x = z.x + (Math.random() - 0.5) * z.r * 1.8; dcSlashFx(x, DC_GROUND - 20 - Math.random() * 80, Math.random() * 3.14, 60, '#fecaca'); if (Math.random() < 0.25) dcScar(x - 30, x + 30, 'slash', '#ef4444', 3); }
   }
   s.zones = s.zones.filter((z) => !z.done);
+  dcParaSpread();
   for (const w of s.walls) if (!(w.until > s.t && w.hp > 0)) { dcShards(w.x, DC_GROUND - 70, 16, ['#e0f2fe', '#bae6fd', '#ffffff', '#7dd3fc'], 280); dcSnd('ice'); }
   s.walls = s.walls.filter((w) => w.until > s.t && w.hp > 0);
   s.scars = s.scars.filter((sc) => s.t - sc.t0 < sc.life);
@@ -13865,6 +13885,7 @@ function dcStatusDraw(c, u, y) {
   if ((u.conf || 0) > s.t) { c.fillStyle = '#22d3ee'; c.font = '900 18px "Segoe UI",system-ui'; c.textAlign = 'center'; c.fillText('?', u.x, y - u.r - 22); }
   if ((u.slow || 0) > s.t) { c.save(); c.globalAlpha = 0.35; c.fillStyle = '#60a5fa'; c.beginPath(); c.arc(u.x, y, u.r, 0, 7); c.fill(); c.restore(); }
   if ((u.haste || 0) > s.t) { c.fillStyle = '#fef08a'; c.font = '900 13px "Segoe UI",system-ui'; c.textAlign = 'center'; c.fillText('⚡', u.x + u.r * 0.8, y - u.r * 0.7); }
+  if ((u.leechT || 0) > s.t && u.leechD) { c.save(); for (let k = 0; k < 3; k++) { const an = now * (1.5 + k * 0.4) + k * 2.1, px = u.x + Math.cos(an) * u.r * 0.75, py = y + Math.sin(an) * u.r * 0.75; c.fillStyle = '#65a30d'; c.beginPath(); c.ellipse(px, py, 6, 4, an + 1.57, 0, 7); c.fill(); c.fillStyle = '#d9f99d'; c.beginPath(); c.arc(px + Math.cos(an + 1.57) * 3, py + Math.sin(an + 1.57) * 3, 2, 0, 7); c.fill(); } c.globalAlpha = 0.25 + 0.15 * Math.sin(now * 5); c.fillStyle = '#84cc16'; c.beginPath(); c.arc(u.x, y, u.r, 0, 7); c.fill(); c.restore(); }
   if ((u.egg || 0) > s.t) { c.save(); c.fillStyle = 'rgba(251,146,60,.85)'; c.beginPath(); c.ellipse(u.x, y, u.r * 0.9, u.r * 1.15, 0, 0, 7); c.fill(); c.restore(); }
 }
 
@@ -14281,6 +14302,9 @@ function dcRender() {
     else if (p.kind === 'goo') { const o = DC.s.units.find((x) => x.id === p.uid && x.hp > 0); if (o) p.x1 = o.x; c.strokeStyle = '#65a30d'; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.lineWidth = 7 - i * 2; c.beginPath(); c.moveTo(p.x0, p.y); c.bezierCurveTo(p.x0 + (p.x1 - p.x0) * 0.3, p.y - 50 + i * 40 + Math.sin(now * 8 + i) * 16, p.x0 + (p.x1 - p.x0) * 0.7, p.y + 40 - i * 40, p.x1, p.y); c.stroke(); } c.fillStyle = '#bef264'; c.beginPath(); c.arc(p.x1, p.y, 10, 0, 7); c.fill(); }
     else if (p.kind === 'chain') { c.globalAlpha = 1; const L = p.x1 - p.x0, n = Math.max(2, Math.abs(L) / 16 | 0); c.strokeStyle = '#cbd5e1'; c.lineWidth = 3; for (let i = 0; i < n; i++) { const x = p.x0 + L * i / n; c.beginPath(); c.ellipse(x, p.y, 8, i % 2 ? 2.5 : 5, 0, 0, 7); c.stroke(); }
       c.save(); c.translate(p.x1, p.y); c.scale(Math.sign(L) || 1, 1); c.fillStyle = '#e2e8f0'; c.strokeStyle = '#475569'; c.lineWidth = 2; if (p.anchor) { c.beginPath(); c.moveTo(0, -18); c.lineTo(0, 16); c.moveTo(-14, 6); c.quadraticCurveTo(0, 26, 14, 6); c.lineWidth = 5; c.strokeStyle = '#cbd5e1'; c.stroke(); } else { c.beginPath(); c.moveTo(14, 0); c.lineTo(-4, -10); c.lineTo(-4, 10); c.closePath(); c.fill(); c.stroke(); } c.restore(); }
+    else if (p.kind === 'parafly') { const t = DC.s.units.find((x) => x.id === p.tid && x.hp > 0); if (t) { p.x1 = t.x; p.y1 = dcY(t); } const k = 1 - a, x = p.x0 + (p.x1 - p.x0) * k, y = p.y0 + (p.y1 - p.y0) * k - Math.sin(k * Math.PI) * (p.hop ? 50 : 90); c.globalAlpha = 1;
+      c.strokeStyle = 'rgba(132,204,22,.5)'; c.lineWidth = 3; c.setLineDash([4, 6]); c.beginPath(); for (let i = 0; i <= 12; i++) { const kk = k * i / 12; const xx = p.x0 + (p.x1 - p.x0) * kk, yy = p.y0 + (p.y1 - p.y0) * kk - Math.sin(kk * Math.PI) * (p.hop ? 50 : 90); i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); c.setLineDash([]);
+      c.save(); c.translate(x, y); c.rotate(Math.atan2(p.y1 - p.y0, p.x1 - p.x0) + Math.sin(now * 30) * 0.3); c.strokeStyle = '#365314'; c.lineWidth = 2; for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(i * 5, 0); c.lineTo(i * 6 - 3, -11); c.moveTo(i * 5, 0); c.lineTo(i * 6 - 3, 11); c.stroke(); } c.fillStyle = '#65a30d'; c.beginPath(); c.ellipse(0, 0, 13, 8, 0, 0, 7); c.fill(); c.fillStyle = '#bef264'; c.beginPath(); c.ellipse(6, 0, 6, 5, 0, 0, 7); c.fill(); c.fillStyle = '#7f1d1d'; c.beginPath(); c.arc(9, -2, 1.8, 0, 7); c.arc(9, 2, 1.8, 0, 7); c.fill(); c.restore(); }
     else if (p.kind === 'ricochet') { c.globalAlpha = Math.min(1, a * 2); const P = p.pts; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#475569'; c.lineWidth = 6; c.beginPath(); P.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.strokeStyle = '#e2e8f0'; c.lineWidth = 2.5; c.setLineDash([7, 5]); c.lineDashOffset = -now * 80; c.stroke(); c.setLineDash([]);
       for (let i = 1; i < P.length; i++) { const [x, y] = P[i]; c.fillStyle = '#fef08a'; c.beginPath(); for (let j = 0; j < 8; j++) { const rr = j % 2 ? 4 : 11, an = j * Math.PI / 4 + now * 6; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } c.fill(); }
       const [hx, hy] = P[P.length - 1]; c.save(); c.translate(hx, hy); c.strokeStyle = '#cbd5e1'; c.lineWidth = 5; c.beginPath(); c.moveTo(0, -16); c.lineTo(0, 12); c.moveTo(-13, 4); c.quadraticCurveTo(0, 22, 13, 4); c.stroke(); c.restore(); }
