@@ -13353,7 +13353,7 @@ const DC_VH = 450;                                  // chiều cao khung nhìn l
 const DC_GROUND = 366;                              // mặt đường (bóng lăn trên đây)
 const DC_BASE_X = [120, DC_W - 120];                // vị trí 2 thành
 const DC_TIERS = ['D', 'C', 'B', 'A', 'S'];
-const DC_COST = { D: 40, C: 80, B: 150, A: 260, S: 460 }; // bậc S: mọi bóng cùng giá Lục Nhãn (đã cân sức mạnh theo Lục Nhãn)
+const DC_COST = { D: 40, C: 80, B: 150, A: 260, S: 420 }; // bậc S: mọi bóng cùng giá Lục Nhãn (đã cân sức mạnh theo Lục Nhãn)
 /** Bóng S mạnh (đo đấu tay đôi) tốn thêm vàng khi gọi. */
 const DC_COST_X = {};
 const dcCostOf = (c) => (c.tier === 'S' && DC_COST_X[c.id]) || DC_COST[c.tier];
@@ -13487,9 +13487,9 @@ function dcStep(dt) {
     if (P.turret) {
       P.tCd -= dt;
       if (P.tCd <= 0) {
-        const bx = DC_BASE_X[P.i]; let best = null, bd = 460;
+        const bx = DC_BASE_X[P.i]; let best = null, bd = 560;
         for (const u of s.units) if (u.side !== P.i) { const d = Math.abs(u.x - bx); if (d < bd) { bd = d; best = u; } }
-        if (best) { P.tCd = 0.9; s.shots.push({ side: P.i, x: bx + P.dir * 100, y: 206, tgt: best.id, dmg: 7 * (0.6 + 0.4 * P.turret) * (1 + 0.3 * P.tier) }); }
+        if (best) { P.tCd = 0.8; s.shots.push({ side: P.i, x: bx + P.dir * 100, y: 206, tgt: best.id, dmg: 12 * P.turret * (1 + 0.3 * P.tier), big: P.turret >= 3 ? 1 : 0 }); } // mỗi cấp súng ≈ sức 1 bóng bậc B, mạnh thêm theo bậc thành
       }
     }
   }
@@ -14539,7 +14539,7 @@ function dcBuildUi() {
       <ul id="dcRules" hidden><li>Bấm thẻ bên dưới để <b>gọi quả cầu</b> ra trận – bóng tự lăn sang, va chạm và tung tuyệt kỹ.</li>
       <li>Bóng gọi ra <b>xếp hàng</b> ra trận lần lượt (tối đa 5). Bóng pháp sư, xạ thủ… <b>đứng sau bắn xa</b>.</li>
       <li>Hạ bóng địch được <b>vàng & kinh nghiệm</b>. Đầy thanh thì <b>Tiến hoá</b> để mở bóng bậc cao hơn.</li>
-      <li><b>☄ Mưa Sao Băng</b> quét đường trước tiền tuyến · <b>Súng gác</b> bảo vệ thành.</li>
+      <li><b>☄ Mưa Sao Băng</b> quét đường trước tiền tuyến · <b>🛡 Súng gác</b> bắn bóng địch lại gần thành (mỗi cấp ≈ sức 1 bóng bậc B, càng lên bậc thành càng mạnh).</li>
       <li><b>🛡 Lợi thế sân nhà</b>: bóng đứng gần thành mình đánh mạnh hơn (tối đa +35% ngay cổng thành) – địch càng lấn sâu càng khó.</li>
       <li>Đường dài gấp 3 màn hình: vuốt ngang hoặc chạm bản đồ nhỏ để xem. Phá Pha Lê địch để thắng!</li></ul></div></div>
     <div class="dc-intro" id="dcBotBox" hidden><div class="dc-endbox"><div class="dc-selh"><h2>🤖 Đấu máy · chọn độ khó</h2><button class="dc-help" id="dcBotX" aria-label="Quay lại">↩</button></div>

@@ -1,5 +1,9 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: giá bóng S 420, súng gác mạnh hơn
+- Mọi bóng bậc S giá 420 vàng (trước 460).
+- Súng gác: sát thương mỗi cấp ≈ sức 1 bóng bậc B (cấp 1 ~15/giây, cấp 2 ~30, cấp 3 ~45, tăng thêm 30% mỗi bậc thành), bắn nhanh hơn (0,8 giây/phát) và xa hơn (560). Trước đây cấp 1 chỉ ~8/giây nên mua xong lại bất lợi.
+
 ## Đấu Trường – Đại Chiến Pha Lê: mời bạn bè 1 chạm, lợi thế sân nhà
 - Chủ phòng thấy danh sách bạn bè (đang online / ngoại tuyến) ngay trong phòng chờ, bấm 📨 Mời → bạn nhận thông báo “⚔ … mời bạn đấu Đại Chiến Pha Lê” với nút ⚔ Vào trận ngay, vào thẳng phòng không cần nhập mã. Lời mời tự huỷ khi bạn đã vào, trận bắt đầu, rời phòng hoặc sau 90 giây.
 - Nút 📤 Gửi link mời: trên điện thoại mở bảng chia sẻ (Zalo, Messenger…), máy tính thì sao chép link; bấm link là tự vào phòng.
