@@ -7212,6 +7212,10 @@ const FIXED = 1 / 120;
 const COUNT_MS = 5000; // thời gian chọn hướng xuất phát trước trận
 let acc = 0, lastT = performance.now(), hudTimer = 0, lastCountN = 0;
 function frame(now) {
+  // đang mở Đại Chiến Pha Lê: vòng lặp chính nghỉ cho mát máy
+  if (typeof DC !== 'undefined' && DC.on) { lastT = now; requestAnimationFrame(frame); return; }
+  // màn 90–144Hz: vẽ tối đa ~60 khung/giây; chọn Đồ hoạ Thấp: 30 khung/giây cho mát máy
+  if (now - lastT < (GFX.mode === 'low' ? 28 : 10)) { requestAnimationFrame(frame); return; }
   if (UI.view === 'arena' && G.phase === 'run' && !G.paused) gfxSample(now - lastT);
   const realDt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
@@ -14440,6 +14444,8 @@ function dcBuildUi() {
     .dc-sv .ld b{font-size:12px;white-space:nowrap}.dc-sv .ld span{display:flex;gap:1px;min-width:0;overflow:hidden}.dc-sv .ld img{width:17px;height:17px;flex:none}.dc-sv .ld em{font-size:11px;color:#9aa6cf;font-style:normal}
     .dc-sv .sv{flex:none;border:0;border-left:1.5px solid #3b4590;background:#1e2560;color:#fde68a;width:34px;font-size:15px;cursor:pointer}
     body.dc-on #chatFab{z-index:9500;bottom:96px}
+    body.dc-on>header.appbar,body.dc-on>#hub,body.dc-on>.lobby,body.dc-on>#arenaView,body.dc-on>#bottomNav{visibility:hidden}
+    body.dc-on>header.appbar *,body.dc-on>#hub *,body.dc-on>.lobby *,body.dc-on>#bottomNav *{animation-play-state:paused!important}
     #dcRoot:has(.dc-intro:not([hidden])) .dc-chatbtn,#dcRoot:has(.dc-intro:not([hidden])) .dc-chat{display:none}
     #dcRoot input{font:16px "Segoe UI",system-ui,sans-serif;color:#eef2ff;background:#0b1030;border:1.5px solid #4b55a8;border-radius:10px;padding:7px 10px;user-select:text;-webkit-user-select:text}
     .dc-chatbtn{position:absolute;left:10px;bottom:88px;width:44px;height:44px;border-radius:50%;border:2px solid #fbbf24;background:#1a1440;font-size:20px;cursor:pointer;pointer-events:auto}
@@ -14598,7 +14604,10 @@ function dcBindPan() {
   });
 }
 /** Chế độ đồ hoạ: Tự động (đo fps) / Cao / Thấp. Thấp: dpr 1, bỏ mây-chim-ánh sáng-tiền cảnh, ít hạt, vết đất đơn giản. */
-const DC_GFX_NAME = { auto: 'Tự động', high: 'Cao', low: 'Thấp (máy yếu)' };
+const DC_GFX_NAME = { auto: 'Tự động (điện thoại 30 khung/giây – mát máy)', high: 'Cao (60 khung/giây – máy nóng hơn)', low: 'Thấp (nhẹ nhất – mát máy)' };
+const DC_MOBILE = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch { return false; } })();
+/** Giới hạn khung hình: Cao 60 · Thấp 30 · Tự động: điện thoại 30, máy tính 60 (màn 120Hz không vẽ gấp đôi). */
+const dcFpsCap = () => (DC.low ? 30 : DC.gfx === 'high' ? 60 : DC_MOBILE ? 30 : 60);
 function dcGfxCalc() { const mainLow = typeof GFX !== 'undefined' && GFX.mode === 'low'; DC.low = DC.gfx === 'low' || (DC.gfx === 'auto' && (DC.autoLow || mainLow)); return DC.low; }
 function dcGfxApply() { const was = DC.low; dcGfxCalc(); if (was !== DC.low || !DC.bg) { DC.bg = null; dcResize(); } const b = DC.root && DC.root.querySelector('#dcGfx'); if (b) b.title = 'Đồ hoạ: ' + DC_GFX_NAME[DC.gfx] + (DC.gfx === 'auto' ? (DC.low ? ' – đang Thấp' : ' – đang Cao') : ''); }
 /** Tự động: fps trung bình < 38 trong 3 giây liên tiếp khi đang đánh → chuyển Thấp. */
@@ -14606,7 +14615,7 @@ function dcFpsWatch(now) {
   if (DC.gfx !== 'auto' || DC.autoLow || !DC.running || document.hidden) { DC.fpsT = now; DC.fpsN = 0; return; }
   DC.fpsN = (DC.fpsN || 0) + 1; if (!DC.fpsT) DC.fpsT = now; const el = now - DC.fpsT; if (el < 1000) return;
   const fps = DC.fpsN * 1000 / el; DC.fpsT = now; DC.fpsN = 0;
-  DC.fpsBad = fps < 38 ? DC.fpsBad + 1 : 0;
+  DC.fpsBad = fps < dcFpsCap() * 0.65 ? DC.fpsBad + 1 : 0;
   if (DC.fpsBad >= 3) { DC.autoLow = 1; dcGfxApply(); dcToast('🎨 Máy hơi yếu – đã chuyển đồ hoạ Thấp'); }
 }
 function dcResize() {
@@ -14615,7 +14624,7 @@ function dcResize() {
   const w = DC.rot ? H : W, h = DC.rot ? W : H;
   DC.root.classList.toggle('rot', DC.rot); DC.root.style.width = w + 'px'; DC.root.style.height = h + 'px';
   const ch = h - 78; DC.scale = ch / DC_VH; DC.vw = Math.max(640, Math.min(1280, Math.round(w / DC.scale)));
-  dcGfxCalc(); DC.dpr = DC.low ? 1 : Math.min(2, window.devicePixelRatio || 1);
+  dcGfxCalc(); DC.dpr = DC.low ? 1 : Math.min(DC.gfx === 'auto' && DC_MOBILE ? 1.5 : 2, window.devicePixelRatio || 1);
   DC.cv.style.width = w + 'px'; DC.cv.style.height = ch + 'px'; DC.cv.width = Math.round(w * DC.dpr); DC.cv.height = Math.round(ch * DC.dpr);
   DC.scale = (w / DC.vw); // khớp chiều ngang, chiều dọc theo DC_VH
   DC.cv.style.height = Math.round(DC_VH * DC.scale) + 'px'; DC.cv.height = Math.round(DC_VH * DC.scale * DC.dpr);
@@ -14625,6 +14634,9 @@ function dcResize() {
 }
 function dcLoop(now) {
   if (!DC.on) return;
+  // giới hạn khung hình cho đỡ nóng máy; đang dừng / màn chờ / hết trận chỉ vẽ 12 khung/giây
+  const idle = !DC.running || (DC.s && DC.s.over) || document.hidden, gap = 1000 / (idle ? 12 : dcFpsCap()) - 4;
+  if (DC.last && now - DC.last < gap) { DC.raf = requestAnimationFrame(dcLoop); return; }
   const dt = Math.min(0.05, (now - (DC.last || now)) / 1000); DC.last = now;
   if (DC.running && !document.hidden) for (let n = 0; n < DC.speed; n++) dcStep(dt);
   if (DC.follow || (!DC.follow && now - DC.followAt > 6000 && DC.running)) {

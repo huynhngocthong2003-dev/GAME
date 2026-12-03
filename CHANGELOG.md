@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Giảm nóng máy
+- Đại Chiến Pha Lê giới hạn khung hình: Tự động trên điện thoại 30 khung/giây (độ nét tối đa 1,5x), Cao 60, Thấp 30. Màn chờ / tạm dừng / hết trận chỉ vẽ 12 khung/giây. Đo trên giả lập điện thoại: CPU bận ~97% → ~33% (Tự động), ~18% (Thấp).
+- Khi mở Đại Chiến Pha Lê, vòng lặp game chính và hoạt ảnh Sảnh phía sau tạm nghỉ.
+- Game chính: màn 90–144Hz chỉ vẽ tối đa ~60 khung/giây; chọn Đồ hoạ Thấp thì 30 khung/giây.
+- Đã kiểm tra: chơi với bạn, vàng và kinh nghiệm hai bên tăng như nhau (độ khó không ảnh hưởng).
+
 ## Đấu Trường – Đại Chiến Pha Lê: hiệu ứng hoành tráng cho mọi bóng S + chế độ máy yếu
 - Mọi bóng S có lớp hiệu ứng riêng (chỉ hình ảnh, sát thương giữ nguyên): Lãnh Địa hiện miếu thờ đỏ + chém xuyên màn hình; Siêu Tân Tinh có mặt trời nhỏ trên đầu & vũng nham thạch; Phượng Hoàng dang cánh lửa, tái sinh có cột lửa; Cuồng Phong mây đen mưa & sét đánh tạo hố; Tường Băng phủ băng nhọn, tường vỡ vụn khi tan; Xoáy Tinh Vân hút đá vụn; Đảo Trọng Trường nghiêng màn hình, đá bay lên rồi nện hố rộng; Gậy Như Ý dài vàng óng xé rãnh, phân thân hiện từ mây; Lửa Thanh Tẩy cột sáng & vòng phù văn; Lãnh Địa Khép Kín vòng tím co lại; Cửu Vĩ Hồ xoè 9 đuôi; Kiếm Sĩ Hắc Ảnh tối màn hình + chém chéo xanh–đỏ; Ma Vương Slime cổng nước; Túi Bảo Bối vẽ riêng từng món (cửa, đèn pin, chong chóng, súng hơi); Tia Nghịch Đảo gương vỡ; Đảo Nghịch đảo màu màn hình + dấu “?”; Ký Sinh/Slime vũng nhầy; Móc Câu xích sắt & mỏ neo nện hố.
 - Nút 🎨 Đồ hoạ: Tự động / Cao / Thấp (lưu lại). Tự động: nếu máy chạy dưới ~38 khung hình/giây trong 3 giây thì tự chuyển Thấp. Thấp: độ phân giải 1x, bỏ mây/chim/ánh đèn/tiền cảnh, hạt còn 1/3, vết đất đơn giản, bỏ hiệu ứng trang trí nặng. Dùng được cả khi chơi với bạn.
