@@ -10222,7 +10222,7 @@ const strArr = (a) => (Array.isArray(a) ? a.filter(fidOk).slice(0, 40) : []);
 const MODE_KEYS = ['v1', 'v2', 'v4', 'ffa'];
 
 /** Trạng thái kết nối Sảnh Chính (thấy ai đang online, lời mời kết bạn / vào phòng, phòng công khai để ghép trận). */
-const HALL = { room: null, peers: [], lastPres: '', myInv: {}, invAt: {}, invTimers: {}, seenInv: new Set(), dismissed: new Set(), notices: [], myEmote: null };
+const HALL = { room: null, peers: [], lastPres: '', myInv: {}, invAt: {}, dcInv: {}, dcInvAt: {}, invTimers: {}, seenInv: new Set(), dismissed: new Set(), notices: [], myEmote: null };
 /** Ghép trận ngẫu nhiên. */
 const MM = { searching: false, mode: 'v1', t0: 0, wait: 0, timer: 0, public: false };
 
@@ -10288,9 +10288,11 @@ function hallPresence() {
   if (!HALL.room) return;
   const now = Date.now();
   for (const f of Object.keys(HALL.myInv)) if (now - (HALL.invAt[f] || 0) > 90000) { delete HALL.myInv[f]; delete HALL.invAt[f]; }
+  // lời mời Đại Chiến Pha Lê: chỉ giữ khi mình còn đang chờ trong đúng phòng đó (tối đa 90 giây)
+  for (const f of Object.keys(HALL.dcInv)) if (now - (HALL.dcInvAt[f] || 0) > 90000 || !(DC.net && DC.net.role === 'host' && !DC.net.started && !DC.net.opp && String(DC.net.code) === HALL.dcInv[f])) { delete HALL.dcInv[f]; delete HALL.dcInvAt[f]; }
   const p = {
     f: Save.fid, n: myName(), st: Save.status, em: HALL.myEmote, rc: NET.room ? NET.code : '',
-    fr: Save.sent.map((x) => x.f).slice(0, 30), ac: Save.acc.slice(-30), iv: HALL.myInv, ivt: HALL.invAt, pf: myProfileCard(),
+    fr: Save.sent.map((x) => x.f).slice(0, 30), ac: Save.acc.slice(-30), iv: HALL.myInv, ivt: HALL.invAt, dv: HALL.dcInv, dvt: HALL.dcInvAt, pf: myProfileCard(),
   };
   // phòng công khai đang chờ ghép trận
   if (MM.public && NET.role === 'host' && NET.lob && NET.ph === 'lobby') {
@@ -10318,6 +10320,7 @@ function onHallPeers(peers) {
       st: STATUSES[pr.st] ? pr.st : 'ready',
       em: Array.isArray(pr.em) && ALL_EMOTES.includes(pr.em[0]) && Number.isFinite(pr.em[1]) ? pr.em : null,
       pf: cleanProfile(pr.pf), pub, ivt: pr.ivt && typeof pr.ivt === 'object' ? pr.ivt : null,
+      dv: pr.dv && typeof pr.dv === 'object' ? pr.dv : {}, dvt: pr.dvt && typeof pr.dvt === 'object' ? pr.dvt : null,
     });
   }
   let changed = false;
@@ -10340,6 +10343,12 @@ function onHallPeers(peers) {
     if (fr && roomCodeOk(code) && !HALL.seenInv.has(key)) {
       HALL.seenInv.add(key);
       if (!(NET.room && NET.code === String(code)) && Save.status !== 'busy') pushNotice({ kind: 'room', f: p.f, n: p.n, code: String(code) });
+    }
+    // lời mời Đại Chiến Pha Lê từ bạn bè
+    const dcc = String(p.dv[Save.fid] || ''), dkey = 'dc:' + p.f + ':' + dcc + ':' + (p.dvt && Number.isFinite(p.dvt[Save.fid]) ? p.dvt[Save.fid] : '');
+    if (fr && /^\d{3,4}$/.test(dcc) && !HALL.seenInv.has(dkey)) {
+      HALL.seenInv.add(dkey);
+      if (!(DC.net && String(DC.net.code) === dcc) && Save.status !== 'busy') pushNotice({ kind: 'dc', f: p.f, n: p.n, code: dcc });
     }
   }
   // lời mời kết bạn mới
@@ -10435,13 +10444,15 @@ function pushNotice(n) {
   if (HALL.notices.length > 3) HALL.notices.shift();
   const id = HALL.notices[HALL.notices.length - 1].id;
   // tự ẩn (lời mời kết bạn vẫn nằm trong tab Bạn bè → Lời mời)
-  setTimeout(() => { HALL.notices = HALL.notices.filter((x) => x.id !== id); renderNotices(); }, n.kind === 'room' ? 30000 : n.kind === 'gift' ? 20000 : 12000);
+  setTimeout(() => { HALL.notices = HALL.notices.filter((x) => x.id !== id); renderNotices(); }, (n.kind === 'room' || n.kind === 'dc') ? 30000 : n.kind === 'gift' ? 20000 : 12000);
   Sound.play('coin');
   renderNotices();
 }
 function renderNotices() {
   $('notices').innerHTML = HALL.notices.map((n) => n.kind === 'gift'
     ? `<div class="notice gift"><div>🎁 <b>Bạn có quà mới!</b><br>${escapeHtml(n.n)} · 💰 <b>${(n.gold || 0).toLocaleString('vi-VN')}</b> Vàng</div><div class="row"><button class="btn gold sm" data-na="mail" data-id="${n.id}">📬 Mở hòm thư</button><button class="btn sm ghost" data-na="x" data-id="${n.id}">Để sau</button></div></div>`
+    : n.kind === 'dc'
+    ? `<div class="notice"><div>⚔ <b>${escapeHtml(n.n)}</b> mời bạn đấu <b>Đại Chiến Pha Lê</b> (PL-${n.code})</div><div class="row"><button class="btn primary sm" data-na="dc" data-id="${n.id}">⚔ Vào trận ngay</button><button class="btn sm" data-na="x" data-id="${n.id}">Bỏ qua</button></div></div>`
     : n.kind === 'room'
     ? `<div class="notice"><div>📨 <b>${escapeHtml(n.n)}</b> mời bạn vào <b>PHÒNG-${n.code}</b></div><div class="row"><button class="btn primary sm" data-na="go" data-id="${n.id}">⚡ Tham gia ngay</button><button class="btn sm" data-na="x" data-id="${n.id}">Bỏ qua</button></div></div>`
     : `<div class="notice"><div>🤝 <b>${escapeHtml(n.n)}</b> <span class="fcode">#${n.f}</span> muốn kết bạn</div><div class="row"><button class="btn primary sm" data-na="ok" data-id="${n.id}">Đồng ý</button><button class="btn sm" data-na="no" data-id="${n.id}">Từ chối</button><button class="btn sm ghost" data-na="x" data-id="${n.id}">Để sau</button></div></div>`).join('');
@@ -10454,6 +10465,7 @@ $('notices').addEventListener('click', (e) => {
   renderNotices();
   if (!n) return;
   if (b.dataset.na === 'go') joinFriendRoom(n.code);
+  else if (b.dataset.na === 'dc') dcJoinInvite(n.code);
   else if (b.dataset.na === 'mail') openMailbox();
   else if (b.dataset.na === 'ok') { addFriend(n.f, n.n, true); toast(`🤝 Đã kết bạn với <b>${escapeHtml(n.n)}</b>`); }
   else if (b.dataset.na === 'no') { HALL.dismissed.add(n.f); renderPage(); renderFriendBadge(); }
@@ -13352,7 +13364,7 @@ const DC_EVO = [0, 280, 650, 1150, 1800];          // kinh nghiệm cần để 
 const DC_BASE_HP = [1100, 1250, 1400, 1550, 1700];
 const DC_METEOR_CD = 75, DC_TURRET_COST = 150, DC_MAX_UNITS = 14, DC_STORM_AT = 540;
 const DC_REWARD_WIN = 120, DC_REWARD_LOSE = 20, DC_DAY_MAX = 10;
-const DC_MOMENTUM = 0.35;                          // Đà tiến quân
+const DC_HOME = 0.35;                              // Lợi thế sân nhà: đánh mạnh hơn khi đứng gần thành mình
 const DC_QUEUE_MAX = 5;                             // hàng chờ ra quân tối đa
 const DC_RANGE = 170;                               // tầm bắn của bóng đánh xa
 /** Bóng đánh xa: đứng sau bắn đạn (pháp sư, xạ thủ, bắn tỉa, tia sét, sóng âm, băng, bumerang…). */
@@ -13498,9 +13510,9 @@ function dcStep(dt) {
   const U = s.units;
   for (const u of U) {
     const P = s.sides[u.side], dir = P.dir;
-    // Đà tiến quân: càng tiến xa khỏi thành mình đánh càng mạnh (tối đa +35% sát thành địch) → bên đẩy được tiền tuyến có lợi
+    // Lợi thế sân nhà: địch kéo tới gần thành mình thì bóng mình đánh mạnh hơn (tối đa +35% ngay cổng thành, giảm dần về 0 ở giữa đường)
     const bigOn = (u.big || 0) > s.t, stunned = (u.stun || 0) > s.t, conf = (u.conf || 0) > s.t;
-    const atk = u.atk * (bigOn ? 1.25 : 1) * (1 + DC_MOMENTUM * Math.max(0, Math.min(1, (u.x - DC_BASE_X[u.side]) * dir / (DC_W - 240))));
+    const atk = u.atk * (bigOn ? 1.25 : 1) * (1 + DC_HOME * Math.max(0, Math.min(1, 1 - (u.x - DC_BASE_X[u.side]) * dir / (DC_W / 2))));
     const spd = u.spd * ((u.slow || 0) > s.t ? 0.5 : 1);
     u.hitCd = Math.max(0, u.hitCd - dt * ((u.haste || 0) > s.t ? 1.4 : 1)); if (!stunned) u.skT -= dt; u.flash = Math.max(0, u.flash - dt); u.sq = Math.max(0, (u.sq || 0) - dt * 5);
     if (stunned || conf) { // choáng: đứng im · rối loạn: lùi về phía thành mình
@@ -14480,6 +14492,10 @@ function dcBuildUi() {
     .dc-sv .ld b{font-size:12px;white-space:nowrap}.dc-sv .ld span{display:flex;gap:1px;min-width:0;overflow:hidden}.dc-sv .ld img{width:17px;height:17px;flex:none}.dc-sv .ld em{font-size:11px;color:#9aa6cf;font-style:normal}
     .dc-sv .sv{flex:none;border:0;border-left:1.5px solid #3b4590;background:#1e2560;color:#fde68a;width:34px;font-size:15px;cursor:pointer}
     body.dc-on #chatFab{z-index:9500;bottom:96px}
+    body.dc-on #notices{z-index:9600}
+    .dc-inv{margin-top:8px;max-height:170px;overflow:auto;text-align:left}.dc-inv h3{margin:4px 0;font-size:14px}.dc-invnote{margin:2px 0;font-size:12px;color:#9aa6cf}
+    .dc-invrow{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;background:#ffffff0d;margin-bottom:4px}.dc-invrow b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dc-invrow small{color:#9aa6cf}
+    .dc-invrow .dot{width:9px;height:9px;border-radius:50%;background:#64748b}.dc-invrow .dot.on{background:#22c55e;box-shadow:0 0 6px #22c55e}
     body.dc-on>header.appbar,body.dc-on>#hub,body.dc-on>.lobby,body.dc-on>#arenaView,body.dc-on>#bottomNav{visibility:hidden}
     body.dc-on>header.appbar *,body.dc-on>#hub *,body.dc-on>.lobby *,body.dc-on>#bottomNav *{animation-play-state:paused!important}
     #dcRoot:has(.dc-intro:not([hidden])) .dc-chatbtn,#dcRoot:has(.dc-intro:not([hidden])) .dc-chat{display:none}
@@ -14524,6 +14540,7 @@ function dcBuildUi() {
       <li>Bóng gọi ra <b>xếp hàng</b> ra trận lần lượt (tối đa 5). Bóng pháp sư, xạ thủ… <b>đứng sau bắn xa</b>.</li>
       <li>Hạ bóng địch được <b>vàng & kinh nghiệm</b>. Đầy thanh thì <b>Tiến hoá</b> để mở bóng bậc cao hơn.</li>
       <li><b>☄ Mưa Sao Băng</b> quét đường trước tiền tuyến · <b>Súng gác</b> bảo vệ thành.</li>
+      <li><b>🛡 Lợi thế sân nhà</b>: bóng đứng gần thành mình đánh mạnh hơn (tối đa +35% ngay cổng thành) – địch càng lấn sâu càng khó.</li>
       <li>Đường dài gấp 3 màn hình: vuốt ngang hoặc chạm bản đồ nhỏ để xem. Phá Pha Lê địch để thắng!</li></ul></div></div>
     <div class="dc-intro" id="dcBotBox" hidden><div class="dc-endbox"><div class="dc-selh"><h2>🤖 Đấu máy · chọn độ khó</h2><button class="dc-help" id="dcBotX" aria-label="Quay lại">↩</button></div>
       <div class="dc-dlv">${Object.entries(DC_DIFF).map(([k, v]) => `<button data-dcdiff="${k}" class="${DC.diff === k ? 'on' : ''}"><b>${v.label}</b><small>${{ easy: 'Máy ít vàng, ra quân chậm', normal: 'Máy ngang sức bạn', hard: 'Máy giàu, ra quân nhanh' }[k]}</small></button>`).join('')}</div></div></div>
@@ -14533,8 +14550,8 @@ function dcBuildUi() {
         <div class="row" style="margin-bottom:8px"><button class="btn gold" id="dcCreate">🏰 Tạo phòng</button><button class="btn" id="dcFriendBack">↩ Quay lại</button></div>
         <div class="row"><input class="text" id="dcCode" maxlength="10" placeholder="PL-123" inputmode="numeric" style="flex:1;min-width:120px"><button class="btn primary" id="dcJoin">🚪 Vào phòng</button></div></div>
       <div id="dcFrWait" hidden><p id="dcWaitTxt" style="margin:4px 0 8px"></p>
-        <div class="row" style="margin-bottom:6px"><button class="btn gold" id="dcNetGo" hidden>⚔ Bắt đầu trận</button><button class="btn" id="dcCopy">📋 Sao chép lời mời</button><button class="btn" id="dcBack2">🏠 Rời phòng</button></div>
-        <p id="dcWaitSub" style="margin:0;font-size:13px;color:#9aa6cf"></p></div></div></div>
+        <div class="row" style="margin-bottom:6px"><button class="btn gold" id="dcNetGo" hidden>⚔ Bắt đầu trận</button><button class="btn" id="dcCopy">📤 Gửi link mời</button><button class="btn" id="dcBack2">🏠 Rời phòng</button></div>
+        <p id="dcWaitSub" style="margin:0;font-size:13px;color:#9aa6cf"></p><div id="dcInvList" class="dc-inv"></div></div></div></div>
     <button class="dc-chatbtn" id="dcChatBtn" aria-label="Chat">💬</button>
     <div class="dc-chat" id="dcChat" hidden><div class="dc-chatq">${['👍 Hay đấy!', '😂', 'GG!', '🔥 Cố lên!', '😱', '⏳ Chờ chút'].map((q) => `<button data-dcq="${q}">${q}</button>`).join('')}</div>
       <div class="dc-chatin"><input id="dcChatIn" maxlength="60" placeholder="Nhắn tin…"><button id="dcChatSend">Gửi</button></div></div>
@@ -14615,6 +14632,7 @@ function dcOnClick(e) {
   if (b.id === 'dcJoin') { dcNetOpen('guest', DC.root.querySelector('#dcCode').value); return; }
   if (b.id === 'dcFriendBack') { dcFriendPanel(false); return; }
   if (b.id === 'dcCopy') { dcCopyInvite(); return; }
+  if (b.dataset.dcinv) { dcInviteFriend(b.dataset.dcinv); return; }
   if (b.id === 'dcNetGo') { dcNetStart(); return; }
   if (b.id === 'dcChatBtn') { dcChatToggle(); return; }
   if (b.dataset.dcq) { dcChatSend(b.dataset.dcq); return; }
@@ -14776,6 +14794,29 @@ function dcNetWaitUi() {
     : `Phòng <b style="color:#fbbf24">PL-${n.code}</b><br>${has ? `✅ Đã gặp <b>${escapeHtml(n.oppName)}</b> – chờ chủ phòng bắt đầu…` : '⏳ Đang tìm chủ phòng… (kiểm tra lại mã nếu chờ lâu)'}`;
   r.querySelector('#dcNetGo').hidden = !(n.role === 'host' && has);
   r.querySelector('#dcWaitSub').textContent = n.role === 'host' ? 'Bạn là Pha Lê xanh (bên trái) · bạn của bạn là Pha Lê đỏ (bên phải).' : 'Bạn là Pha Lê bên phải · chủ phòng bên trái.';
+  dcInvRender();
+}
+/** Chủ phòng: danh sách bạn bè – bạn đang online bấm 📨 Mời là nhận thông báo vào thẳng phòng (không cần nhập mã). */
+function dcInvRender() {
+  const n = DC.net, box = DC.root && DC.root.querySelector('#dcInvList'); if (!box) return;
+  if (!n || n.role !== 'host' || n.opp || n.started) { box.innerHTML = ''; return; }
+  const F = (typeof Save !== 'undefined' && Array.isArray(Save.friends)) ? Save.friends : [], hall = typeof HALL !== 'undefined' && HALL.room, on = (f) => hall && HALL.peers.some((p) => p.f === f && p.st !== 'busy');
+  if (!F.length) { box.innerHTML = '<h3>👥 Mời bạn bè</h3><p class="dc-invnote">Chưa có bạn bè – kết bạn ở mục 👥 Bạn bè ngoài Sảnh, hoặc bấm 📤 Gửi link mời.</p>'; return; }
+  const L = [...F].sort((a, b) => on(b.f) - on(a.f)).slice(0, 30);
+  box.innerHTML = '<h3>👥 Mời bạn bè</h3>' + (hall ? '' : '<p class="dc-invnote">Chưa kết nối máy chủ bạn bè – dùng 📤 Gửi link mời.</p>') + L.map((x) => { const o = on(x.f), sent = HALL && HALL.dcInv && HALL.dcInv[x.f] === String(n.code);
+    return `<div class="dc-invrow"><span class="dot ${o ? 'on' : ''}"></span><b>${escapeHtml(x.n || '#' + x.f)}</b><small>${o ? 'đang online' : 'ngoại tuyến'}</small>${o ? `<button class="btn sm ${sent ? '' : 'gold'}" data-dcinv="${escapeHtml(x.f)}">${sent ? '✅ Đã mời' : '📨 Mời'}</button>` : ''}</div>`; }).join('');
+}
+function dcInviteFriend(f) {
+  const n = DC.net; if (!n || n.role !== 'host' || typeof HALL === 'undefined' || !HALL.room) { dcToast('Chưa kết nối – dùng 📤 Gửi link mời'); return; }
+  HALL.dcInv = { ...(HALL.dcInv || {}), [f]: String(n.code) }; HALL.dcInvAt = { ...(HALL.dcInvAt || {}), [f]: Date.now() }; hallPresence();
+  const fr = Save.friends.find((x) => x.f === f); dcToast('📨 Đã mời ' + ((fr && fr.n) || 'bạn') + ' – chờ bạn vào phòng'); dcInvRender();
+}
+/** Bấm ⚔ Vào trận ngay trên thông báo mời: mở Đại Chiến Pha Lê và vào thẳng phòng. */
+function dcJoinInvite(code) {
+  code = String(code); if (!/^\d{3,4}$/.test(code)) return;
+  if (UI.view === 'arena') { toast('Đang trong trận – kết thúc trận trước rồi vào Đại Chiến Pha Lê.'); return; }
+  if (DC.on && DC.net) { if (String(DC.net.code) !== code) dcToast('Bạn đang ở phòng khác – rời phòng trước'); return; }
+  if (!DC.on) openDaiChien(); if (!DC.on) return; dcFriendPanel(true); dcNetOpen('guest', code);
 }
 /** Gửi trạng thái của mình (chủ phòng kèm ảnh chụp trận). */
 function dcNetPub() {
@@ -14891,6 +14932,8 @@ function dcCopyInvite() {
   const url = location.origin + location.pathname + '?pl=' + n.code;
   const txt = `⚔ Vào Đại Chiến Pha Lê với mình! Mã phòng PL-${n.code} · ${url}`;
   const done = () => dcToast('📋 Đã sao chép lời mời – gửi cho bạn nhé');
+  // điện thoại: mở bảng chia sẻ (Zalo, Messenger…); không có thì sao chép
+  if (navigator.share) { navigator.share({ title: 'Đại Chiến Pha Lê', text: `⚔ Vào Đại Chiến Pha Lê với mình! Mã phòng PL-${n.code}`, url }).catch((e) => { if (!e || e.name !== 'AbortError') { try { navigator.clipboard.writeText(txt).then(done, () => dcToast('Mã phòng: PL-' + n.code)); } catch { dcToast('Mã phòng: PL-' + n.code); } } }); return; }
   try { navigator.clipboard.writeText(txt).then(done, () => dcToast('Mã phòng: PL-' + n.code)); } catch { dcToast('Mã phòng: PL-' + n.code); }
 }
 // ----- 💬 chat nhanh trong trận -----

@@ -1,5 +1,10 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: mời bạn bè 1 chạm, lợi thế sân nhà
+- Chủ phòng thấy danh sách bạn bè (đang online / ngoại tuyến) ngay trong phòng chờ, bấm 📨 Mời → bạn nhận thông báo “⚔ … mời bạn đấu Đại Chiến Pha Lê” với nút ⚔ Vào trận ngay, vào thẳng phòng không cần nhập mã. Lời mời tự huỷ khi bạn đã vào, trận bắt đầu, rời phòng hoặc sau 90 giây.
+- Nút 📤 Gửi link mời: trên điện thoại mở bảng chia sẻ (Zalo, Messenger…), máy tính thì sao chép link; bấm link là tự vào phòng.
+- Sửa: “Đà tiến quân” bị ngược (bóng càng tiến sát thành địch càng mạnh). Giờ là Lợi thế sân nhà: bóng đứng gần thành mình đánh mạnh hơn, tối đa +35% ngay cổng thành, giảm dần về 0 ở giữa đường. Ghi vào luật chơi.
+
 ## Đấu Trường – Đại Chiến Pha Lê: cân bằng bậc S lấy Lục Nhãn (Gojo) làm chuẩn
 - Mỗi bóng S có hệ số máu & công riêng (0,96–1,10), tự dò bằng đấu vòng tròn bậc S qua 6 vòng sao cho độ chênh máu trung bình của từng bóng bằng Lục Nhãn (Lục Nhãn giữ nguyên = 1). Sau cân bằng: chênh lệch so với Lục Nhãn trong ±1,4% máu; khoảng tỉ lệ thắng cao–thấp giảm từ 69 xuống ~30 điểm, đa số bóng 46–55%.
 - Vì sức mạnh đã ngang nhau, mọi bóng S cùng giá với Lục Nhãn: 460 vàng (trước 420–480).
