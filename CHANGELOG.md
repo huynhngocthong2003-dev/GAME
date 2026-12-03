@@ -1,5 +1,12 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: sửa Trạm Năng Lượng, tăng sức Hắc Ảnh / Ký Sinh / Móc Câu
+- Trạm Năng Lượng (bậc A): bỏ vùng hồi máu cả nhóm (gần như hồi liên tục). Giờ: hồi 15% máu cho bản thân + dựng 1 trạm (trạm mới thay trạm cũ) – đồng minh đứng gần trạm đánh nhanh hơn 40% (dấu ⚡).
+- Kiếm Sĩ Hắc Ảnh: mỗi nhát trong 10 nhát chém lan thêm 1 địch gần đó (60%).
+- Ký Sinh Trùng: ký sinh mục tiêu chính và lây sang 2 địch gần nhất (làm chậm + hút máu), có xúc tu xanh nối các mục tiêu.
+- Móc Câu Nảy Tường: Móc Câu Phản Xạ nảy qua lại giữa các địch và mặt đất 4 lần, mỗi lần trúng gây choáng (trúng lại cùng địch 45%), nhát cuối giật mục tiêu và nện hố; xích sắt zigzag, tia lửa, mỏ neo.
+- Kiểm tra cân bằng: sát thương nhóm (6 bóng) Hắc Ảnh 1061→1696, Ký Sinh 398→1218, Móc Câu ≈ trung vị bậc S; tỉ lệ thắng tay đôi Móc Câu 41%→76%, Hắc Ảnh 73%, Ký Sinh 66%.
+
 ## Đấu Trường – Sửa lỗi đứng game ở Đại Chiến Pha Lê
 - Sửa: Ma Vương Slime triệu hồi lính làm đứng cả trận (hiệu ứng cổng nước vẽ vòng tròn bán kính âm ở khung hình đầu).
 - Bảo vệ vòng lặp: lỗi trong một khung hình chỉ bị bỏ qua, trận vẫn chạy tiếp. Đã chạy thử trực tiếp cả 25 tuyệt kỹ bậc S.
