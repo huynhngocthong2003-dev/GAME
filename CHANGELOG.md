@@ -1,5 +1,14 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: tuyệt chiêu đổi theo thời kỳ
+- Nút ☄ (trước là Mưa Sao Băng) đổi chiêu mỗi lần tiến hoá, sức mạnh vẫn tăng theo bậc, hồi chiêu 75 giây như cũ:
+  - 🌋 Sơ Khai – Mưa Thiên Thạch: 9 tảng đá lửa rơi, để lại vệt cháy.
+  - 🦣 Tiền Sử – Voi Ma Mút Càn Quét: voi ma mút lao dọc đường, húc mỗi bóng địch 1 lần và hất văng xa.
+  - 🏰 Trung Đại – Mưa Tên: 18 mũi tên trút xuống, làm chậm địch 2,5 giây.
+  - 🏙 Hiện Đại – Không Kích: máy bay ném bom bay ngang, 7 quả bom nổ lớn để lại hố.
+  - 🚀 Tương Lai – Laser Vệ Tinh: báo trước rồi tia laser quét dọc đường, choáng ngắn mỗi lần trúng.
+- Đấu với bạn: chiêu và hình ảnh đồng bộ 2 máy, thông báo “X tung …!” theo đúng chiêu của đối thủ. Luật chơi ghi danh sách chiêu.
+
 ## Đấu Trường – Đại Chiến Pha Lê: 5 thời kỳ theo bậc tiến hoá
 - Mỗi bậc là một thời kỳ: 🌋 Sơ Khai (D) → 🦣 Tiền Sử (C) → 🏰 Trung Đại (B) → 🏙 Hiện Đại (A) → 🚀 Tương Lai (S). Nửa sân của mỗi bên (trời, núi/nhà xa, cảnh giữa, mặt đường, đèn, tiền cảnh) và thành đổi theo thời kỳ của bên đó ngay khi tiến hoá.
 - Sơ Khai: núi lửa phun khói, cột bazan, dương xỉ khổng lồ, đường đá nứt dung nham, tro bụi bay; thành là hang đá núi lửa.
