@@ -13420,7 +13420,7 @@ function dcAct(side, kind, arg) {
     const bx = DC_BASE_X[side];
     for (let k = 0; k < 3; k++) dcRing(bx, 190, 90 + k * 60, side ? '#fb7185' : '#7dd3fc', 0.8 + k * 0.2, 8);
     dcBurst(bx, 190, '#fde68a', 40, 320);
-    dcText(bx, 90, `⬆ TIẾN HOÁ BẬC ${DC_TIERS[P.tier]}!`, '#fde68a', 30);
+    dcText(bx, 90, `⬆ BẬC ${DC_TIERS[P.tier]} · ${dcEraName(P.tier).toUpperCase()}!`, '#fde68a', 28);
     dcSnd('grow'); dcSnd('jackpot');
     return true;
   }
@@ -13943,127 +13943,256 @@ function dcAi(dt) {
 }
 
 // ---------- VẼ ----------
-/** Dựng nền toàn đường một lần: hoàng hôn + phế tích cổ (thành ta) → hố xoáy giữa → thành phố neon (thành địch). */
-/** Nền nhiều lớp trôi theo camera (parallax): trời (động) · xa 0,25 · giữa 0,55 · mặt đất 1 · tiền cảnh 1,2.
- *  Phía thành ta: hoàng hôn, núi tuyết, lâu đài, cầu dẫn nước, cây bách, đèn lồng · giữa sân: đảo đá bay + pha lê ·
- *  phía thành địch: đêm cực quang, thành phố neon nhiều tầng, tháp đèn hiệu, cầu treo, vũng nước phản chiếu. */
+/** 5 thời kỳ theo bậc tiến hoá. Mỗi nửa sân (và thành) vẽ theo thời kỳ của bên đó → lên bậc là nửa sân đổi thời kỳ.
+ *  Giữa sân là “khe thời gian” pha lê ngăn 2 thời kỳ. Nền nhiều lớp trôi theo camera (parallax): trời (động) · xa 0,25 · giữa 0,55 · mặt đất 1 · tiền cảnh 1,2. */
+const DC_ERA = [
+  { name: 'Sơ Khai', icon: '🌋', sky: ['#2a0f12', '#5a1d16', '#b4441f', '#f59e4b'], lamp: 'lava', fore: ['brock', 'fern'], fly: 'ember' },
+  { name: 'Tiền Sử', icon: '🦣', sky: ['#2f6fb0', '#6fb0e0', '#bfe3f2', '#f3efcf'], lamp: 'fire', fore: ['grass', 'rock'], fly: '' },
+  { name: 'Trung Đại', icon: '🏰', sky: ['#241f5e', '#6b3f8e', '#e98a6a', '#ffe2b0'], lamp: 'lantern', fore: ['grass', 'rock'], fly: 'fly' },
+  { name: 'Hiện Đại', icon: '🏙', sky: ['#1b2b4a', '#3f5f86', '#a3b8cc', '#f2c48d'], lamp: 'street', fore: ['cone', 'bush'], fly: '' },
+  { name: 'Tương Lai', icon: '🚀', sky: ['#040719', '#111a44', '#2b1d5a', '#3a2466'], lamp: 'neon', fore: ['pipe', 'crate'], fly: '' },
+];
+const dcEraName = (t) => (DC_ERA[t] ? DC_ERA[t].icon + ' ' + DC_ERA[t].name : '');
 const DC_PAR = [0.25, 0.55, 1];
 const dcLX = (X, f) => X * f + 480 * (1 - f); // vị trí trên lớp có hệ số f để hiện ở đúng chỗ khi camera nhìn tới X
 function dcBuildBg() {
   const k = Math.min(1.5, DC.dpr), ext = 1400;
-  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const mk = (f) => { const w = Math.round(DC_W * f + ext), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(DC_VH * k); const c = cv.getContext('2d'); c.scale(k, k); return { cv, c, f, w }; };
-  const mid = DC_W / 2;
-  // ===== LỚP XA (0,25): núi tuyết + lâu đài · đảo bay xa · đường chân trời thành phố =====
-  const L0 = mk(DC_PAR[0]), a = L0.c;
-  for (const [col, base, amp, step] of [['#9a6aa8', 250, 90, 70], ['#6e4a8e', 270, 60, 55]]) {
-    a.fillStyle = col; a.beginPath(); a.moveTo(0, 320); let x = 0;
-    while (x < dcLX(1500, 0.25)) { const h = base - rnd() * amp; a.lineTo(x, h); if (col === '#9a6aa8' && h < base - amp * 0.6) { a.save(); a.fillStyle = '#f5e9ff'; a.beginPath(); a.moveTo(x - 14, h + 16); a.lineTo(x, h); a.lineTo(x + 14, h + 16); a.lineTo(x + 6, h + 12); a.lineTo(x, h + 18); a.lineTo(x - 6, h + 12); a.closePath(); a.fill(); a.restore(); a.fillStyle = col; } x += step; }
-    a.lineTo(x, 320); a.closePath(); a.fill();
-  }
-  // lâu đài trên đồi xa (cửa sổ sáng)
-  { const x0 = dcLX(520, 0.25); a.fillStyle = '#4a3466'; a.beginPath(); a.moveTo(x0 - 90, 270); a.quadraticCurveTo(x0, 200, x0 + 90, 270); a.fill();
-    a.fillStyle = '#3a2858'; for (const [dx, h, w] of [[-40, 70, 18], [-14, 100, 22], [14, 84, 20], [38, 60, 16]]) { a.fillRect(x0 + dx - w / 2, 232 - h, w, h + 10); a.beginPath(); a.moveTo(x0 + dx - w / 2 - 4, 232 - h); a.lineTo(x0 + dx, 232 - h - 22); a.lineTo(x0 + dx + w / 2 + 4, 232 - h); a.fill(); }
-    a.fillStyle = '#ffd58a'; for (const [dx, y] of [[-40, 190], [-14, 160], [-14, 182], [14, 176], [38, 200]]) a.fillRect(x0 + dx - 2, y, 4, 6); }
-  // chân trời thành phố xa + tháp đèn hiệu
-  for (let i = 0; i < 40; i++) { const x = dcLX(1750 + i * 30, 0.25) + rnd() * 6, h = 60 + rnd() * 120; a.fillStyle = '#1c2452'; a.fillRect(x, 300 - h, 10 + rnd() * 14, h); a.fillStyle = 'rgba(125,211,252,.55)'; for (let j = 0; j < 3; j++) if (rnd() < 0.6) a.fillRect(x + 3, 300 - h + 10 + rnd() * (h - 20), 3, 2); }
-  { const x = dcLX(2350, 0.25); a.fillStyle = '#151c44'; a.beginPath(); a.moveTo(x - 10, 300); a.lineTo(x - 4, 70); a.lineTo(x + 4, 70); a.lineTo(x + 10, 300); a.fill(); a.fillStyle = '#22d3ee'; a.fillRect(x - 1, 60, 2, 12); }
-  // ===== LỚP GIỮA (0,55): cầu dẫn nước · tượng đổ · cây bách · đảo đá bay · toà nhà neon · cầu treo =====
-  const L1 = mk(DC_PAR[1]), b = L1.c;
-  const stone = b.createLinearGradient(0, 110, 0, 310); stone.addColorStop(0, '#c4ab84'); stone.addColorStop(1, '#6f5d45');
-  for (const [X0, X1, top] of [[250, 1050, 120], [1100, 1350, 170]]) {
-    const x0 = dcLX(X0, 0.55), x1 = dcLX(X1, 0.55);
-    b.fillStyle = stone; b.fillRect(x0, top, x1 - x0, 310 - top);
-    b.fillStyle = '#e2cfa8'; b.fillRect(x0, top - 6, x1 - x0, 8); b.fillRect(x0, top + 58, x1 - x0, 7);
-    b.fillStyle = 'rgba(70,52,104,.92)';
-    for (let x = x0 + 12; x + 52 < x1; x += 70) { b.beginPath(); b.moveTo(x, 310); b.lineTo(x, top + 110); b.arc(x + 26, top + 110, 26, Math.PI, 0); b.lineTo(x + 52, 310); b.fill(); }
-    for (let x = x0 + 14; x + 30 < x1; x += 46) { b.beginPath(); b.moveTo(x, top + 52); b.lineTo(x, top + 26); b.arc(x + 15, top + 26, 15, Math.PI, 0); b.lineTo(x + 30, top + 52); b.fill(); }
-    b.fillStyle = 'rgba(255,214,150,.18)'; for (let x = x0 + 12; x + 52 < x1; x += 140) b.fillRect(x, top + 84, 26, 226 - 84);
-    // dây leo & hoa
-    for (let x = x0 + 30; x < x1; x += 110 + rnd() * 60) { b.strokeStyle = '#4f7a2c'; b.lineWidth = 3; b.beginPath(); b.moveTo(x, top); let y = top; for (let j = 0; j < 6; j++) { y += 15; b.quadraticCurveTo(x + (j % 2 ? 9 : -9), y - 7, x + (rnd() - 0.5) * 6, y); } b.stroke(); b.fillStyle = '#6ea83a'; for (let j = 0; j < 6; j++) { b.beginPath(); b.arc(x + (j % 2 ? 4 : -4), top + 10 + j * 15, 4, 0, 7); b.fill(); } if (rnd() < 0.6) { b.fillStyle = '#f9a8d4'; b.beginPath(); b.arc(x + 3, top + 40, 3, 0, 7); b.fill(); } }
-  }
-  // tượng đổ & cây bách
-  { const x = dcLX(1180, 0.55); b.fillStyle = '#b8a07a'; b.fillRect(x - 18, 250, 36, 60); b.beginPath(); b.arc(x, 236, 18, 0, 7); b.fill(); b.fillStyle = '#8f7a5c'; b.fillRect(x - 26, 300, 52, 10); }
-  for (const X of [180, 420, 760, 980, 1300]) { const x = dcLX(X, 0.55), h = 90 + rnd() * 60; b.fillStyle = '#2f5a2a'; b.beginPath(); b.ellipse(x, 310 - h / 2, 14, h / 2, 0, 0, 7); b.fill(); b.fillStyle = '#3f7434'; b.beginPath(); b.ellipse(x - 4, 310 - h / 2, 7, h / 2 - 6, 0, 0, 7); b.fill(); }
-  // đảo đá bay có pha lê (giữa sân)
-  for (const [X, y, s] of [[1250, 120, 1], [1560, 90, 0.8], [1720, 150, 0.65]]) {
-    const x = dcLX(X, 0.55); b.fillStyle = '#5b4b6e'; b.beginPath(); b.moveTo(x - 50 * s, y); b.lineTo(x + 50 * s, y); b.lineTo(x + 20 * s, y + 46 * s); b.lineTo(x, y + 70 * s); b.lineTo(x - 22 * s, y + 44 * s); b.closePath(); b.fill();
-    b.fillStyle = '#7fae4a'; b.fillRect(x - 50 * s, y - 6 * s, 100 * s, 8 * s);
-    b.fillStyle = '#a78bfa'; b.beginPath(); b.moveTo(x, y - 40 * s); b.lineTo(x + 10 * s, y - 6 * s); b.lineTo(x - 10 * s, y - 6 * s); b.closePath(); b.fill();
-    b.strokeStyle = 'rgba(203,213,225,.5)'; b.lineWidth = 1.5; b.beginPath(); b.moveTo(x - 30 * s, y + 20 * s); b.lineTo(x - 50 * s, y + 120 * s); b.stroke();
-  }
-  // toà nhà neon tầng giữa + biển hiệu + cầu treo
-  for (let i = 0; i < 24; i++) {
-    const X = 1700 + i * 52, x = dcLX(X, 0.55) + rnd() * 10, w = 34 + rnd() * 30, h = 120 + rnd() * 160;
-    const g = b.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#1b2350'); g.addColorStop(1, '#0f1433'); b.fillStyle = g; b.fillRect(x, 310 - h, w, h);
-    b.fillStyle = 'rgba(103,232,249,.7)'; for (let r = 310 - h + 14; r < 300; r += 14) for (let cx = x + 5; cx < x + w - 6; cx += 9) if (rnd() < 0.35) b.fillRect(cx, r, 4, 5);
-    b.strokeStyle = ['#22d3ee', '#f472b6', '#a78bfa'][i % 3]; b.lineWidth = 2; b.beginPath(); b.moveTo(x, 310 - h); b.lineTo(x + w, 310 - h); b.stroke();
-  }
-  { const x0 = dcLX(2050, 0.55), x1 = dcLX(2300, 0.55); b.strokeStyle = '#334155'; b.lineWidth = 4; b.beginPath(); b.moveTo(x0, 200); b.quadraticCurveTo((x0 + x1) / 2, 240, x1, 200); b.stroke(); b.strokeStyle = '#22d3ee'; b.lineWidth = 1.5; b.beginPath(); b.moveTo(x0, 196); b.quadraticCurveTo((x0 + x1) / 2, 236, x1, 196); b.stroke(); }
-  // ===== LỚP MẶT ĐẤT (1): cỏ + đường đá cuội có viền (nửa đầu) → sàn kim loại neon (nửa sau) =====
-  const L2 = mk(1), c = L2.c;
-  const gr = c.createLinearGradient(0, 300, 0, 450); gr.addColorStop(0, '#8cc152'); gr.addColorStop(1, '#2f5520');
-  const mt = c.createLinearGradient(0, 300, 0, 450); mt.addColorStop(0, '#2d3760'); mt.addColorStop(1, '#0b1026');
-  c.fillStyle = mt; c.fillRect(0, 300, DC_W + ext, 150);
-  c.fillStyle = gr; c.beginPath(); c.moveTo(0, 300); c.lineTo(mid, 300); c.lineTo(mid + 40, 450); c.lineTo(0, 450); c.fill();
-  for (let x = 0; x < mid; x += 7) { if (rnd() < 0.5) { c.fillStyle = rnd() < 0.5 ? '#9bd060' : '#6ea83a'; c.beginPath(); c.moveTo(x, 305); c.lineTo(x + 2, 296 - rnd() * 8); c.lineTo(x + 4, 305); c.fill(); } }
-  for (let i = 0; i < 70; i++) { const x = rnd() * (mid - 20), y = 390 + rnd() * 50; c.fillStyle = ['#f9a8d4', '#fde68a', '#ffffff', '#c4b5fd'][i % 4]; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); }
-  for (let x = 0; x < mid + 20; x += 34) for (let row = 0; row < 4; row++) {
-    const y = DC_GROUND - 52 + row * 16, xx = x + (row % 2 ? 17 : 0); if (xx > mid + row * 6) continue;
-    c.fillStyle = ['#cdb995', '#bfab88', '#d3c09c', '#c4b18d'][(x / 34 + row) % 4 | 0]; c.beginPath(); c.roundRect(xx + 1, y, 31, 13, 5); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(xx + 4, y + 2, 22, 2);
-  }
-  c.fillStyle = '#7a6748'; c.fillRect(0, DC_GROUND - 57, mid, 5); c.fillRect(0, DC_GROUND + 12, mid + 10, 5);
-  for (let x = mid + 10; x < DC_W + ext; x += 60) for (let row = 0; row < 3; row++) {
-    const y = DC_GROUND - 52 + row * 21; c.fillStyle = '#222a50'; c.fillRect(x + 1, y, 58, 19);
-    c.strokeStyle = 'rgba(34,211,238,.5)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + 6, y + 10); c.lineTo(x + 30, y + 10); c.lineTo(x + 36, y + 4); c.lineTo(x + 54, y + 4); c.stroke();
-  }
-  c.strokeStyle = '#22d3ee'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(mid + 10, DC_GROUND - 55); c.lineTo(DC_W + ext, DC_GROUND - 55); c.stroke();
-  c.strokeStyle = '#f472b6'; c.lineWidth = 2; c.beginPath(); c.moveTo(mid + 20, DC_GROUND + 12); c.lineTo(DC_W + ext, DC_GROUND + 12); c.stroke();
-  // vũng nước phản chiếu neon
-  for (let x = mid + 120; x < DC_W; x += 190) { const g = c.createLinearGradient(0, 392, 0, 432); g.addColorStop(0, x % 380 < 190 ? 'rgba(244,114,182,.45)' : 'rgba(34,211,238,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, 410, 60, 12, 0, 0, 7); c.fill(); }
-  // mảnh pha lê cắm đất ở giữa sân
-  for (let i = 0; i < 7; i++) { const x = mid - 140 + i * 45 + rnd() * 12, h = 18 + rnd() * 26; c.fillStyle = i % 2 ? '#a78bfa' : '#7dd3fc'; c.beginPath(); c.moveTo(x - 6, 400); c.lineTo(x, 400 - h); c.lineTo(x + 6, 400); c.closePath(); c.fill(); }
-  // cột đèn lồng (thành ta) & cột đèn neon (thành địch) – phần sáng vẽ động
-  DC.lamps = [];
-  for (let X = 360; X < mid - 60; X += 260) { c.fillStyle = '#3a2a1a'; c.fillRect(X - 2, DC_GROUND - 120, 4, 64); c.fillRect(X - 10, DC_GROUND - 124, 20, 4); c.fillStyle = '#7c2d12'; c.fillRect(X - 7, DC_GROUND - 120, 14, 16); DC.lamps.push({ x: X, y: DC_GROUND - 112, kind: 'lantern' }); }
-  for (let X = mid + 200; X < DC_W - 200; X += 240) { c.fillStyle = '#334155'; c.fillRect(X - 2, DC_GROUND - 140, 4, 84); c.fillRect(X - 2, DC_GROUND - 140, 22, 4); DC.lamps.push({ x: X + 18, y: DC_GROUND - 134, kind: 'neon' }); }
-  // biển hiệu neon dưới chân toà nhà gần
-  DC.signs = []; for (let X = mid + 320; X < DC_W - 250; X += 330) { c.fillStyle = '#0b1026'; c.fillRect(X - 30, 230, 60, 26); DC.signs.push({ x: X, y: 243, col: ['#f472b6', '#22d3ee', '#a78bfa'][(X / 330 | 0) % 3], ph: rnd() * 6 }); }
-  DC.layers = [L0, L1, L2]; DC.bg = true; DC.bgK = k;
-  // tiền cảnh (vẽ sau bóng): bụi cỏ, đá, hàng rào, ống neon
-  DC.fore = []; for (let X = 40; X < DC_W; X += 120 + rnd() * 120) DC.fore.push({ X, kind: X < mid ? (rnd() < 0.6 ? 'grass' : 'rock') : (rnd() < 0.5 ? 'pipe' : 'crate'), s: 0.7 + rnd() * 0.6 });
-  DC.birds = Array.from({ length: 7 }, (_, i) => ({ x: rnd() * 900, y: 60 + rnd() * 80, sp: 18 + rnd() * 14, ph: rnd() * 6 }));
-  DC.flies = Array.from({ length: 26 }, () => ({ X: 150 + rnd() * (mid - 300), y: 250 + rnd() * 110, ph: rnd() * 6 }));
+  DC.layers = [mk(DC_PAR[0]), mk(DC_PAR[1]), mk(1)]; DC.bg = true; DC.bgK = k;
+  DC.lamps = []; DC.signs = []; DC.fore = []; DC.flies = []; DC.bgEra = [-1, -1];
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  DC.birds = Array.from({ length: 7 }, () => ({ x: rnd() * 900, y: 60 + rnd() * 80, sp: 18 + rnd() * 14, ph: rnd() * 6 }));
+  dcEraSync(true);
 }
-/** Trời động: hoàng hôn → đêm theo vị trí camera, mặt trời & tia nắng, mây trôi, chim, sao lấp lánh, cực quang, đèn pha quét. */
+/** Nửa sân nào đổi thời kỳ thì vẽ lại nửa đó (gọi mỗi khung – rẻ khi không đổi). */
+function dcEraSync(quiet) {
+  if (!DC.layers) return;
+  for (const side of [0, 1]) {
+    const e = DC.s ? Math.max(0, Math.min(4, DC.s.sides[side].tier | 0)) : 0;
+    if (DC.bgEra[side] === e) continue;
+    const was = DC.bgEra[side]; DC.bgEra[side] = e; dcPaintHalf(side, e);
+    if (!quiet && was >= 0 && DC.s && DC.s.t > 0.5 && Math.abs(DC_BASE_X[side] - (DC.cam + DC.vw / 2)) < DC.vw) DC.s.fx.push({ kind: 'tint', color: '255,255,255', life: 0.45, max: 0.45 });
+  }
+}
+function dcPaintHalf(side, era) {
+  const mid = DC_W / 2, inHalf = (X) => (side ? X >= mid : X < mid);
+  const out = { lamps: [], signs: [] };
+  DC.layers.forEach((L, li) => {
+    const c = L.c, xm = dcLX(mid, L.f), xa = side ? xm : 0, xb = side ? L.w : xm;
+    c.save(); c.beginPath(); c.rect(xa, 0, xb - xa, DC_VH); c.clip(); c.clearRect(xa, 0, xb - xa, DC_VH);
+    let seed = 7 + era * 131 + side * 17 + li * 1009; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const P = { c, f: L.f, w: L.w, xa, xb, rnd, side, era, out };
+    try { DC_ERA_PAINT[era][li](P); dcPaintRift(P, li); } finally { c.restore(); }
+  });
+  // đèn / biển hiệu / tiền cảnh / đom đóm thuộc nửa sân này
+  DC.lamps = DC.lamps.filter((l) => !inHalf(l.x)).concat(out.lamps);
+  DC.signs = DC.signs.filter((l) => !inHalf(l.x)).concat(out.signs);
+  let seed = 31 + era * 7 + side * 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const E = DC_ERA[era], X0 = side ? mid + 60 : 40, X1 = side ? DC_W : mid - 60;
+  DC.fore = DC.fore.filter((F) => !inHalf(F.X)); for (let X = X0; X < X1; X += 120 + rnd() * 120) DC.fore.push({ X, kind: E.fore[rnd() < 0.55 ? 0 : 1], s: 0.7 + rnd() * 0.6 });
+  DC.flies = DC.flies.filter((F) => !inHalf(F.X));
+  if (E.fly) for (let i = 0; i < 22; i++) DC.flies.push({ X: (side ? mid + 150 : 150) + rnd() * (mid - 300), y: 250 + rnd() * 110, ph: rnd() * 6, kind: E.fly });
+}
+const dcLampXs = (side) => { const a = [], mid = DC_W / 2; if (side) for (let X = mid + 200; X < DC_W - 260; X += 240) a.push(X); else for (let X = 360; X < mid - 100; X += 260) a.push(X); return a; };
+/** Khe thời gian ở giữa sân: dải sáng tím (lớp xa/giữa), đảo đá bay có pha lê, vết nứt pha lê cắt ngang đường. Vẽ tất định (không dùng rnd). */
+function dcPaintRift(P, li) {
+  const c = P.c, xm = dcLX(DC_W / 2, P.f);
+  if (li < 2) { const hw = li ? 70 : 45, g = c.createLinearGradient(xm - hw, 0, xm + hw, 0); g.addColorStop(0, 'rgba(167,139,250,0)'); g.addColorStop(0.5, `rgba(167,139,250,${li ? 0.35 : 0.25})`); g.addColorStop(1, 'rgba(167,139,250,0)'); c.fillStyle = g; c.fillRect(xm - hw, 0, hw * 2, 320); }
+  if (li === 1) for (const [X, y, s] of [[1250, 120, 1], [1560, 90, 0.8], [1720, 150, 0.65], [1380, 200, 0.5]]) {
+    const x = dcLX(X, 0.55); c.fillStyle = '#5b4b6e'; c.beginPath(); c.moveTo(x - 50 * s, y); c.lineTo(x + 50 * s, y); c.lineTo(x + 20 * s, y + 46 * s); c.lineTo(x, y + 70 * s); c.lineTo(x - 22 * s, y + 44 * s); c.closePath(); c.fill();
+    c.fillStyle = '#7fae4a'; c.fillRect(x - 50 * s, y - 6 * s, 100 * s, 8 * s);
+    c.fillStyle = '#a78bfa'; c.beginPath(); c.moveTo(x, y - 40 * s); c.lineTo(x + 10 * s, y - 6 * s); c.lineTo(x - 10 * s, y - 6 * s); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(203,213,225,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 30 * s, y + 20 * s); c.lineTo(x - 50 * s, y + 120 * s); c.stroke();
+  }
+  if (li === 2) {
+    const G = DC_GROUND, mid = DC_W / 2, pts = [];
+    for (let k = 0; k <= 10; k++) pts.push([mid + Math.sin(k * 2.3) * 10 + Math.cos(k * 5.1) * 5, 298 + k * 15.2]);
+    const g = c.createLinearGradient(mid - 60, 0, mid + 60, 0); g.addColorStop(0, 'rgba(167,139,250,0)'); g.addColorStop(0.5, 'rgba(167,139,250,.45)'); g.addColorStop(1, 'rgba(167,139,250,0)'); c.fillStyle = g; c.fillRect(mid - 60, 298, 120, 152);
+    c.lineJoin = 'round'; for (const [col, w] of [['rgba(139,92,246,.55)', 12], ['#c4b5fd', 4], ['#f5f3ff', 1.5]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }
+    c.strokeStyle = '#c4b5fd'; c.lineWidth = 2; for (const [k, s] of [[2, -1], [4, 1], [6, -1], [8, 1]]) { const [x, y] = pts[k]; c.beginPath(); c.moveTo(x, y); c.lineTo(x + s * 18, y + 10); c.lineTo(x + s * 26, y + 6); c.stroke(); }
+    c.lineJoin = 'miter';
+    for (let i = 0; i < 9; i++) { const x = mid - 150 + i * 38 + Math.sin(i * 7.1) * 8, h = 18 + Math.abs(Math.sin(i * 3.7)) * 26, y = i % 2 ? 404 : 432; c.fillStyle = i % 2 ? '#a78bfa' : '#7dd3fc'; c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x, y - h); c.lineTo(x + 6, y); c.closePath(); c.fill(); }
+  }
+}
+/** Mặt đường chung: viền trên/dưới làn bóng lăn. */
+const dcRoadEdge = (P, col) => { const c = P.c; c.fillStyle = col; c.fillRect(P.xa, DC_GROUND - 57, P.xb - P.xa, 5); c.fillRect(P.xa, DC_GROUND + 12, P.xb - P.xa, 5); };
+const dcGroundFill = (P, top, bot) => { const g = P.c.createLinearGradient(0, 300, 0, 450); g.addColorStop(0, top); g.addColorStop(1, bot); P.c.fillStyle = g; P.c.fillRect(P.xa, 300, P.xb - P.xa, 150); };
+const DC_ERA_PAINT = [
+  // ===== 0 · SƠ KHAI: núi lửa phun khói, cột đá bazan, dương xỉ khổng lồ, đường đá nứt dung nham =====
+  [
+    (P) => { const { c, xa, xb, rnd } = P;
+      for (let x = xa - 80; x < xb + 120; x += 240 + rnd() * 160) { const h = 120 + rnd() * 100, w = 150 + rnd() * 80, top = 300 - h;
+        c.fillStyle = '#3a1714'; c.beginPath(); c.moveTo(x - w, 312); c.lineTo(x - 18, top); c.lineTo(x + 18, top); c.lineTo(x + w, 312); c.fill();
+        c.fillStyle = 'rgba(249,115,22,.95)'; c.beginPath(); c.ellipse(x, top + 2, 18, 5, 0, 0, 7); c.fill();
+        c.strokeStyle = 'rgba(251,146,60,.75)'; c.lineWidth = 3; c.beginPath(); let yy = top + 4, xx = x + (rnd() - 0.5) * 16; c.moveTo(xx, yy); while (yy < 300) { yy += 18; xx += (rnd() - 0.5) * 16 + 5; c.lineTo(xx, yy); } c.stroke();
+        c.fillStyle = 'rgba(70,45,45,.45)'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + k * 14 + rnd() * 10, top - 22 - k * 26, 16 + k * 7, 0, 7); c.fill(); } }
+      c.fillStyle = '#24100e'; c.beginPath(); c.moveTo(xa - 10, 320); for (let x = xa - 10; x < xb + 60; x += 40) c.lineTo(x, 280 - rnd() * 30); c.lineTo(xb + 60, 320); c.fill(); },
+    (P) => { const { c, xa, xb, rnd } = P;
+      for (let x = xa; x < xb + 60; x += 90 + rnd() * 120) { const h = 80 + rnd() * 120, w = 20 + rnd() * 26;
+        c.fillStyle = '#2a1a17'; c.beginPath(); c.moveTo(x - w, 312); c.lineTo(x - w * 0.4, 312 - h); c.lineTo(x + w * 0.3, 312 - h - 14); c.lineTo(x + w, 312); c.fill();
+        c.strokeStyle = 'rgba(251,146,60,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + w * 0.3, 312 - h - 14); c.lineTo(x + w, 312); c.stroke(); }
+      for (let x = xa + 40; x < xb; x += 150 + rnd() * 120) { const h = 110 + rnd() * 60, top = 312 - h; c.strokeStyle = '#3b2a1a'; c.lineWidth = 6; c.beginPath(); c.moveTo(x, 312); c.quadraticCurveTo(x + 8, 312 - h / 2, x, top); c.stroke();
+        c.fillStyle = '#244a1f'; for (let k = 0; k < 7; k++) { c.save(); c.translate(x, top); c.rotate((k - 3) * 0.48); c.beginPath(); c.ellipse(0, -30, 8, 32, 0, 0, 7); c.fill(); c.restore(); } }
+      const g = c.createLinearGradient(0, 292, 0, 312); g.addColorStop(0, 'rgba(249,115,22,0)'); g.addColorStop(1, 'rgba(249,115,22,.55)'); c.fillStyle = g; c.fillRect(xa, 292, xb - xa, 20); },
+    (P) => { const { c, xa, xb, rnd } = P, G = DC_GROUND;
+      dcGroundFill(P, '#5a3426', '#1c0f0b');
+      for (let x = xa - 46; x < xb; x += 46) for (let row = 0; row < 3; row++) { const y = G - 52 + row * 22, xx = x + (row % 2 ? 23 : 0); c.fillStyle = ['#3a2a26', '#33241f', '#41302a'][(row + Math.abs(x / 46 | 0)) % 3]; c.beginPath(); c.moveTo(xx + 2, y); c.lineTo(xx + 42, y + 1); c.lineTo(xx + 44, y + 19); c.lineTo(xx, y + 20); c.closePath(); c.fill(); }
+      c.strokeStyle = 'rgba(251,113,38,.85)'; c.lineWidth = 2; for (let x = xa; x < xb; x += 70 + rnd() * 60) { c.beginPath(); let xx = x, yy = G - 54; c.moveTo(xx, yy); for (let k = 0; k < 5; k++) { xx += (rnd() - 0.3) * 14; yy += 14; c.lineTo(xx, yy); } c.stroke(); }
+      dcRoadEdge(P, '#24140f');
+      for (let x = xa + 60; x < xb; x += 210 + rnd() * 90) { const g = c.createRadialGradient(x, 414, 0, x, 414, 62); g.addColorStop(0, 'rgba(253,186,116,.95)'); g.addColorStop(0.5, 'rgba(234,88,12,.8)'); g.addColorStop(1, 'rgba(120,30,10,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, 414, 62, 14, 0, 0, 7); c.fill(); }
+      for (let i = 0; i < (xb - xa) / 30; i++) { const x = xa + rnd() * (xb - xa), y = 392 + rnd() * 50; c.fillStyle = '#2a1915'; c.beginPath(); c.ellipse(x, y, 4 + rnd() * 5, 3, 0, 0, 7); c.fill(); }
+      for (const X of dcLampXs(P.side)) { c.fillStyle = '#2a1915'; c.beginPath(); c.moveTo(X - 18, 304); c.lineTo(X - 6, 290); c.lineTo(X + 6, 290); c.lineTo(X + 18, 304); c.fill(); c.fillStyle = '#fb923c'; c.fillRect(X - 5, 289, 10, 3); P.out.lamps.push({ x: X, y: 290, kind: 'lava' }); } },
+  ],
+  // ===== 1 · TIỀN SỬ: núi tuyết, đồi cỏ có voi ma mút, cây cổ thụ, vòng đá cổ, lều da thú, lửa trại =====
+  [
+    (P) => { const { c, xa, xb, rnd } = P, peaks = [];
+      c.fillStyle = '#a9bfd6'; c.beginPath(); c.moveTo(xa - 20, 300); for (let x = xa - 20; x < xb + 80; x += 80) { const h = 140 + rnd() * 80; c.lineTo(x + 40, 300 - h); peaks.push([x + 40, 300 - h]); c.lineTo(x + 80, 240 - rnd() * 30); } c.lineTo(xb + 80, 300); c.fill();
+      c.fillStyle = '#f1f5f9'; for (const [px, py] of peaks) { c.beginPath(); c.moveTo(px - 15, py + 20); c.lineTo(px, py); c.lineTo(px + 15, py + 20); c.lineTo(px + 6, py + 14); c.lineTo(px, py + 20); c.lineTo(px - 6, py + 14); c.closePath(); c.fill(); }
+      for (const [col, base] of [['#7fa860', 262], ['#5f8f48', 282]]) { c.fillStyle = col; c.beginPath(); c.moveTo(xa - 20, 320); for (let x = xa - 20; x < xb + 120; x += 120) c.quadraticCurveTo(x + 60, base - 26 - rnd() * 20, x + 120, base); c.lineTo(xb + 120, 320); c.fill(); }
+      for (let x = xa + 80 + rnd() * 120; x < xb; x += 260 + rnd() * 200) { const y = 270, s = 0.8 + rnd() * 0.3; c.fillStyle = '#4a3322'; c.beginPath(); c.ellipse(x, y, 18 * s, 12 * s, 0, 0, 7); c.fill(); c.beginPath(); c.arc(x + 16 * s, y - 6 * s, 8 * s, 0, 7); c.fill();
+        c.fillRect(x - 12 * s, y + 6 * s, 5 * s, 10 * s); c.fillRect(x + 6 * s, y + 6 * s, 5 * s, 10 * s); c.strokeStyle = '#4a3322'; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(x + 22 * s, y - 4 * s); c.quadraticCurveTo(x + 28 * s, y + 6 * s, x + 24 * s, y + 14 * s); c.stroke();
+        c.strokeStyle = '#f5f0e1'; c.lineWidth = 2 * s; c.beginPath(); c.moveTo(x + 20 * s, y); c.quadraticCurveTo(x + 32 * s, y + 4 * s, x + 30 * s, y - 6 * s); c.stroke(); } },
+    (P) => { const { c, xa, xb, rnd } = P;
+      for (let x = xa + 30; x < xb + 40; x += 140 + rnd() * 160) { const h = 120 + rnd() * 70; c.fillStyle = '#5b3a22'; c.fillRect(x - 7, 312 - h * 0.55, 14, h * 0.55);
+        for (const [dx, dy, r, col] of [[-26, -h * 0.6, 34, '#2f6b2a'], [24, -h * 0.62, 32, '#2f6b2a'], [0, -h * 0.82, 40, '#3f7d34'], [-8, -h * 0.68, 26, '#4c8f3e']]) { c.fillStyle = col; c.beginPath(); c.arc(x + dx, 312 + dy, r, 0, 7); c.fill(); } }
+      { const x0 = xa + (xb - xa) * 0.45; c.fillStyle = '#8d877b'; for (let k = 0; k < 4; k++) { const x = x0 + k * 46; c.fillRect(x - 9, 236, 18, 76); if (k % 2 === 0) c.fillRect(x - 13, 226, 64, 14); } c.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 4; k++) c.fillRect(x0 + k * 46 + 3, 236, 6, 76); }
+      for (let x = xa + 120 + rnd() * 100; x < xb; x += 330 + rnd() * 160) { c.fillStyle = '#b0814f'; c.beginPath(); c.moveTo(x - 38, 312); c.lineTo(x, 238); c.lineTo(x + 38, 312); c.fill();
+        c.strokeStyle = '#7c4a24'; c.lineWidth = 3; for (const yy of [268, 290]) { c.beginPath(); c.moveTo(x - (312 - yy) * 0.51 + 3, yy); c.lineTo(x + (312 - yy) * 0.51 - 3, yy); c.stroke(); }
+        c.fillStyle = '#3b2412'; c.beginPath(); c.moveTo(x - 10, 312); c.lineTo(x, 284); c.lineTo(x + 10, 312); c.fill(); c.strokeStyle = '#5b3a22'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x - 8, 226); c.lineTo(x + 4, 246); c.moveTo(x + 8, 226); c.lineTo(x - 4, 246); c.stroke();
+        c.fillStyle = 'rgba(220,220,220,.35)'; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x + 6 + k * 8, 214 - k * 18, 7 + k * 4, 0, 7); c.fill(); } } },
+    (P) => { const { c, xa, xb, rnd } = P, G = DC_GROUND;
+      dcGroundFill(P, '#86bf4c', '#2f5520');
+      for (let x = xa; x < xb; x += 7) if (rnd() < 0.5) { c.fillStyle = rnd() < 0.5 ? '#9bd060' : '#6ea83a'; c.beginPath(); c.moveTo(x, 305); c.lineTo(x + 2, 296 - rnd() * 8); c.lineTo(x + 4, 305); c.fill(); }
+      c.fillStyle = '#9c7448'; c.fillRect(xa, G - 54, xb - xa, 68); c.fillStyle = '#86603a'; for (const yy of [G - 36, G - 8]) c.fillRect(xa, yy, xb - xa, 5);
+      for (let i = 0; i < (xb - xa) / 9; i++) { const x = xa + rnd() * (xb - xa), y = G - 52 + rnd() * 62; c.fillStyle = rnd() < 0.5 ? '#bba78a' : '#7a5a36'; c.beginPath(); c.ellipse(x, y, 2 + rnd() * 3, 1.6 + rnd() * 1.5, 0, 0, 7); c.fill(); }
+      dcRoadEdge(P, '#6b4f30');
+      for (let x = xa + 90; x < xb; x += 260 + rnd() * 200) { const y = 420 + rnd() * 16; c.strokeStyle = '#efe6d2'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x + 12, y - 3); c.stroke(); c.fillStyle = '#efe6d2'; for (const [dx, dy] of [[-13, -2], [-13, 3], [13, -5], [13, 0]]) { c.beginPath(); c.arc(x + dx, y + dy, 3, 0, 7); c.fill(); } c.lineCap = 'butt'; }
+      for (let i = 0; i < (xb - xa) / 40; i++) { const x = xa + rnd() * (xb - xa), y = 392 + rnd() * 50; c.fillStyle = ['#fde68a', '#ffffff', '#f9a8d4'][i % 3]; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill(); }
+      for (const X of dcLampXs(P.side)) { c.fillStyle = '#6b7280'; for (let k = 0; k < 7; k++) { const a = Math.PI + (k / 6) * Math.PI; c.beginPath(); c.arc(X + Math.cos(a) * 20, 304 + Math.sin(a) * -5 + 2, 5, 0, 7); c.fill(); }
+        c.strokeStyle = '#5b3a22'; c.lineWidth = 5; c.beginPath(); c.moveTo(X - 14, 304); c.lineTo(X + 12, 294); c.moveTo(X + 14, 304); c.lineTo(X - 12, 294); c.stroke(); P.out.lamps.push({ x: X, y: 292, kind: 'fire' }); } },
+  ],
+  // ===== 2 · TRUNG ĐẠI: núi tuyết tím, lâu đài trên đồi, cầu dẫn nước, cây bách, đường đá cuội, đèn lồng, hoa =====
+  [
+    (P) => { const { c, xa, xb, rnd } = P;
+      for (const [col, base, amp, step] of [['#9a6aa8', 250, 90, 70], ['#6e4a8e', 270, 60, 55]]) {
+        c.fillStyle = col; c.beginPath(); c.moveTo(xa - 20, 320); let x = xa - 20;
+        while (x < xb + 80) { const h = base - rnd() * amp; c.lineTo(x, h); if (col === '#9a6aa8' && h < base - amp * 0.6) { c.save(); c.fillStyle = '#f5e9ff'; c.beginPath(); c.moveTo(x - 14, h + 16); c.lineTo(x, h); c.lineTo(x + 14, h + 16); c.lineTo(x + 6, h + 12); c.lineTo(x, h + 18); c.lineTo(x - 6, h + 12); c.closePath(); c.fill(); c.restore(); c.fillStyle = col; } x += step; }
+        c.lineTo(x, 320); c.closePath(); c.fill(); }
+      const x0 = xa + (xb - xa) * (P.side ? 0.3 : 0.6); c.fillStyle = '#4a3466'; c.beginPath(); c.moveTo(x0 - 90, 270); c.quadraticCurveTo(x0, 200, x0 + 90, 270); c.fill();
+      c.fillStyle = '#3a2858'; for (const [dx, h, w] of [[-40, 70, 18], [-14, 100, 22], [14, 84, 20], [38, 60, 16]]) { c.fillRect(x0 + dx - w / 2, 232 - h, w, h + 10); c.beginPath(); c.moveTo(x0 + dx - w / 2 - 4, 232 - h); c.lineTo(x0 + dx, 232 - h - 22); c.lineTo(x0 + dx + w / 2 + 4, 232 - h); c.fill(); }
+      c.fillStyle = '#ffd58a'; for (const [dx, y] of [[-40, 190], [-14, 160], [-14, 182], [14, 176], [38, 200]]) c.fillRect(x0 + dx - 2, y, 4, 6); },
+    (P) => { const { c, xa, xb, rnd } = P;
+      const stone = c.createLinearGradient(0, 110, 0, 310); stone.addColorStop(0, '#c4ab84'); stone.addColorStop(1, '#6f5d45');
+      for (let x0 = xa + 30 + rnd() * 80; x0 < xb; ) { const x1 = Math.min(xb + 40, x0 + 280 + rnd() * 420), top = 120 + rnd() * 50;
+        c.fillStyle = stone; c.fillRect(x0, top, x1 - x0, 310 - top); c.fillStyle = '#e2cfa8'; c.fillRect(x0, top - 6, x1 - x0, 8); c.fillRect(x0, top + 58, x1 - x0, 7);
+        c.fillStyle = 'rgba(70,52,104,.92)'; for (let x = x0 + 12; x + 52 < x1; x += 70) { c.beginPath(); c.moveTo(x, 310); c.lineTo(x, top + 110); c.arc(x + 26, top + 110, 26, Math.PI, 0); c.lineTo(x + 52, 310); c.fill(); }
+        for (let x = x0 + 14; x + 30 < x1; x += 46) { c.beginPath(); c.moveTo(x, top + 52); c.lineTo(x, top + 26); c.arc(x + 15, top + 26, 15, Math.PI, 0); c.lineTo(x + 30, top + 52); c.fill(); }
+        c.fillStyle = 'rgba(255,214,150,.18)'; for (let x = x0 + 12; x + 52 < x1; x += 140) c.fillRect(x, top + 84, 26, 226 - 84);
+        for (let x = x0 + 30; x < x1; x += 110 + rnd() * 60) { c.strokeStyle = '#4f7a2c'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, top); let y = top; for (let j = 0; j < 6; j++) { y += 15; c.quadraticCurveTo(x + (j % 2 ? 9 : -9), y - 7, x + (rnd() - 0.5) * 6, y); } c.stroke(); c.fillStyle = '#6ea83a'; for (let j = 0; j < 6; j++) { c.beginPath(); c.arc(x + (j % 2 ? 4 : -4), top + 10 + j * 15, 4, 0, 7); c.fill(); } if (rnd() < 0.6) { c.fillStyle = '#f9a8d4'; c.beginPath(); c.arc(x + 3, top + 40, 3, 0, 7); c.fill(); } }
+        x0 = x1 + 60 + rnd() * 140; }
+      { const x = xa + (xb - xa) * 0.5; c.fillStyle = '#b8a07a'; c.fillRect(x - 18, 250, 36, 60); c.beginPath(); c.arc(x, 236, 18, 0, 7); c.fill(); c.fillStyle = '#8f7a5c'; c.fillRect(x - 26, 300, 52, 10); }
+      for (let x = xa + 60; x < xb; x += 160 + rnd() * 220) { const h = 90 + rnd() * 60; c.fillStyle = '#2f5a2a'; c.beginPath(); c.ellipse(x, 310 - h / 2, 14, h / 2, 0, 0, 7); c.fill(); c.fillStyle = '#3f7434'; c.beginPath(); c.ellipse(x - 4, 310 - h / 2, 7, h / 2 - 6, 0, 0, 7); c.fill(); } },
+    (P) => { const { c, xa, xb, rnd } = P, G = DC_GROUND;
+      dcGroundFill(P, '#8cc152', '#2f5520');
+      for (let x = xa; x < xb; x += 7) if (rnd() < 0.5) { c.fillStyle = rnd() < 0.5 ? '#9bd060' : '#6ea83a'; c.beginPath(); c.moveTo(x, 305); c.lineTo(x + 2, 296 - rnd() * 8); c.lineTo(x + 4, 305); c.fill(); }
+      for (let i = 0; i < (xb - xa) / 20; i++) { const x = xa + rnd() * (xb - xa), y = 390 + rnd() * 50; c.fillStyle = ['#f9a8d4', '#fde68a', '#ffffff', '#c4b5fd'][i % 4]; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); }
+      for (let x = xa - 34; x < xb; x += 34) for (let row = 0; row < 4; row++) { const y = G - 52 + row * 16, xx = x + (row % 2 ? 17 : 0); c.fillStyle = ['#cdb995', '#bfab88', '#d3c09c', '#c4b18d'][Math.abs(x / 34 + row) % 4 | 0]; c.beginPath(); c.roundRect(xx + 1, y, 31, 13, 5); c.fill(); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(xx + 4, y + 2, 22, 2); }
+      dcRoadEdge(P, '#7a6748');
+      for (const X of dcLampXs(P.side)) { c.fillStyle = '#3a2a1a'; c.fillRect(X - 2, G - 120, 4, 64); c.fillRect(X - 10, G - 124, 20, 4); c.fillStyle = '#7c2d12'; c.fillRect(X - 7, G - 120, 14, 16); P.out.lamps.push({ x: X, y: G - 112, kind: 'lantern' }); } },
+  ],
+  // ===== 3 · HIỆN ĐẠI: đường chân trời cao ốc, tháp phát sóng, chung cư gạch, cột điện, đường nhựa vạch kẻ, đèn đường =====
+  [
+    (P) => { const { c, xa, xb, rnd } = P;
+      for (let x = xa - 10; x < xb + 40; x += 18 + rnd() * 16) { const h = 50 + rnd() * 140, w = 14 + rnd() * 18; c.fillStyle = rnd() < 0.5 ? '#56657f' : '#4a5873'; c.fillRect(x, 300 - h, w, h + 20); c.fillStyle = 'rgba(253,224,71,.5)'; for (let j = 0; j < 4; j++) if (rnd() < 0.55) c.fillRect(x + 3 + rnd() * (w - 7), 300 - h + 8 + rnd() * (h - 16), 3, 3); }
+      { const x = xa + (xb - xa) * 0.5; c.strokeStyle = '#3b4659'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 16, 300); c.lineTo(x, 70); c.lineTo(x + 16, 300); for (let y = 100; y < 300; y += 24) { const w = (y - 70) * 0.07; c.moveTo(x - w, y); c.lineTo(x + w + 1.6, y + 24); c.moveTo(x + w, y); c.lineTo(x - w - 1.6, y + 24); } c.stroke(); c.fillStyle = '#ef4444'; c.beginPath(); c.arc(x, 66, 3.5, 0, 7); c.fill(); } },
+    (P) => { const { c, xa, xb, rnd } = P;
+      for (let x = xa - 10; x < xb + 40; ) { const w = 60 + rnd() * 70, h = 110 + rnd() * 150, brick = rnd() < 0.45, top = 312 - h;
+        const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, brick ? '#9a5a45' : '#7b8494'); g.addColorStop(1, brick ? '#6e3d2e' : '#545c6b'); c.fillStyle = g; c.fillRect(x, top, w, h);
+        c.fillStyle = brick ? '#5a3226' : '#3f4653'; c.fillRect(x - 2, top - 4, w + 4, 6);
+        for (let r = top + 12; r < 300; r += 18) for (let cx = x + 7; cx < x + w - 10; cx += 15) { c.fillStyle = rnd() < 0.4 ? '#fde68a' : 'rgba(30,41,59,.75)'; c.fillRect(cx, r, 8, 10); }
+        if (rnd() < 0.4) { const tx = x + w * 0.6; c.strokeStyle = '#3f4653'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx - 8, top - 4); c.lineTo(tx - 6, top - 22); c.moveTo(tx + 8, top - 4); c.lineTo(tx + 6, top - 22); c.stroke(); c.fillStyle = '#6b4f3a'; c.fillRect(tx - 10, top - 38, 20, 18); c.beginPath(); c.moveTo(tx - 11, top - 38); c.lineTo(tx, top - 46); c.lineTo(tx + 11, top - 38); c.fill(); }
+        if (rnd() < 0.3) { c.fillStyle = '#1f2937'; c.fillRect(x + 6, top - 34, w - 12, 26); c.fillStyle = ['#f59e0b', '#38bdf8', '#f472b6'][(x | 0) % 3]; c.fillRect(x + 9, top - 31, w - 18, 20); c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(x + 14, top - 25, (w - 28) * 0.6, 4); }
+        x += w + 14 + rnd() * 50; }
+      for (let x = xa + 20; x < xb + 60; x += 110 + rnd() * 70) { c.fillStyle = '#3f7a37'; c.beginPath(); c.arc(x, 290, 18 + rnd() * 8, 0, 7); c.fill(); c.fillStyle = '#4e8c42'; c.beginPath(); c.arc(x - 6, 284, 11, 0, 7); c.fill(); }
+      c.strokeStyle = '#1f2937'; c.lineWidth = 1.4; let px = xa - 40; for (let x = xa - 40; x < xb + 200; x += 200) { c.fillStyle = '#4b3a2a'; c.fillRect(x - 3, 190, 6, 122); c.fillRect(x - 16, 192, 32, 4); if (x > px) { for (const dy of [194, 200]) { c.beginPath(); c.moveTo(px, dy); c.quadraticCurveTo((px + x) / 2, dy + 18, x, dy); c.stroke(); } } px = x; } },
+    (P) => { const { c, xa, xb } = P, G = DC_GROUND;
+      c.fillStyle = '#a8a29e'; c.fillRect(xa, 300, xb - xa, G - 57 - 300); c.strokeStyle = 'rgba(87,83,78,.5)'; c.lineWidth = 1; for (let x = Math.floor(xa / 24) * 24; x < xb; x += 24) { c.beginPath(); c.moveTo(x, 300); c.lineTo(x, G - 57); c.stroke(); }
+      const ag = c.createLinearGradient(0, G - 57, 0, G + 17); ag.addColorStop(0, '#4b5058'); ag.addColorStop(1, '#30343a'); c.fillStyle = ag; c.fillRect(xa, G - 57, xb - xa, 74);
+      c.fillStyle = '#f8fafc'; for (let x = Math.floor(xa / 70) * 70; x < xb; x += 70) c.fillRect(x, G - 22, 38, 4);
+      c.fillStyle = '#facc15'; c.fillRect(xa, G - 50, xb - xa, 2.5); c.fillRect(xa, G + 8, xb - xa, 2.5);
+      dcRoadEdge(P, '#d6d3d1');
+      c.fillStyle = '#5f8a3c'; c.fillRect(xa, G + 17, xb - xa, 22); c.fillStyle = '#78716c'; c.fillRect(xa, G + 39, xb - xa, 450 - G - 39); c.strokeStyle = 'rgba(41,37,36,.4)'; for (let x = Math.floor(xa / 30) * 30; x < xb; x += 30) { c.beginPath(); c.moveTo(x, G + 39); c.lineTo(x, 450); c.stroke(); }
+      for (const X of dcLampXs(P.side)) { c.fillStyle = '#374151'; c.fillRect(X - 2.5, G - 160, 5, 104); c.beginPath(); c.moveTo(X, G - 160); c.quadraticCurveTo(X + 4, G - 170, X + 22, G - 166); c.lineTo(X + 22, G - 162); c.quadraticCurveTo(X + 6, G - 164, X + 2.5, G - 156); c.fill(); c.fillStyle = '#1f2937'; c.fillRect(X + 12, G - 166, 18, 6); P.out.lamps.push({ x: X + 21, y: G - 158, kind: 'street' }); } },
+  ],
+  // ===== 4 · TƯƠNG LAI: thành phố neon nhiều tầng, tháp đèn hiệu, cầu treo, sàn kim loại, vũng nước phản chiếu =====
+  [
+    (P) => { const { c, xa, xb, rnd } = P;
+      for (let x = xa - 10; x < xb + 30; x += 30) { const xx = x + rnd() * 6, h = 60 + rnd() * 120; c.fillStyle = '#1c2452'; c.fillRect(xx, 300 - h, 10 + rnd() * 14, h + 20); c.fillStyle = 'rgba(125,211,252,.55)'; for (let j = 0; j < 3; j++) if (rnd() < 0.6) c.fillRect(xx + 3, 300 - h + 10 + rnd() * (h - 20), 3, 2); }
+      const x = xa + (xb - xa) * 0.55; c.fillStyle = '#151c44'; c.beginPath(); c.moveTo(x - 10, 300); c.lineTo(x - 4, 70); c.lineTo(x + 4, 70); c.lineTo(x + 10, 300); c.fill(); c.fillStyle = '#22d3ee'; c.fillRect(x - 1, 60, 2, 12); },
+    (P) => { const { c, xa, xb, rnd } = P;
+      for (let X = xa - 20, i = 0; X < xb + 40; X += 52, i++) { const x = X + rnd() * 10, w = 34 + rnd() * 30, h = 120 + rnd() * 160;
+        const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#1b2350'); g.addColorStop(1, '#0f1433'); c.fillStyle = g; c.fillRect(x, 310 - h, w, h);
+        c.fillStyle = 'rgba(103,232,249,.7)'; for (let r = 310 - h + 14; r < 300; r += 14) for (let cx = x + 5; cx < x + w - 6; cx += 9) if (rnd() < 0.35) c.fillRect(cx, r, 4, 5);
+        c.strokeStyle = ['#22d3ee', '#f472b6', '#a78bfa'][i % 3]; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 310 - h); c.lineTo(x + w, 310 - h); c.stroke(); }
+      const x0 = xa + (xb - xa) * 0.3, x1 = x0 + 250; c.strokeStyle = '#334155'; c.lineWidth = 4; c.beginPath(); c.moveTo(x0, 200); c.quadraticCurveTo((x0 + x1) / 2, 240, x1, 200); c.stroke(); c.strokeStyle = '#22d3ee'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0, 196); c.quadraticCurveTo((x0 + x1) / 2, 236, x1, 196); c.stroke(); },
+    (P) => { const { c, xa, xb, rnd } = P, G = DC_GROUND;
+      dcGroundFill(P, '#2d3760', '#0b1026');
+      for (let x = Math.floor(xa / 60) * 60; x < xb; x += 60) for (let row = 0; row < 3; row++) { const y = G - 52 + row * 21; c.fillStyle = '#222a50'; c.fillRect(x + 1, y, 58, 19); c.strokeStyle = 'rgba(34,211,238,.5)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + 6, y + 10); c.lineTo(x + 30, y + 10); c.lineTo(x + 36, y + 4); c.lineTo(x + 54, y + 4); c.stroke(); }
+      c.strokeStyle = '#22d3ee'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(xa, G - 55); c.lineTo(xb, G - 55); c.stroke(); c.strokeStyle = '#f472b6'; c.lineWidth = 2; c.beginPath(); c.moveTo(xa, G + 12); c.lineTo(xb, G + 12); c.stroke();
+      for (let x = xa + 120; x < xb; x += 190) { const g = c.createLinearGradient(0, 392, 0, 432); g.addColorStop(0, (x / 190 | 0) % 2 ? 'rgba(244,114,182,.45)' : 'rgba(34,211,238,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, 410, 60, 12, 0, 0, 7); c.fill(); }
+      for (const X of dcLampXs(P.side)) { c.fillStyle = '#334155'; c.fillRect(X - 2, G - 140, 4, 84); c.fillRect(X - 2, G - 140, 22, 4); P.out.lamps.push({ x: X + 18, y: G - 134, kind: 'neon' }); }
+      const mid = DC_W / 2; for (let X = P.side ? mid + 320 : 420; X < (P.side ? DC_W - 250 : mid - 200); X += 330) { c.fillStyle = '#0b1026'; c.fillRect(X - 30, 230, 60, 26); P.out.signs.push({ x: X, y: 243, col: ['#f472b6', '#22d3ee', '#a78bfa'][(X / 330 | 0) % 3], ph: rnd() * 6 }); } },
+  ],
+];
+/** Trời động theo thời kỳ 2 bên: màu trời chuyển dần từ thời kỳ bên trái sang bên phải theo vị trí camera. */
+function dcSkyGrad(c, vw, era, a) {
+  const s = DC_ERA[era].sky, g = c.createLinearGradient(0, 0, 0, DC_VH); g.addColorStop(0, s[0]); g.addColorStop(0.42, s[1]); g.addColorStop(0.7, s[2]); g.addColorStop(1, s[3]);
+  c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, vw, DC_VH); c.globalAlpha = 1;
+}
 function dcDrawSky(c, vw) {
-  const t = Math.min(1, Math.max(0, DC.cam / (DC_W - vw))), now = performance.now() / 1000, low = DC.low;
-  const dusk = c.createLinearGradient(0, 0, 0, DC_VH); dusk.addColorStop(0, '#241f5e'); dusk.addColorStop(0.42, '#6b3f8e'); dusk.addColorStop(0.7, '#e98a6a'); dusk.addColorStop(1, '#ffe2b0');
-  c.fillStyle = dusk; c.fillRect(0, 0, vw, DC_VH);
-  const nt = Math.min(1, Math.max(0, (t - 0.25) / 0.5));
-  if (nt > 0) { const night = c.createLinearGradient(0, 0, 0, DC_VH); night.addColorStop(0, '#040719'); night.addColorStop(0.55, '#111a44'); night.addColorStop(1, '#2b1d5a'); c.globalAlpha = nt; c.fillStyle = night; c.fillRect(0, 0, vw, DC_VH); c.globalAlpha = 1; }
-  // mặt trời + tia nắng
-  const sx = 330 - DC.cam * 0.08; if (nt < 1 && sx > -300) {
-    c.save(); c.globalAlpha = 1 - nt; const sun = c.createRadialGradient(sx, 250, 0, sx, 250, 260); sun.addColorStop(0, 'rgba(255,245,210,1)'); sun.addColorStop(0.2, 'rgba(255,210,140,.85)'); sun.addColorStop(1, 'rgba(255,150,100,0)'); c.fillStyle = sun; c.fillRect(sx - 260, 0, 520, DC_VH);
-    c.fillStyle = 'rgba(255,240,210,.12)'; for (let i = 0; i < 6; i++) { const an = -Math.PI / 2 + (i - 2.5) * 0.32 + Math.sin(now * 0.3 + i) * 0.02; c.beginPath(); c.moveTo(sx, 250); c.lineTo(sx + Math.cos(an - 0.05) * 600, 250 + Math.sin(an - 0.05) * 600); c.lineTo(sx + Math.cos(an + 0.05) * 600, 250 + Math.sin(an + 0.05) * 600); c.fill(); }
-    // mây hồng trôi
+  const t = Math.min(1, Math.max(0, DC.cam / (DC_W - vw))), now = performance.now() / 1000;
+  const E = DC.bgEra && DC.bgEra[0] >= 0 ? DC.bgEra : [2, 4], same = E[0] === E[1];
+  const k = Math.min(1, Math.max(0, (t - 0.25) / 0.5)), wr = k * k * (3 - 2 * k), wl = 1 - wr;
+  dcSkyGrad(c, vw, E[0], 1); if (!same && wr > 0) dcSkyGrad(c, vw, E[1], wr);
+  c.save();
+  if (same) dcSkyFx(c, vw, E[0], 1, now); else { if (wl > 0.01) dcSkyFx(c, vw, E[0], wl, now); if (wr > 0.01) dcSkyFx(c, vw, E[1], wr, now); }
+  for (const side of [0, 1]) { const a = side ? wr : wl; if (a > 0.01) dcSkySun(c, vw, E[side], side, a, now); }
+  c.restore(); c.globalAlpha = 1;
+}
+/** Mặt trời / đèn pha gắn theo phía của từng bên. */
+function dcSkySun(c, vw, era, side, a, now) {
+  const sx = side ? vw - 330 + (DC_W - vw - DC.cam) * 0.08 : 330 - DC.cam * 0.08; if (sx < -300 || sx > vw + 300) return;
+  c.globalAlpha = a;
+  if (era === 4) { if (DC.low) return; c.globalAlpha = a * 0.18; c.fillStyle = '#e0f2fe'; for (const [bx, sp] of side ? [[DC_W - 420, 0.5], [DC_W - 820, -0.4]] : [[420, 0.5], [820, -0.4]]) { const x = bx - DC.cam; if (x < -400 || x > vw + 400) continue; const an = -Math.PI / 2 + Math.sin(now * sp) * 0.6; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + Math.cos(an - 0.06) * 700, 300 + Math.sin(an - 0.06) * 700); c.lineTo(x + Math.cos(an + 0.06) * 700, 300 + Math.sin(an + 0.06) * 700); c.fill(); } return; }
+  const sy = [235, 95, 250, 270][era], rad = [200, 220, 260, 200][era], col = [['255,200,150', '239,68,68', '127,29,29'], ['255,255,240', '255,240,180', '255,220,150'], ['255,245,210', '255,210,140', '255,150,100'], ['255,236,200', '251,191,120', '244,140,90']][era];
+  const sun = c.createRadialGradient(sx, sy, 0, sx, sy, rad); sun.addColorStop(0, `rgba(${col[0]},1)`); sun.addColorStop(0.2, `rgba(${col[1]},.85)`); sun.addColorStop(1, `rgba(${col[2]},0)`); c.fillStyle = sun; c.fillRect(sx - rad, Math.max(0, sy - rad), rad * 2, rad * 2);
+  if (era === 1 || era === 2) { c.fillStyle = 'rgba(255,240,210,.12)'; for (let i = 0; i < 6; i++) { const an = (era === 1 ? 0 : -Math.PI / 2) + (i - 2.5) * (era === 1 ? 1.05 : 0.32) + Math.sin(now * 0.3 + i) * 0.02; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(an - 0.05) * 600, sy + Math.sin(an - 0.05) * 600); c.lineTo(sx + Math.cos(an + 0.05) * 600, sy + Math.sin(an + 0.05) * 600); c.fill(); } }
+}
+/** Hiệu ứng trời của từng thời kỳ: tro bụi & khói (Sơ Khai) · mây trắng & thằn lằn bay (Tiền Sử) · mây hồng & chim (Trung Đại) · mây xám & máy bay (Hiện Đại) · sao & cực quang (Tương Lai). */
+function dcSkyFx(c, vw, era, a, now) {
+  const low = DC.low; c.globalAlpha = a;
+  if (era === 0) {
+    c.fillStyle = 'rgba(40,20,20,.45)'; for (let i = 0; i < 5; i++) { const x = ((i * 300 + now * 6) % 1600) - 250 - DC.cam * 0.1; c.beginPath(); c.ellipse(x, 50 + (i * 37) % 70, 140, 22, 0, 0, 7); c.ellipse(x + 80, 40 + (i * 37) % 70, 90, 18, 0, 0, 7); c.fill(); }
+    if (!low) { c.fillStyle = 'rgba(200,190,180,.7)'; for (let i = 0; i < 45; i++) { const x = (i * 131.7 + Math.sin(now * 0.7 + i) * 20 - DC.cam * 0.3) % (vw + 40), y = (i * 61.3 + now * (14 + (i % 5) * 4)) % 300; c.fillRect(x < 0 ? x + vw + 40 : x, y, 2, 2); } }
+  } else if (era === 1) {
+    c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 6; i++) { const x = ((i * 280 + now * 7) % 1600) - 250 - DC.cam * 0.12, y = 60 + (i * 29) % 80; for (const [dx, dy, r] of [[0, 0, 22], [24, -8, 26], [50, 0, 20], [24, 6, 22]]) { c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); } }
+    c.fillStyle = 'rgba(70,40,30,.8)'; for (const bd of DC.birds || []) { const x = ((bd.x + now * bd.sp * 0.8) % 1300) - 150 - DC.cam * 0.2, y = bd.y + Math.sin(now * 0.8 + bd.ph) * 8, w = Math.sin(now * 3 + bd.ph) * 6; c.beginPath(); c.moveTo(x - 18, y + w); c.lineTo(x - 3, y - 2); c.lineTo(x + 10, y - 4); c.lineTo(x + 3, y + 1); c.lineTo(x + 18, y + w); c.lineTo(x, y + 3); c.closePath(); c.fill(); }
+  } else if (era === 2) {
     c.fillStyle = 'rgba(255,225,200,.5)'; for (let i = 0; i < 6; i++) { const x = ((i * 260 + now * 8) % 1500) - 200 - DC.cam * 0.12; c.beginPath(); c.ellipse(x, 70 + i * 22 % 90, 90, 12, 0, 0, 7); c.ellipse(x + 50, 64 + i * 22 % 90, 50, 10, 0, 0, 7); c.fill(); }
-    // đàn chim
-    c.strokeStyle = 'rgba(60,30,60,.7)'; c.lineWidth = 2; for (const bd of DC.birds) { const x = ((bd.x + now * bd.sp) % 1200) - 100 - DC.cam * 0.2, y = bd.y + Math.sin(now + bd.ph) * 6, w = Math.sin(now * 8 + bd.ph) * 4; c.beginPath(); c.moveTo(x - 8, y + w); c.quadraticCurveTo(x - 3, y - 3, x, y); c.quadraticCurveTo(x + 3, y - 3, x + 8, y + w); c.stroke(); }
-    c.restore();
+    c.strokeStyle = 'rgba(60,30,60,.7)'; c.lineWidth = 2; for (const bd of DC.birds || []) { const x = ((bd.x + now * bd.sp) % 1200) - 100 - DC.cam * 0.2, y = bd.y + Math.sin(now + bd.ph) * 6, w = Math.sin(now * 8 + bd.ph) * 4; c.beginPath(); c.moveTo(x - 8, y + w); c.quadraticCurveTo(x - 3, y - 3, x, y); c.quadraticCurveTo(x + 3, y - 3, x + 8, y + w); c.stroke(); }
+  } else if (era === 3) {
+    c.fillStyle = 'rgba(203,213,225,.45)'; for (let i = 0; i < 6; i++) { const x = ((i * 270 + now * 10) % 1600) - 250 - DC.cam * 0.12; c.beginPath(); c.ellipse(x, 60 + (i * 31) % 90, 130, 9, 0, 0, 7); c.fill(); }
+    const px = ((now * 40) % (vw + 400)) - 200, py = 70; c.fillStyle = 'rgba(30,41,59,.85)'; c.fillRect(px - 16, py - 2, 32, 4); c.beginPath(); c.moveTo(px - 4, py); c.lineTo(px - 10, py + 9); c.lineTo(px + 2, py); c.fill(); c.fillRect(px - 16, py - 7, 3, 6);
+    c.fillStyle = Math.sin(now * 6) > 0 ? '#ef4444' : 'rgba(239,68,68,.2)'; c.beginPath(); c.arc(px + 16, py, 2, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px - 16, py); c.lineTo(px - 180, py + 2); c.stroke();
+  } else {
+    c.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { const x = (i * 97.3) % (vw + 200) - (DC.cam * 0.05) % 200, y = (i * 53.7) % 230, tw = 0.5 + 0.5 * Math.sin(now * 2 + i); c.globalAlpha = a * (0.3 + 0.7 * tw); c.fillRect(x, y, 1.8, 1.8); }
+    if (!low) { c.globalAlpha = a * 0.35; for (const [col, yy, ph] of [['#22d3ee', 70, 0], ['#a78bfa', 95, 1.5], ['#4ade80', 55, 3]]) { const g = c.createLinearGradient(0, yy - 30, 0, yy + 40); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, yy); for (let x = 0; x <= vw; x += 40) c.lineTo(x, yy + Math.sin(x / 120 + now * 0.6 + ph) * 18); for (let x = vw; x >= 0; x -= 40) c.lineTo(x, yy + 50 + Math.sin(x / 140 + now * 0.5 + ph) * 14); c.closePath(); c.fill(); } }
   }
-  if (nt > 0) {
-    // sao lấp lánh
-    c.save(); c.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { const x = (i * 97.3) % (vw + 200) - (DC.cam * 0.05) % 200, y = (i * 53.7) % 230, tw = 0.5 + 0.5 * Math.sin(now * 2 + i); c.globalAlpha = nt * (0.3 + 0.7 * tw); c.fillRect(x, y, 1.8, 1.8); }
-    // cực quang
-    if (!low) { c.globalAlpha = nt * 0.35; for (const [col, yy, ph] of [['#22d3ee', 70, 0], ['#a78bfa', 95, 1.5], ['#4ade80', 55, 3]]) { const g = c.createLinearGradient(0, yy - 30, 0, yy + 40); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, yy); for (let x = 0; x <= vw; x += 40) c.lineTo(x, yy + Math.sin(x / 120 + now * 0.6 + ph) * 18); for (let x = vw; x >= 0; x -= 40) c.lineTo(x, yy + 50 + Math.sin(x / 140 + now * 0.5 + ph) * 14); c.closePath(); c.fill(); } }
-    // đèn pha quét trời
-    c.globalAlpha = nt * 0.18; c.fillStyle = '#e0f2fe'; for (const [bx, sp] of [[DC_W - 420, 0.5], [DC_W - 820, -0.4]]) { const x = bx - DC.cam; if (x < -400 || x > vw + 400) continue; const an = -Math.PI / 2 + Math.sin(now * sp) * 0.6; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + Math.cos(an - 0.06) * 700, 300 + Math.sin(an - 0.06) * 700); c.lineTo(x + Math.cos(an + 0.06) * 700, 300 + Math.sin(an + 0.06) * 700); c.fill(); }
-    c.restore();
-  }
+  c.globalAlpha = 1;
 }
 function dcDrawLayers(c, vw) {
+  dcEraSync();
   for (const L of DC.layers) {
     const sx = DC.cam * L.f;
     c.drawImage(L.cv, sx * DC.bgK, 0, vw * DC.bgK, DC_VH * DC.bgK, 0, 0, vw, DC_VH);
@@ -14084,34 +14213,44 @@ function dcDrawVortexSky(c, vw) {
   }
   c.restore(); c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, 22, 0, 7); c.fill();
 }
-/** Ánh sáng động trên mặt đất (toạ độ thế giới): đèn lồng lập loè, đèn neon, biển hiệu nhấp nháy, đom đóm. */
+/** Ánh sáng động trên mặt đất (toạ độ thế giới): miệng dung nham, lửa trại, đèn lồng, đèn đường, đèn neon, biển hiệu, đom đóm / tàn lửa. */
+const DC_LAMP_COL = { lava: '251,113,38', fire: '255,160,60', lantern: '255,170,80', street: '255,236,190', neon: '34,211,238' };
 function dcDrawAmbient(c, vw) {
   if (DC.low) return;
   const now = performance.now() / 1000, x0 = DC.cam - 80, x1 = DC.cam + vw + 80;
-  c.save(); c.globalCompositeOperation = 'lighter';
+  c.save();
+  for (const L of DC.lamps || []) if (L.kind === 'fire' && L.x > x0 && L.x < x1) { const f = 0.8 + 0.2 * Math.sin(now * 13 + L.x); for (const [dx, h, col] of [[-6, 26, '#f97316'], [5, 22, '#fb923c'], [0, 34, '#fbbf24'], [0, 16, '#fef3c7']]) { c.fillStyle = col; c.beginPath(); c.moveTo(L.x + dx - 7, L.y + 4); c.quadraticCurveTo(L.x + dx + Math.sin(now * 9 + dx) * 4, L.y - h * f, L.x + dx + 7, L.y + 4); c.fill(); } }
+  c.globalCompositeOperation = 'lighter';
   for (const L of DC.lamps || []) {
     if (L.x < x0 || L.x > x1) continue;
-    const fl = L.kind === 'lantern' ? 0.75 + 0.25 * Math.sin(now * 9 + L.x) * Math.sin(now * 5.3 + L.x * 0.3) : 0.85 + 0.15 * Math.sin(now * 3 + L.x);
-    const col = L.kind === 'lantern' ? '255,170,80' : '34,211,238', g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, 60);
-    g.addColorStop(0, `rgba(${col},${0.65 * fl})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(L.x, L.y, 60, 0, 7); c.fill();
-    c.fillStyle = L.kind === 'lantern' ? '#ffd58a' : '#a5f3fc'; c.beginPath(); c.arc(L.x, L.y, 4, 0, 7); c.fill();
+    const k = L.kind, fl = k === 'lantern' || k === 'fire' ? 0.75 + 0.25 * Math.sin(now * 9 + L.x) * Math.sin(now * 5.3 + L.x * 0.3) : k === 'lava' ? 0.7 + 0.3 * Math.sin(now * 1.6 + L.x) : 0.85 + 0.15 * Math.sin(now * 3 + L.x);
+    const col = DC_LAMP_COL[k] || DC_LAMP_COL.lantern, R = k === 'fire' ? 80 : k === 'street' ? 70 : 60, g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, R);
+    g.addColorStop(0, `rgba(${col},${0.65 * fl})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(L.x, L.y, R, 0, 7); c.fill();
+    if (k === 'street') { const cg = c.createLinearGradient(0, L.y, 0, DC_GROUND); cg.addColorStop(0, 'rgba(255,236,190,.28)'); cg.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = cg; c.beginPath(); c.moveTo(L.x - 6, L.y); c.lineTo(L.x + 6, L.y); c.lineTo(L.x + 46, DC_GROUND); c.lineTo(L.x - 46, DC_GROUND); c.fill(); }
+    if (k === 'lantern' || k === 'neon' || k === 'street') { c.fillStyle = k === 'lantern' ? '#ffd58a' : k === 'neon' ? '#a5f3fc' : '#fffbeb'; c.beginPath(); c.arc(L.x, L.y, 4, 0, 7); c.fill(); }
   }
+  c.globalCompositeOperation = 'source-over';
   for (const S of DC.signs || []) {
     if (S.x < x0 || S.x > x1) continue; const on = Math.sin(now * 2 + S.ph) > -0.85 || Math.random() < 0.3;
     c.globalAlpha = on ? 1 : 0.25; c.strokeStyle = S.col; c.lineWidth = 3; c.shadowColor = S.col; c.shadowBlur = on ? 12 : 0; c.strokeRect(S.x - 27, S.y - 10, 54, 20); c.shadowBlur = 0;
     c.fillStyle = S.col; c.font = '900 11px "Segoe UI",system-ui'; c.textAlign = 'center'; c.fillText(['PHA LÊ', 'ARENA', 'NEON'][(S.x / 330 | 0) % 3], S.x, S.y + 4); c.globalAlpha = 1;
   }
-  c.fillStyle = '#fef08a'; for (const f of DC.flies || []) { if (f.X < x0 || f.X > x1) continue; const a = 0.4 + 0.6 * Math.max(0, Math.sin(now * 3 + f.ph)); c.globalAlpha = a; c.beginPath(); c.arc(f.X + Math.sin(now * 0.8 + f.ph) * 14, f.y + Math.cos(now * 1.1 + f.ph) * 8, 2.2, 0, 7); c.fill(); }
+  for (const f of DC.flies || []) { if (f.X < x0 || f.X > x1) continue;
+    if (f.kind === 'ember') { const p = ((now * 0.35 + f.ph / 6) % 1); c.globalAlpha = 1 - p; c.fillStyle = p < 0.5 ? '#fdba74' : '#f97316'; c.beginPath(); c.arc(f.X + Math.sin(now * 1.5 + f.ph) * 12, f.y + 40 - p * 160, 2, 0, 7); c.fill(); continue; }
+    const a = 0.4 + 0.6 * Math.max(0, Math.sin(now * 3 + f.ph)); c.globalAlpha = a; c.fillStyle = '#fef08a'; c.beginPath(); c.arc(f.X + Math.sin(now * 0.8 + f.ph) * 14, f.y + Math.cos(now * 1.1 + f.ph) * 8, 2.2, 0, 7); c.fill(); }
   c.restore();
 }
-/** Tiền cảnh trôi nhanh hơn (1,2) ở mép dưới – tạo chiều sâu. */
+/** Tiền cảnh trôi nhanh hơn (1,2) ở mép dưới – tạo chiều sâu, đồ vật theo thời kỳ của nửa sân. */
 function dcDrawFore(c, vw) {
   if (DC.low) return;
   const f = 1.2;
   for (const F of DC.fore || []) {
     const x = (F.X - DC.cam) * f + 480 * (1 - f); if (x < -80 || x > vw + 80) continue; const s = F.s, y = DC_VH;
     if (F.kind === 'grass') { c.fillStyle = '#1f3d17'; for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(x + i * 7 * s, y); c.quadraticCurveTo(x + i * 9 * s, y - 40 * s, x + i * 12 * s + 6, y - (50 + (i % 3) * 10) * s); c.lineTo(x + i * 7 * s + 4, y); c.fill(); } }
-    else if (F.kind === 'rock') { c.fillStyle = '#3b3346'; c.beginPath(); c.ellipse(x, y, 46 * s, 26 * s, 0, Math.PI, 0); c.fill(); c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.ellipse(x - 10 * s, y - 14 * s, 18 * s, 6 * s, 0, 0, 7); c.fill(); }
+    else if (F.kind === 'rock' || F.kind === 'brock') { c.fillStyle = F.kind === 'rock' ? '#3b3346' : '#1f1412'; c.beginPath(); c.ellipse(x, y, 46 * s, 26 * s, 0, Math.PI, 0); c.fill(); if (F.kind === 'brock') { c.strokeStyle = 'rgba(251,113,38,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 20 * s, y); c.lineTo(x - 8 * s, y - 14 * s); c.lineTo(x + 6 * s, y - 10 * s); c.lineTo(x + 14 * s, y - 20 * s); c.stroke(); } else { c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.ellipse(x - 10 * s, y - 14 * s, 18 * s, 6 * s, 0, 0, 7); c.fill(); } }
+    else if (F.kind === 'fern') { c.fillStyle = '#13260f'; for (let k = 0; k < 7; k++) { c.save(); c.translate(x, y); c.rotate((k - 3) * 0.34); c.beginPath(); c.ellipse(0, -36 * s, 7 * s, 38 * s, 0, 0, 7); c.fill(); c.restore(); } }
+    else if (F.kind === 'bush') { c.fillStyle = '#1e3b1a'; for (const [dx, dy, r] of [[-22, -10, 22], [0, -22, 26], [22, -10, 22]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, 7); c.fill(); } }
+    else if (F.kind === 'cone') { c.fillStyle = '#ea580c'; c.beginPath(); c.moveTo(x - 14 * s, y - 6 * s); c.lineTo(x - 4 * s, y - 50 * s); c.lineTo(x + 4 * s, y - 50 * s); c.lineTo(x + 14 * s, y - 6 * s); c.fill(); c.fillStyle = '#f8fafc'; c.fillRect(x - 9 * s, y - 32 * s, 18 * s, 7 * s); c.fillStyle = '#292524'; c.fillRect(x - 20 * s, y - 6 * s, 40 * s, 6 * s); }
     else if (F.kind === 'pipe') { const w = 130 * s, h = 22 * s, g = c.createLinearGradient(0, y - h, 0, y); g.addColorStop(0, '#3b4a7a'); g.addColorStop(0.45, '#1c2448'); g.addColorStop(1, '#0b1026'); c.fillStyle = g; c.beginPath(); c.roundRect(x - w / 2, y - h, w, h, h / 2); c.fill();
       c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x - w / 2 + 6, y - h + 3, w - 12, 3);
       for (const k of [-0.3, 0.3]) { c.fillStyle = '#4b5a8f'; c.fillRect(x + k * w - 5, y - h - 2, 10, h + 2); }
@@ -14135,19 +14274,46 @@ function dcCrystal(c, x, y, tier, enemy, flash) {
   c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(x, y - 70 * sz); c.lineTo(x + (enemy ? -8 : 8) * sz, y - 10 * sz); c.lineTo(x, y + 64 * sz); c.closePath(); c.fill();
   if (tier >= 4) { c.fillStyle = '#fde047'; for (const [dx, dy] of [[0, -92], [-30, -80], [30, -80]]) { c.beginPath(); c.moveTo(x + dx * sz, y + dy * sz - 10); c.lineTo(x + dx * sz + 6, y + dy * sz + 2); c.lineTo(x + dx * sz - 6, y + dy * sz + 2); c.closePath(); c.fill(); } }
 }
-/** Vẽ 2 thành: bên trái là lâu đài đá (tháp mái nhọn, cổng song sắt, cờ bay, đuốc), bên phải là pháo đài công nghệ
- *  (bệ lục giác, 2 trụ năng lượng có vòng sáng, lò phản ứng, khiên năng lượng). Đổi diện mạo theo bậc tiến hoá & khi bị hư hại. */
+/** Vẽ 2 thành theo thời kỳ (bậc) của mỗi bên, màu đội: xanh = bạn, đỏ = đối thủ.
+ *  Sơ Khai: hang đá núi lửa · Tiền Sử: trại gỗ, lều da thú, chòi canh · Trung Đại: lâu đài đá · Hiện Đại: căn cứ bê tông, radar · Tương Lai: pháo đài năng lượng.
+ *  Thêm nứt / khói khi thành bị hư hại; súng gác luôn ở tháp phía địch. */
 function dcDrawBase(c, side) {
-  const P = DC.s.sides[side], x = DC_BASE_X[side], t = performance.now() / 1000, tier = P.tier, hpR = Math.max(0, P.hp / P.maxHp), G = DC_GROUND;
+  const P = DC.s.sides[side], x = DC_BASE_X[side], t = performance.now() / 1000, tier = Math.max(0, Math.min(4, P.tier | 0)), hpR = Math.max(0, P.hp / P.maxHp), G = DC_GROUND, dir = side ? -1 : 1;
+  const mine = side === DC.me, T = mine ? { main: '#3b82f6', light: '#93c5fd', dark: '#1e3a8a', glow: '125,211,252' } : { main: '#ef4444', light: '#fda4af', dark: '#7f1d1d', glow: '251,113,133' };
   c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x, G + 4, 120, 14, 0, 0, 7); c.fill();
-  if (side === 0) {
-    const roof = ['#64748b', '#3b82f6', '#2563eb', '#7c3aed', '#f59e0b'][tier], trim = tier >= 2 ? '#fbbf24' : '#d9c49d';
+  const flag = (fx, fy, col) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 2; c.beginPath(); c.moveTo(fx, fy + 24); c.lineTo(fx, fy); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(fx, fy); for (let k = 0; k <= 6; k++) c.lineTo(fx + dir * k * 5, fy + Math.sin(t * 5 + k * 0.8 + fx) * 2.5); for (let k = 6; k >= 0; k--) c.lineTo(fx + dir * k * 5, fy + 14 + Math.sin(t * 5 + k * 0.8 + fx) * 2.5); c.closePath(); c.fill(); };
+  const torch = (fx, fy) => { const f = 0.8 + 0.2 * Math.sin(t * 14 + fx); c.fillStyle = '#3a2a1a'; c.fillRect(fx - 2, fy, 4, 14);
+    c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(fx, fy - 4, 0, fx, fy - 4, 34); g.addColorStop(0, `rgba(255,170,70,${0.6 * f})`); g.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(fx, fy - 4, 34, 0, 7); c.fill(); c.restore();
+    c.fillStyle = '#fb923c'; c.beginPath(); c.moveTo(fx - 5, fy); c.quadraticCurveTo(fx, fy - 18 * f, fx + 5, fy); c.fill(); c.fillStyle = '#fde68a'; c.beginPath(); c.moveTo(fx - 2.5, fy); c.quadraticCurveTo(fx, fy - 10 * f, fx + 2.5, fy); c.fill(); };
+  if (tier === 0) {
+    // Sơ Khai: gò đá bazan có hang, khe dung nham, 2 cột đá khảm pha lê đội
+    const rg = c.createLinearGradient(0, 240, 0, G); rg.addColorStop(0, '#6b4a40'); rg.addColorStop(1, '#2a1a16'); c.fillStyle = rg;
+    c.beginPath(); c.moveTo(x - 118, G); c.lineTo(x - 104, 302); c.lineTo(x - 76, 268); c.lineTo(x - 40, 250); c.lineTo(x - 12, 242); c.lineTo(x + 14, 244); c.lineTo(x + 42, 252); c.lineTo(x + 78, 270); c.lineTo(x + 106, 304); c.lineTo(x + 118, G); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(20,10,8,.6)'; c.lineWidth = 2; for (const [a, b, d, e] of [[-90, 300, -60, 330], [60, 280, 90, 320], [-30, 262, -10, 290], [30, 300, 50, 340]]) { c.beginPath(); c.moveTo(x + a, b); c.lineTo(x + d, e); c.stroke(); }
+    for (const dx of [-82, 82]) { c.fillStyle = '#3b2622'; c.beginPath(); c.moveTo(x + dx - 18, 300); c.lineTo(x + dx - 8, 200); c.lineTo(x + dx + 4, 192); c.lineTo(x + dx + 18, 300); c.fill(); c.fillStyle = T.main; c.beginPath(); c.moveTo(x + dx, 226); c.lineTo(x + dx + 7, 240); c.lineTo(x + dx, 254); c.lineTo(x + dx - 7, 240); c.closePath(); c.fill(); c.fillStyle = T.light; c.fillRect(x + dx - 1, 230, 2, 10); }
+    c.fillStyle = '#120806'; c.beginPath(); c.moveTo(x - 24, G); c.lineTo(x - 24, G - 34); c.quadraticCurveTo(x, G - 66, x + 24, G - 34); c.lineTo(x + 24, G); c.fill();
+    c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(x, G - 14, 0, x, G - 14, 40); lg.addColorStop(0, `rgba(251,113,38,${0.55 + 0.2 * Math.sin(t * 2)})`); lg.addColorStop(1, 'rgba(251,113,38,0)'); c.fillStyle = lg; c.beginPath(); c.arc(x, G - 14, 40, 0, 7); c.fill(); c.restore();
+    c.strokeStyle = `rgba(251,146,60,${0.7 + 0.3 * Math.sin(t * 3)})`; c.lineWidth = 2.5; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * 30, 252); c.lineTo(x + s * 40, 280); c.lineTo(x + s * 34, 300); c.lineTo(x + s * 50, 330); c.stroke(); }
+    c.fillStyle = '#4a302a'; c.beginPath(); c.ellipse(x, 244, 28, 7, 0, 0, 7); c.fill();
+  } else if (tier === 1) {
+    // Tiền Sử: lều da thú lớn, 2 chòi canh gỗ, hàng rào cọc nhọn, đuốc
+    c.fillStyle = '#b0814f'; c.beginPath(); c.moveTo(x - 50, G); c.lineTo(x, 226); c.lineTo(x + 50, G); c.fill();
+    c.strokeStyle = T.main; c.lineWidth = 5; for (const yy of [270, 300]) { const w = (yy - 226) * 0.38; c.beginPath(); c.moveTo(x - w, yy); c.lineTo(x + w, yy); c.stroke(); }
+    c.strokeStyle = '#5b3a22'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 10, 212); c.lineTo(x + 6, 238); c.moveTo(x + 10, 212); c.lineTo(x - 6, 238); c.stroke();
+    for (const dx of [-84, 84]) { const tx = x + dx; c.fillStyle = '#6b4526'; c.fillRect(tx - 16, 214, 5, G - 214); c.fillRect(tx + 11, 214, 5, G - 214); c.strokeStyle = '#6b4526'; c.lineWidth = 3; c.beginPath(); c.moveTo(tx - 14, 250); c.lineTo(tx + 14, 290); c.moveTo(tx + 14, 250); c.lineTo(tx - 14, 290); c.stroke();
+      c.fillStyle = '#7a5230'; c.fillRect(tx - 22, 210, 44, 8); c.fillStyle = '#c69c4a'; c.beginPath(); c.moveTo(tx - 26, 212); c.lineTo(tx, 178); c.lineTo(tx + 26, 212); c.fill(); c.strokeStyle = 'rgba(120,80,30,.6)'; c.lineWidth = 1; for (let k = -18; k <= 18; k += 6) { c.beginPath(); c.moveTo(tx + k * 0.3, 184); c.lineTo(tx + k, 211); c.stroke(); } }
+    flag(x - dir * 84, 152, T.main);
+    for (let px = x - 110; px <= x + 110; px += 11) { if (Math.abs(px - x) < 26) continue; const h = 62 + ((px * 7) % 13); c.fillStyle = (px / 11 | 0) % 2 ? '#7a5230' : '#6b4526'; c.beginPath(); c.moveTo(px - 5, G); c.lineTo(px - 5, G - h); c.lineTo(px, G - h - 10); c.lineTo(px + 5, G - h); c.lineTo(px + 5, G); c.fill(); }
+    c.fillStyle = '#5b3a22'; c.fillRect(x - 110, G - 46, 84, 4); c.fillRect(x + 26, G - 46, 84, 4);
+    c.fillStyle = '#3b2412'; c.beginPath(); c.moveTo(x - 14, G); c.lineTo(x, G - 36); c.lineTo(x + 14, G); c.fill();
+    torch(x - 30, G - 62); torch(x + 30, G - 62);
+  } else if (tier === 2) {
+    // Trung Đại: lâu đài đá, tháp mái nhọn màu đội, cổng song sắt, cờ bay, đuốc
+    const roof = T.main, trim = '#fbbf24';
     const st = c.createLinearGradient(0, 250, 0, G); st.addColorStop(0, '#e9d6ad'); st.addColorStop(1, '#8f7a5c');
-    // tường thành phía sau + răng cưa
     c.fillStyle = st; c.fillRect(x - 100, 282, 200, G - 282);
     c.fillStyle = trim; for (let k = 0; k < 9; k++) c.fillRect(x - 100 + k * 23, 270, 15, 14);
     c.strokeStyle = 'rgba(110,90,60,.55)'; c.lineWidth = 1; for (let yy = 296; yy < G; yy += 14) { c.beginPath(); c.moveTo(x - 100, yy); c.lineTo(x + 100, yy); c.stroke(); for (let xx = x - 100 + ((yy / 14) % 2) * 12; xx < x + 100; xx += 24) { c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx, yy + 14); c.stroke(); } }
-    // 2 tháp mái nhọn + cờ bay
     for (const dx of [-82, 82]) {
       const tx = x + dx, tg = c.createLinearGradient(tx - 20, 0, tx + 20, 0); tg.addColorStop(0, '#f3e3bf'); tg.addColorStop(1, '#9a8462');
       c.fillStyle = tg; c.fillRect(tx - 20, 222, 40, G - 222);
@@ -14155,60 +14321,63 @@ function dcDrawBase(c, side) {
       c.fillStyle = roof; c.beginPath(); c.moveTo(tx - 26, 216); c.lineTo(tx, 164); c.lineTo(tx + 26, 216); c.closePath(); c.fill();
       c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(tx - 4, 214); c.lineTo(tx, 168); c.lineTo(tx + 8, 214); c.fill();
       c.fillStyle = '#2b1d12'; c.fillRect(tx - 6, 246, 12, 18); c.fillStyle = 'rgba(255,200,120,.85)'; c.fillRect(tx - 4, 248, 8, 14);
-      c.strokeStyle = '#3a2a1a'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx, 164); c.lineTo(tx, 140); c.stroke();
-      const fc = dx < 0 ? '#dc2626' : '#2563eb'; c.fillStyle = fc; c.beginPath(); c.moveTo(tx, 140);
-      for (let k = 0; k <= 6; k++) c.lineTo(tx + k * 5, 140 + Math.sin(t * 5 + k * 0.8 + dx) * 2.5); for (let k = 6; k >= 0; k--) c.lineTo(tx + k * 5, 154 + Math.sin(t * 5 + k * 0.8 + dx) * 2.5); c.closePath(); c.fill();
-      if (tier >= 4) { c.fillStyle = '#fde047'; c.beginPath(); c.arc(tx, 160, 4, 0, 7); c.fill(); }
+      flag(tx, 140, dx * dir < 0 ? T.main : T.light);
     }
-    // toà giữ + cổng song sắt
     const kg = c.createLinearGradient(x - 36, 0, x + 36, 0); kg.addColorStop(0, '#f0dfba'); kg.addColorStop(1, '#a8916c');
     c.fillStyle = kg; c.fillRect(x - 36, 240, 72, G - 240);
     c.fillStyle = trim; for (let k = 0; k < 4; k++) c.fillRect(x - 38 + k * 21, 230, 14, 12);
     c.fillStyle = '#1f1530'; c.beginPath(); c.moveTo(x - 20, G); c.lineTo(x - 20, G - 40); c.arc(x, G - 40, 20, Math.PI, 0); c.lineTo(x + 20, G); c.fill();
     c.strokeStyle = '#6b7280'; c.lineWidth = 2; for (let k = -15; k <= 15; k += 7.5) { c.beginPath(); c.moveTo(x + k, G - 54 + Math.abs(k) * 0.5); c.lineTo(x + k, G); c.stroke(); } for (let yy = G - 46; yy < G; yy += 10) { c.beginPath(); c.moveTo(x - 19, yy); c.lineTo(x + 19, yy); c.stroke(); }
-    // bệ đỡ pha lê
     c.fillStyle = trim; c.fillRect(x - 24, 226, 48, 6);
-    // đuốc 2 bên cổng (lửa lập loè)
-    for (const dx of [-30, 30]) { const fx = x + dx, fy = G - 62, f = 0.8 + 0.2 * Math.sin(t * 14 + dx); c.fillStyle = '#3a2a1a'; c.fillRect(fx - 2, fy, 4, 14);
-      c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(fx, fy - 4, 0, fx, fy - 4, 34); g.addColorStop(0, `rgba(255,170,70,${0.6 * f})`); g.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(fx, fy - 4, 34, 0, 7); c.fill(); c.restore();
-      c.fillStyle = '#fb923c'; c.beginPath(); c.moveTo(fx - 5, fy); c.quadraticCurveTo(fx, fy - 18 * f, fx + 5, fy); c.fill(); c.fillStyle = '#fde68a'; c.beginPath(); c.moveTo(fx - 2.5, fy); c.quadraticCurveTo(fx, fy - 10 * f, fx + 2.5, fy); c.fill(); }
-    // bậc 3+: vòng phù văn dưới chân
-    if (tier >= 3) { c.save(); c.globalAlpha = 0.5 + 0.2 * Math.sin(t * 3); c.strokeStyle = '#c4b5fd'; c.lineWidth = 2; c.setLineDash([6, 6]); c.lineDashOffset = -t * 20; c.beginPath(); c.ellipse(x, G + 2, 110, 12, 0, 0, 7); c.stroke(); c.restore(); }
-    // súng gác trên tháp phải
-    if (P.turret) { const tx = x + 82, ty = 206; c.fillStyle = '#475569'; c.beginPath(); c.arc(tx, ty, 11, Math.PI, 0); c.fill(); c.fillStyle = '#94a3b8'; for (let k = 0; k < P.turret; k++) c.fillRect(tx + 4, ty - 8 + k * 5, 20 + P.turret * 3, 4); }
+    torch(x - 30, G - 62); torch(x + 30, G - 62);
+  } else if (tier === 3) {
+    // Hiện Đại: căn cứ bê tông, tháp giữa có cửa kính, 2 tháp canh, ăng-ten radar quay, bao cát, cờ đội
+    const cg = c.createLinearGradient(0, 282, 0, G); cg.addColorStop(0, '#b5bcc6'); cg.addColorStop(1, '#4b5563'); c.fillStyle = cg; c.fillRect(x - 104, 282, 208, G - 282);
+    c.strokeStyle = 'rgba(55,65,81,.5)'; c.lineWidth = 1; for (let xx = x - 104; xx < x + 104; xx += 26) { c.beginPath(); c.moveTo(xx, 282); c.lineTo(xx, G); c.stroke(); }
+    c.fillStyle = T.main; c.fillRect(x - 104, 292, 208, 6);
+    c.fillStyle = '#9ca3af'; c.fillRect(x - 36, 236, 72, 46); c.fillStyle = '#6b7280'; c.fillRect(x - 40, 232, 80, 6);
+    for (let k = 0; k < 3; k++) { c.fillStyle = Math.sin(t * 0.7 + k) > -0.3 ? '#fde68a' : '#334155'; c.fillRect(x - 28 + k * 20, 246, 16, 12); c.fillRect(x - 28 + k * 20, 264, 16, 12); }
+    c.fillStyle = '#1f2937'; c.fillRect(x - 24, G - 44, 48, 44); c.fillStyle = '#facc15'; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x - 24 + k * 14, G - 44); c.lineTo(x - 16 + k * 14, G - 44); c.lineTo(x - 24 + k * 14 + 18, G - 36); c.lineTo(x - 24 + k * 14 + 10, G - 36); c.fill(); }
+    for (const dx of [-84, 84]) { const tx = x + dx; c.fillStyle = '#6b7280'; c.fillRect(tx - 18, 216, 36, 66); c.fillStyle = '#4b5563'; c.fillRect(tx - 22, 210, 44, 8); c.strokeStyle = '#9ca3af'; c.lineWidth = 2; c.beginPath(); for (let k = -20; k <= 20; k += 8) { c.moveTo(tx + k, 210); c.lineTo(tx + k, 198); } c.moveTo(tx - 22, 198); c.lineTo(tx + 22, 198); c.stroke(); c.fillStyle = '#1e293b'; c.fillRect(tx - 10, 236, 20, 10); }
+    { const rx = x - dir * 84, sc = Math.cos(t * 1.4); c.strokeStyle = '#475569'; c.lineWidth = 3; c.beginPath(); c.moveTo(rx, 198); c.lineTo(rx, 178); c.stroke(); c.fillStyle = '#cbd5e1'; c.beginPath(); c.ellipse(rx, 172, 18 * Math.abs(sc) + 2, 10, 0, 0, 7); c.fill(); c.fillStyle = '#64748b'; c.beginPath(); c.arc(rx + 6 * sc, 172, 3, 0, 7); c.fill(); }
+    c.strokeStyle = '#94a3b8'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 232); c.lineTo(x, 196); c.stroke(); c.fillStyle = Math.sin(t * 4) > 0 ? '#ef4444' : '#7f1d1d'; c.beginPath(); c.arc(x, 194, 3, 0, 7); c.fill();
+    flag(x + dir * 40, 200, T.main);
+    for (const s of [-1, 1]) for (let row = 0; row < 2; row++) for (let k = 0; k < 4 - row; k++) { const sx = x + s * (70 + k * 13 + row * 6), sy = G - 9 - row * 9; c.fillStyle = (k + row) % 2 ? '#a8956b' : '#9a8760'; c.beginPath(); c.roundRect(sx - 7, sy - 4, 14, 9, 4); c.fill(); }
   } else {
-    const neo = '#f472b6', cy = '#22d3ee', pulse = 0.5 + 0.5 * Math.sin(t * 3);
-    // bệ lục giác kim loại
+    // Tương Lai: bệ lục giác kim loại, 2 trụ năng lượng có vòng sáng, lò phản ứng, khiên năng lượng, bảng hologram
+    const neo = mine ? '#38bdf8' : '#f472b6', cy = mine ? '#a78bfa' : '#22d3ee', glow = mine ? '56,189,248' : '244,114,182', pulse = 0.5 + 0.5 * Math.sin(t * 3);
     const mg = c.createLinearGradient(0, 296, 0, G); mg.addColorStop(0, '#36406e'); mg.addColorStop(1, '#141a36');
     c.fillStyle = mg; c.beginPath(); c.moveTo(x - 116, G); c.lineTo(x - 96, 296); c.lineTo(x + 96, 296); c.lineTo(x + 116, G); c.closePath(); c.fill();
     c.strokeStyle = neo; c.lineWidth = 2.5; c.stroke();
     c.strokeStyle = cy; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 100, 320); c.lineTo(x + 100, 320); c.moveTo(x - 106, 344); c.lineTo(x + 106, 344); c.stroke();
-    c.fillStyle = 'rgba(34,211,238,.6)'; for (let k = -4; k <= 4; k++) c.fillRect(x + k * 22 - 3, 328, 6, 8);
-    // 2 trụ năng lượng có vòng sáng
+    c.fillStyle = `rgba(${glow},.6)`; for (let k = -4; k <= 4; k++) c.fillRect(x + k * 22 - 3, 328, 6, 8);
     for (const dx of [-78, 78]) {
       const px = x + dx; const pg = c.createLinearGradient(px - 14, 0, px + 14, 0); pg.addColorStop(0, '#1e2650'); pg.addColorStop(0.5, '#3a4680'); pg.addColorStop(1, '#141a36');
       c.fillStyle = pg; c.beginPath(); c.moveTo(px - 16, 296); c.lineTo(px - 8, 190); c.lineTo(px + 8, 190); c.lineTo(px + 16, 296); c.closePath(); c.fill();
-      for (let k = 0; k < 2 + Math.min(2, tier); k++) { const ry = 280 - k * 24, a = 0.4 + 0.6 * Math.max(0, Math.sin(t * 4 - k * 0.9)); c.strokeStyle = `rgba(244,114,182,${a})`; c.lineWidth = 3; c.beginPath(); c.ellipse(px, ry, 15 - k * 1.5, 4, 0, 0, 7); c.stroke(); }
+      for (let k = 0; k < 4; k++) { const ry = 280 - k * 24, a = 0.4 + 0.6 * Math.max(0, Math.sin(t * 4 - k * 0.9)); c.strokeStyle = `rgba(${glow},${a})`; c.lineWidth = 3; c.beginPath(); c.ellipse(px, ry, 15 - k * 1.5, 4, 0, 0, 7); c.stroke(); }
       c.strokeStyle = '#94a3b8'; c.lineWidth = 2; c.beginPath(); c.moveTo(px, 190); c.lineTo(px, 166); c.stroke();
       c.fillStyle = Math.sin(t * 4 + dx) > 0 ? '#ef4444' : '#7f1d1d'; c.beginPath(); c.arc(px, 164, 3.5, 0, 7); c.fill();
     }
-    // lò phản ứng giữa
     const rg = c.createLinearGradient(x - 34, 0, x + 34, 0); rg.addColorStop(0, '#1b2350'); rg.addColorStop(0.5, '#3b4a8c'); rg.addColorStop(1, '#141a36');
     c.fillStyle = rg; c.fillRect(x - 34, 248, 68, 48); c.strokeStyle = neo; c.lineWidth = 2; c.strokeRect(x - 34, 248, 68, 48);
-    c.save(); c.globalCompositeOperation = 'lighter'; const core = c.createRadialGradient(x, 272, 0, x, 272, 30); core.addColorStop(0, `rgba(244,114,182,${0.7 + 0.3 * pulse})`); core.addColorStop(1, 'rgba(244,114,182,0)'); c.fillStyle = core; c.beginPath(); c.arc(x, 272, 30, 0, 7); c.fill(); c.restore();
-    c.fillStyle = '#fce7f3'; c.beginPath(); c.arc(x, 272, 7, 0, 7); c.fill();
+    c.save(); c.globalCompositeOperation = 'lighter'; const core = c.createRadialGradient(x, 272, 0, x, 272, 30); core.addColorStop(0, `rgba(${glow},${0.7 + 0.3 * pulse})`); core.addColorStop(1, `rgba(${glow},0)`); c.fillStyle = core; c.beginPath(); c.arc(x, 272, 30, 0, 7); c.fill(); c.restore();
+    c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(x, 272, 7, 0, 7); c.fill();
     c.fillStyle = '#262f55'; c.beginPath(); c.moveTo(x - 30, 248); c.lineTo(x - 22, 232); c.lineTo(x + 22, 232); c.lineTo(x + 30, 248); c.closePath(); c.fill(); c.strokeStyle = cy; c.stroke();
-    // khiên năng lượng (mờ, nhịp đập)
-    c.save(); c.globalAlpha = 0.12 + 0.08 * pulse + (tier >= 3 ? 0.06 : 0); c.strokeStyle = cy; c.lineWidth = 3; c.beginPath(); c.ellipse(x, G, 128, 220, 0, Math.PI, 0); c.stroke(); c.fillStyle = 'rgba(34,211,238,.06)'; c.fill(); c.restore();
-    // bảng hologram bậc cao
-    if (tier >= 2) for (const dx of [-112, 112]) { c.save(); c.globalAlpha = 0.6 + 0.2 * Math.sin(t * 5 + dx); c.fillStyle = 'rgba(34,211,238,.25)'; c.strokeStyle = cy; c.lineWidth = 1.5; c.fillRect(x + dx - 16, 232, 32, 22); c.strokeRect(x + dx - 16, 232, 32, 22); c.restore(); }
-    // súng gác laser trên trụ trái
-    if (P.turret) { const tx = x - 78, ty = 202; c.fillStyle = '#475569'; c.beginPath(); c.arc(tx, ty, 10, 0, 7); c.fill(); c.fillStyle = neo; for (let k = 0; k < P.turret; k++) c.fillRect(tx - 24 - P.turret * 3, ty - 6 + k * 5, 20 + P.turret * 3, 3); }
+    c.save(); c.globalAlpha = 0.18 + 0.08 * pulse; c.strokeStyle = cy; c.lineWidth = 3; c.beginPath(); c.ellipse(x, G, 128, 220, 0, Math.PI, 0); c.stroke(); c.fillStyle = `rgba(${glow},.06)`; c.fill(); c.restore();
+    for (const dx of [-112, 112]) { c.save(); c.globalAlpha = 0.6 + 0.2 * Math.sin(t * 5 + dx); c.fillStyle = `rgba(${glow},.25)`; c.strokeStyle = cy; c.lineWidth = 1.5; c.fillRect(x + dx - 16, 232, 32, 22); c.strokeRect(x + dx - 16, 232, 32, 22); c.restore(); }
+  }
+  // súng gác trên tháp phía địch – kiểu súng theo thời kỳ
+  if (P.turret) {
+    const tx = x + dir * 80, ty = 206, n = P.turret, len = 20 + n * 3;
+    const body = ['#57534e', '#7a5230', '#475569', '#374151', '#334155'][tier], barrel = ['#a8a29e', '#c69c4a', '#94a3b8', '#1f2937', mine ? '#38bdf8' : '#f472b6'][tier];
+    c.fillStyle = body; c.beginPath(); c.arc(tx, ty, 11, Math.PI, 0); c.fill(); c.fillRect(tx - 11, ty, 22, 5);
+    c.fillStyle = barrel; for (let k = 0; k < n; k++) { const by = ty - 8 + k * 5; if (dir > 0) c.fillRect(tx + 4, by, len, tier === 4 ? 3 : 4); else c.fillRect(tx - 4 - len, by, len, tier === 4 ? 3 : 4); }
+    if (tier <= 1) { c.fillStyle = '#78716c'; c.beginPath(); c.arc(tx + dir * (len + 4), ty - 6, 4, 0, 7); c.fill(); }
   }
   // hư hại: nứt (dưới 50%), khói & lửa (dưới 25%)
   if (hpR < 0.5) { c.strokeStyle = 'rgba(30,20,20,.7)'; c.lineWidth = 2; for (let k = 0; k < (hpR < 0.25 ? 4 : 2); k++) { const cx0 = x - 60 + k * 38; c.beginPath(); c.moveTo(cx0, 300); c.lineTo(cx0 + 8, 318); c.lineTo(cx0 + 2, 332); c.lineTo(cx0 + 12, 348); c.stroke(); } }
   if (hpR < 0.25 && Math.random() < 0.3) DC.s.fx.push({ x: x + (Math.random() - 0.5) * 120, y: 250, vx: (Math.random() - 0.5) * 20, vy: -50, life: 1, max: 1, color: 'rgba(80,80,90,.6)', size: 7 });
-  dcCrystal(c, x, side ? 190 : 176, P.tier, side !== DC.me, P.hitFlash > 0.1);
+  dcCrystal(c, x, 182, P.tier, !mine, P.hitFlash > 0.1);
 }
 function dcDrawVortex(c) {
   const x = DC_W / 2, y = 150, t = performance.now() / 1000;
@@ -14367,7 +14536,7 @@ function dcHud() {
   $q('dcEtier').textContent = (DC.net ? 'PHA LÊ ' + dcOppShort().toUpperCase() : 'PHA LÊ ĐỊCH') + ' · BẬC ' + DC_TIERS[E.tier];
   const mm = Math.floor(s.t / 60), ss = Math.floor(s.t % 60);
   $q('dcGold').textContent = Math.floor(P.gold); $q('dcTime').textContent = `${mm}:${String(ss).padStart(2, '0')}`;
-  $q('dcTier').textContent = 'Bậc của bạn: ' + DC_TIERS[P.tier] + (s.t > DC_STORM_AT ? ' · ⚡ Bão Pha Lê' : '');
+  $q('dcTier').textContent = 'Bậc ' + DC_TIERS[P.tier] + ' · ' + dcEraName(P.tier) + (s.t > DC_STORM_AT ? ' · ⚡ Bão Pha Lê' : '');
   P.deck.forEach((cd, i) => {
     const b = $q('dcCard' + i), lock = i > P.tier, cost = dcCostOf(cd); { const co = b.querySelector('.co'); if (co && co.dataset.v !== String(cost)) { co.dataset.v = cost; co.textContent = '💰' + cost; } }
     b.classList.toggle('lock', lock); b.classList.toggle('poor', !lock && P.gold < cost);
@@ -14539,6 +14708,7 @@ function dcBuildUi() {
       <ul id="dcRules" hidden><li>Bấm thẻ bên dưới để <b>gọi quả cầu</b> ra trận – bóng tự lăn sang, va chạm và tung tuyệt kỹ.</li>
       <li>Bóng gọi ra <b>xếp hàng</b> ra trận lần lượt (tối đa 5). Bóng pháp sư, xạ thủ… <b>đứng sau bắn xa</b>.</li>
       <li>Hạ bóng địch được <b>vàng & kinh nghiệm</b>. Đầy thanh thì <b>Tiến hoá</b> để mở bóng bậc cao hơn.</li>
+      <li><b>⏳ Thời kỳ</b>: mỗi lần tiến hoá, nửa sân và thành của bạn sang thời kỳ mới: 🌋 Sơ Khai → 🦣 Tiền Sử → 🏰 Trung Đại → 🏙 Hiện Đại → 🚀 Tương Lai.</li>
       <li><b>☄ Mưa Sao Băng</b> quét đường trước tiền tuyến · <b>🛡 Súng gác</b> bắn bóng địch lại gần thành (mỗi cấp ≈ sức 1 bóng bậc B, càng lên bậc thành càng mạnh).</li>
       <li><b>🛡 Lợi thế sân nhà</b>: bóng đứng gần thành mình đánh mạnh hơn (tối đa +35% ngay cổng thành) – địch càng lấn sâu càng khó.</li>
       <li>Đường dài gấp 3 màn hình: vuốt ngang hoặc chạm bản đồ nhỏ để xem. Phá Pha Lê địch để thắng!</li></ul></div></div>
@@ -14842,7 +15012,7 @@ function dcApplySnap(st) {
   s.t = +st.t || s.t;
   st.sd.forEach((a, i) => {
     const P = s.sides[i]; if (!P || !Array.isArray(a)) return;
-    if ((a[2] | 0) > P.tier) { const bx = DC_BASE_X[i]; dcRing(bx, 190, 120, i === DC.me ? '#7dd3fc' : '#fb7185', 1, 8); dcBurst(bx, 190, '#fde68a', 30, 300); dcText(bx, 90, `⬆ TIẾN HOÁ BẬC ${DC_TIERS[a[2] | 0]}!`, '#fde68a', 30); dcSnd('grow'); }
+    if ((a[2] | 0) > P.tier) { const bx = DC_BASE_X[i]; dcRing(bx, 190, 120, i === DC.me ? '#7dd3fc' : '#fb7185', 1, 8); dcBurst(bx, 190, '#fde68a', 30, 300); dcText(bx, 90, `⬆ BẬC ${DC_TIERS[a[2] | 0]} · ${dcEraName(a[2] | 0).toUpperCase()}!`, '#fde68a', 28); dcSnd('grow'); }
     if ((a[5] | 0) > P.turret) dcSnd('shield');
     if (+a[6] > P.meteorCd + 5 && i !== DC.me) dcText(DC.cam + DC.vw / 2, 120, `☄ ${dcOppShort()} gọi Mưa Sao Băng!`, '#fdba74', 22, true);
     P.gold = +a[0]; P.xp = +a[1]; P.tier = Math.min(4, a[2] | 0); P.hp = +a[3]; P.maxHp = +a[4] || P.maxHp; P.turret = Math.min(3, a[5] | 0); P.meteorCd = +a[6];

@@ -1,5 +1,14 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: 5 thời kỳ theo bậc tiến hoá
+- Mỗi bậc là một thời kỳ: 🌋 Sơ Khai (D) → 🦣 Tiền Sử (C) → 🏰 Trung Đại (B) → 🏙 Hiện Đại (A) → 🚀 Tương Lai (S). Nửa sân của mỗi bên (trời, núi/nhà xa, cảnh giữa, mặt đường, đèn, tiền cảnh) và thành đổi theo thời kỳ của bên đó ngay khi tiến hoá.
+- Sơ Khai: núi lửa phun khói, cột bazan, dương xỉ khổng lồ, đường đá nứt dung nham, tro bụi bay; thành là hang đá núi lửa.
+- Tiền Sử: núi tuyết, voi ma mút, cây cổ thụ, vòng đá cổ, lều da thú, lửa trại, thằn lằn bay; thành là trại gỗ có chòi canh.
+- Trung Đại: lâu đài, cầu dẫn nước, đường đá cuội, đèn lồng (cảnh cũ); thành là lâu đài đá.
+- Hiện Đại: cao ốc, tháp phát sóng, cột điện, đường nhựa có vạch kẻ, đèn đường, máy bay; thành là căn cứ bê tông có radar.
+- Tương Lai: thành phố neon, cực quang, đèn pha (cảnh cũ); thành là pháo đài năng lượng.
+- Giữa sân có khe thời gian pha lê ngăn 2 thời kỳ; trời chuyển dần giữa 2 thời kỳ khi kéo camera. Thành và súng gác tô màu đội (xanh = bạn, đỏ = đối thủ). Thanh trạng thái và chữ tiến hoá hiện tên thời kỳ.
+
 ## Đấu Trường – Đại Chiến Pha Lê: giá bóng S 420, súng gác mạnh hơn
 - Mọi bóng bậc S giá 420 vàng (trước 460).
 - Súng gác: sát thương mỗi cấp ≈ sức 1 bóng bậc B (cấp 1 ~15/giây, cấp 2 ~30, cấp 3 ~45, tăng thêm 30% mỗi bậc thành), bắn nhanh hơn (0,8 giây/phát) và xa hơn (560). Trước đây cấp 1 chỉ ~8/giây nên mua xong lại bất lợi.
