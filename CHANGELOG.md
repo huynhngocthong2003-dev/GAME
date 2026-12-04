@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường – Đại Chiến Pha Lê: máy khôn hơn ở mức Khó, thêm mức Ác Mộng
+- Sửa lỗi: mức Khó chưa bật chế độ “máy khôn” (chỉ có thêm vàng) nên chơi y như mức Thường.
+- Máy khôn mới (Khó, Ác Mộng) đọc thế trận: chỉ tung tuyệt chiêu khi có cụm địch đáng giá trong vùng chiêu hoặc để cứu thành; lắp súng gác khi bị dồn mà quân yếu hơn; địch áp sát thì gọi ngay bóng mạnh nhất đủ tiền; quân yếu hơn thì bù ngay; ngang sức thì để dành gọi bóng bậc cao; mạnh hơn hẳn thì dồn quân phá thành; phản ứng nhanh hơn.
+- Thử với cùng mức vàng: người chơi mẫu thắng 13% trước máy cũ, còn 7% trước máy khôn; ở mức Khó mới máy phá thành nhanh hơn hẳn.
+- Thêm mức Ác Mộng: máy khôn, bóng máy tối thiểu 3★, vàng ×1,6, ra quân nhanh hơn, thêm 15% kinh nghiệm. Đấu với bạn không bị ảnh hưởng.
+
 ## Đấu Trường – Đại Chiến Pha Lê: tuyệt chiêu đổi theo thời kỳ
 - Nút ☄ (trước là Mưa Sao Băng) đổi chiêu mỗi lần tiến hoá, sức mạnh vẫn tăng theo bậc, hồi chiêu 75 giây như cũ:
   - 🌋 Sơ Khai – Mưa Thiên Thạch: 9 tảng đá lửa rơi, để lại vệt cháy.
