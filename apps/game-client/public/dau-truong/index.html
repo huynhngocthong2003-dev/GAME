@@ -6184,21 +6184,25 @@ const ctx = canvas.getContext('2d');
 const GFX_DPR = [2, 1.5, 1.25, 1];
 const GFX = { mode: 'auto', lvl: 0, n: 0, sum: 0, good: 0 };
 try { GFX.mode = ['auto', 'high', 'low'].includes(localStorage.getItem('orbGfx')) ? localStorage.getItem('orbGfx') : 'auto'; GFX.lvl = Math.min(GFX_DPR.length - 1, Math.max(0, +localStorage.getItem('orbGfxLvl') || 0)); } catch { /* bỏ qua */ }
-const gfxLow = () => GFX.mode === 'low' || (GFX.mode === 'auto' && GFX.lvl >= 2);
+// điện thoại ở chế độ Tự động: tiết kiệm pin – 30 khung/giây, độ nét tối đa 1,5, tắt bóng mờ (đỡ nóng máy, khung hình đều không giật)
+const GFX_MOBILE = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch { return false; } })();
+const gfxSave = () => GFX.mode === 'auto' && GFX_MOBILE;
+const gfxCapMs = () => (GFX.mode === 'low' || gfxSave() ? 28 : 10);
+const gfxLow = () => GFX.mode === 'low' || (GFX.mode === 'auto' && (GFX.lvl >= 2 || GFX_MOBILE));
 function gfxDpr() {
   const d = window.devicePixelRatio || 1;
-  return GFX.mode === 'high' ? Math.min(d, 2.5) : GFX.mode === 'low' ? Math.min(d, 1) : Math.min(d, GFX_DPR[GFX.lvl]);
+  return GFX.mode === 'high' ? Math.min(d, 2.5) : GFX.mode === 'low' ? Math.min(d, 1) : Math.min(d, GFX_DPR[Math.max(GFX.lvl, GFX_MOBILE ? 1 : 0)]);
 }
 /** Đo tốc độ khung hình khi đang đấu; chậm (< 42 khung/giây) → hạ chất lượng một bậc, mượt lâu → nâng lại. */
 function gfxSample(ms) {
   if (GFX.mode !== 'auto' || ms > 250) return;
   GFX.n++; GFX.sum += ms;
   if (GFX.sum < 2000) return;
-  const fps = (GFX.n * 1000) / GFX.sum;
+  const fps = (GFX.n * 1000) / GFX.sum, cap = gfxSave() ? 30 : 60, floor = GFX_MOBILE ? 1 : 0;
   GFX.n = 0; GFX.sum = 0;
   let ch = 0;
-  if (fps < 42 && GFX.lvl < GFX_DPR.length - 1) { GFX.lvl++; GFX.good = 0; ch = 1; }
-  else if (fps > 57 && GFX.lvl > 0) { if (++GFX.good >= 5) { GFX.good = 0; GFX.lvl--; ch = 1; } }
+  if (fps < cap * 0.7 && GFX.lvl < GFX_DPR.length - 1) { GFX.lvl = Math.max(GFX.lvl, floor) + 1; GFX.good = 0; ch = 1; }
+  else if (fps > cap * 0.93 && GFX.lvl > floor) { if (++GFX.good >= 15) { GFX.good = 0; GFX.lvl--; ch = 1; } } // nâng lại chậm (30 giây mượt) để không lên xuống liên tục
   else GFX.good = 0;
   if (ch) { try { localStorage.setItem('orbGfxLvl', String(GFX.lvl)); } catch { /* bỏ qua */ } resize(); }
 }
@@ -7214,8 +7218,8 @@ let acc = 0, lastT = performance.now(), hudTimer = 0, lastCountN = 0;
 function frame(now) {
   // đang mở Đại Chiến Pha Lê: vòng lặp chính nghỉ cho mát máy
   if (typeof DC !== 'undefined' && DC.on) { lastT = now; requestAnimationFrame(frame); return; }
-  // màn 90–144Hz: vẽ tối đa ~60 khung/giây; chọn Đồ hoạ Thấp: 30 khung/giây cho mát máy
-  if (now - lastT < (GFX.mode === 'low' ? 28 : 10)) { requestAnimationFrame(frame); return; }
+  // màn 90–144Hz: vẽ tối đa ~60 khung/giây; Đồ hoạ Thấp hoặc điện thoại ở Tự động: 30 khung/giây cho mát máy
+  if (now - lastT < gfxCapMs()) { requestAnimationFrame(frame); return; }
   if (UI.view === 'arena' && G.phase === 'run' && !G.paused) gfxSample(now - lastT);
   const realDt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
@@ -14219,13 +14223,26 @@ function dcSkyFx(c, vw, era, a, now) {
   }
   c.globalAlpha = 1;
 }
-function dcDrawLayers(c, vw) {
+function dcDrawLayers(c, vw, from = 0, to = 3) {
   dcEraSync();
-  for (const L of DC.layers) {
-    const sx = DC.cam * L.f;
+  for (let i = from; i < to; i++) {
+    const L = DC.layers[i], sx = DC.cam * L.f;
     c.drawImage(L.cv, sx * DC.bgK, 0, vw * DC.bgK, DC_VH * DC.bgK, 0, 0, vw, DC_VH);
     if (L.f === DC_PAR[1]) dcDrawVortexSky(c, vw); // hố xoáy giữa 2 lớp
   }
+}
+/** Phông nền (trời + lớp xa + lớp giữa + hố xoáy) vẽ sẵn vào 1 ảnh, chỉ vẽ lại ~10 lần/giây hoặc khi camera trôi xa
+ *  → mỗi khung chỉ còn 2 lần dán ảnh (phông + mặt đất) thay vì vẽ lại trời & 3 lớp: đỡ nóng máy. Đồ hoạ Cao: vẽ đầy đủ mỗi khung. */
+function dcDrawBackdrop(c, vw) {
+  if (DC.gfx === 'high') { dcDrawSky(c, vw); dcDrawLayers(c, vw); return; }
+  const k = DC.dpr * DC.scale, W = Math.round(vw * k), H = Math.round(DC_VH * k), now = performance.now();
+  let B = DC.bd; if (!B || B.cv.width !== W || B.cv.height !== H) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; B = DC.bd = { cv, c: cv.getContext('2d'), cam: -1e9, t: 0, era: '' }; }
+  const era = (DC.bgEra || []).join();
+  if (now - B.t > 100 || Math.abs(DC.cam - B.cam) > 12 || era !== B.era) {
+    B.c.setTransform(k, 0, 0, k, 0, 0); dcDrawSky(B.c, vw); dcDrawLayers(B.c, vw, 0, 2); B.cam = DC.cam; B.t = now; B.era = (DC.bgEra || []).join();
+  }
+  const off = (DC.cam - B.cam) * 0.4; c.drawImage(B.cv, -off - 5, 0, vw + 10, DC_VH); // lệch ≤ 5px (trôi trung bình lớp xa/giữa), giãn 10px che mép
+  dcDrawLayers(c, vw, 2, 3);
 }
 function dcDrawVortexSky(c, vw) {
   // hố xoáy ở lớp trời giữa (trôi 0,55) – chỉ vẽ khi thấy
@@ -14494,7 +14511,7 @@ function dcRender() {
   let sh = DC.shake || 0; DC.shake = Math.max(0, sh - 0.6);
   const ox = sh ? (Math.random() - 0.5) * sh : 0, oy = sh ? (Math.random() - 0.5) * sh : 0;
   if ((DC.tilt || 0) > performance.now() && !DC.low) { const tk = (DC.tilt - performance.now()) / 900; c.translate(vw / 2, DC_VH / 2); c.rotate(Math.sin(tk * 9) * 0.025 * tk); c.translate(-vw / 2, -DC_VH / 2); }
-  dcDrawSky(c, vw); dcDrawLayers(c, vw);
+  dcDrawBackdrop(c, vw);
   c.save(); c.translate(-DC.cam + ox, oy);
   dcDrawAmbient(c, vw);
   for (const side of [0, 1]) if (Math.abs(DC_BASE_X[side] - (DC.cam + vw / 2)) < vw / 2 + 160) dcDrawBase(c, side);
@@ -14924,7 +14941,7 @@ function dcResize() {
   const w = DC.rot ? H : W, h = DC.rot ? W : H;
   DC.root.classList.toggle('rot', DC.rot); DC.root.style.width = w + 'px'; DC.root.style.height = h + 'px';
   const ch = h - 78; DC.scale = ch / DC_VH; DC.vw = Math.max(640, Math.min(1280, Math.round(w / DC.scale)));
-  dcGfxCalc(); DC.dpr = DC.low ? 1 : Math.min(DC.gfx === 'auto' && DC_MOBILE ? 1.5 : 2, window.devicePixelRatio || 1);
+  dcGfxCalc(); DC.dpr = DC.low ? 1 : Math.min(DC.gfx === 'auto' && DC_MOBILE ? 1.25 : 2, window.devicePixelRatio || 1);
   DC.cv.style.width = w + 'px'; DC.cv.style.height = ch + 'px'; DC.cv.width = Math.round(w * DC.dpr); DC.cv.height = Math.round(ch * DC.dpr);
   DC.scale = (w / DC.vw); // khớp chiều ngang, chiều dọc theo DC_VH
   DC.cv.style.height = Math.round(DC_VH * DC.scale) + 'px'; DC.cv.height = Math.round(DC_VH * DC.scale * DC.dpr);

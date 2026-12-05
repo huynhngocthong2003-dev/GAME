@@ -1,5 +1,11 @@
 # Changelog
 
+## Đấu Trường: giảm giật lag và nóng máy trên điện thoại
+- Điện thoại ở chế độ đồ hoạ Tự động chuyển sang tiết kiệm pin: vẽ 30 khung/giây đều đặn, giới hạn độ nét, tắt bóng mờ tốn sức; tự hạ chất lượng thêm khi máy không theo kịp và chỉ nâng lại sau 30 giây mượt (không lên xuống liên tục gây giật).
+- Đại Chiến Pha Lê: trời và cảnh nền xa được vẽ sẵn thành 1 ảnh, chỉ vẽ lại ~10 lần/giây thay vì mỗi khung; độ nét trên điện thoại giới hạn 1,25.
+- Đo trên máy thử (CPU khi đang đánh): Đấu Trường 35,7% → 18,3%; Đại Chiến Pha Lê 27,8% → 18,3% (tạm dừng 12,7% → 9,9%).
+- Chế độ đồ hoạ “Cao” vẫn giữ đầy đủ hiệu ứng, 60 khung/giây cho ai muốn đẹp nhất.
+
 ## Đấu Trường – Đại Chiến Pha Lê: máy khôn hơn ở mức Khó, thêm mức Ác Mộng
 - Sửa lỗi: mức Khó chưa bật chế độ “máy khôn” (chỉ có thêm vàng) nên chơi y như mức Thường.
 - Máy khôn mới (Khó, Ác Mộng) đọc thế trận: chỉ tung tuyệt chiêu khi có cụm địch đáng giá trong vùng chiêu hoặc để cứu thành; lắp súng gác khi bị dồn mà quân yếu hơn; địch áp sát thì gọi ngay bóng mạnh nhất đủ tiền; quân yếu hơn thì bù ngay; ngang sức thì để dành gọi bóng bậc cao; mạnh hơn hẳn thì dồn quân phá thành; phản ứng nhanh hơn.
