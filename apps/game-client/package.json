@@ -1,25 +1,13 @@
 {
   "name": "@dccc/game-client",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "tsc -p tsconfig.json && vite build",
-    "build:single": "tsc -p tsconfig.json && vite build --mode single",
-    "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc -p tsconfig.json"
+    "build": "node ../../scripts/build-site.mjs",
+    "dev": "node ../../scripts/dev-server.mjs"
   },
   "dependencies": {
-    "@dccc/game-config": "workspace:*",
-    "@dccc/game-data": "workspace:*",
-    "@dccc/shared": "workspace:*",
-    "@dccc/validation": "workspace:*",
-    "@supabase/supabase-js": "2.119.0",
-    "phaser": "3.90.0"
-  },
-  "devDependencies": {
-    "vite": "7.3.8",
-    "vite-plugin-singlefile": "2.3.4"
+    "@supabase/supabase-js": "2.119.0"
   }
 }

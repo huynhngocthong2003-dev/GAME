@@ -8,7 +8,7 @@ name: Deploy Supabase
 on:
   push:
     branches: [main]
-    paths: ["supabase/**", "packages/**", ".github/workflows/deploy-supabase.yml"]
+    paths: ["supabase/**", ".github/workflows/deploy-supabase.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -45,9 +45,3 @@ jobs:
       - name: Cap nhat database (migrations)
         if: steps.chk.outputs.ok == 'true'
         run: supabase db push --include-all --password "$SUPABASE_DB_PASSWORD"
-      - name: Trien khai ham may chu death-match
-        if: steps.chk.outputs.ok == 'true'
-        run: |
-          supabase functions deploy death-match --project-ref "${{ steps.chk.outputs.ref }}"
-          supabase functions deploy battle --project-ref "${{ steps.chk.outputs.ref }}"
-          supabase functions deploy pvp --project-ref "${{ steps.chk.outputs.ref }}"

@@ -1,27 +1,24 @@
-# 🎣 ĐẠI CHIẾN CÂU CÁ
+# ⚔ Đấu Trường Quả Cầu Anime
 
-Game câu cá 2D hoạt hình: quăng cần, chống lại cá quái vật vùng vẫy, sưu tầm 55 loài cá, 12 nhân vật, 15 cần câu và 6 khu vực. Mục tiêu dài hạn: PvP online thật (Colyseus), hội, sự kiện.
+Game đối kháng quả cầu anime chạy trên trình duyệt (điện thoại & máy tính), giao diện tiếng Việt:
+- **Đấu Trường**: đấu quả cầu, Hỗn Chiến 6 người, xếp hạng, chơi online & kết bạn.
+- **⚔ Đại Chiến Pha Lê**: đánh theo đường, gọi bóng, tiến hoá qua 5 thời kỳ, tuyệt chiêu theo thời kỳ, đấu máy (4 mức) hoặc đấu với bạn.
 
-**Trạng thái:** Giai đoạn 2 xong, Giai đoạn 3 đang làm (cửa hàng, trang phục) – xem [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+**Chơi:** https://huynhngocthong2003-dev.github.io/dai-chien-cau-ca/dau-truong/
 
-## Chơi ngay
-- Web: https://huynhngocthong2003-dev.github.io/dai-chien-cau-ca/
-- Bản trên claude.ai: https://claude.ai/artifact/UUQjn9CvJUM84c6iH2vXTZ
+## Cấu trúc
+- `apps/game-client/public/dau-truong/index.html` – toàn bộ game (1 file HTML tự chứa).
+- `apps/game-client/public/dau-truong/admin.html` – app quản trị (hòm thư, quà, sao lưu).
+- `apps/game-client/public/index.html` – trang gốc, tự chuyển tới `/dau-truong/`.
+- `scripts/` – build bản web (`build-site.mjs`, `build-dau-truong.mjs`) và máy chủ chạy thử (`dev-server.mjs`).
+- `supabase/` – SQL tài khoản, hòm thư, xếp hạng (xem `docs/DAU_TRUONG_SETUP.md`).
 
-## Chạy trên máy
-Cần Node.js ≥ 22 và pnpm 10.
+## Lệnh
 ```bash
 pnpm install
-pnpm dev
+pnpm dev     # http://localhost:5173/dau-truong/  (thêm ?mockroom để thử đấu bạn giữa 2 tab)
+pnpm test    # kiểm tra trang game
+pnpm lint
+pnpm build   # apps/game-client/dist
 ```
-Mở http://localhost:5173. Trên điện thoại cùng mạng Wi-Fi: mở `http://<IP-máy-tính>:5173`.
-
-## Cách chơi
-1. **Câu Cá** → chọn khu vực → **Bắt Đầu Câu!**
-2. Nhấn giữ màn hình (hoặc Space) để lấy lực, thả ra để quăng.
-3. Chờ phao **chìm hẳn và hiện dấu !** rồi bấm ngay để giật cần (bấm lúc phao rỉa nhẹ là giật sớm).
-4. Giữ **KÉO** để thu dây. Khi cá vùng vẫy hoặc lực căng vào vùng đỏ: thả tay ra, nếu không dây sẽ đứt. Để cá bơi quá xa thì cá thoát.
-5. **Q** hoặc nút kỹ năng để dùng kỹ năng nhân vật.
-6. Bán cá trong **Kho Cá** lấy vàng để mua cần câu tốt hơn. Lên cấp để mở khu vực và nhân vật mới.
-
-Tài liệu: [GAME_DESIGN](docs/GAME_DESIGN.md) · [TECHNICAL_ARCHITECTURE](docs/TECHNICAL_ARCHITECTURE.md) · [CLAUDE.md](CLAUDE.md)
+Đẩy lên `main` → GitHub Actions tự kiểm thử, build và đăng lên GitHub Pages.

@@ -1,6 +1,10 @@
-# Supabase (Giai đoạn 4)
+# Supabase – Đấu Trường Quả Cầu Anime
 
-Migrations và Edge Functions sẽ được thêm ở Giai đoạn 4 và chạy thử trên Postgres thật trước khi đánh dấu hoàn thành. Schema dự kiến: docs/TECHNICAL_ARCHITECTURE.md §5.
+- `dau-truong-*.sql`: các file chạy tay trong SQL Editor (xem `docs/DAU_TRUONG_SETUP.md`).
+- `migrations/`: **lịch sử database**, giữ nguyên toàn bộ. Các file cũ (trước `20261215…_orb_*`) thuộc game câu cá đã gỡ,
+  nhưng không được xoá: database thật đã chạy chúng (xoá file làm `supabase db push` báo lệch lịch sử), và Đấu Trường
+  vẫn dùng bảng `admins` tạo ở đó. Gỡ code game câu cá **không** xoá bảng/dữ liệu nào trên Supabase.
+- Edge Functions của game câu cá (`battle`, `death-match`, `pvp`, `world-boss`) đã gỡ khỏi repo; nếu còn trên Supabase thì xoá tay trong Dashboard → Edge Functions khi không cần.
 
 ## Đấu Trường Quả Cầu Anime (`/dau-truong/`) – sao lưu dữ liệu người chơi
 

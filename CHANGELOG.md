@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.0 – Gỡ game câu cá, repo chỉ còn Đấu Trường Quả Cầu Anime
+- Xoá toàn bộ game “Đại Chiến Câu Cá”: code Phaser (`apps/game-client/src`), dữ liệu & logic (`packages/*`), test, trang quản trị nạp, Edge Functions (`battle`, `death-match`, `pvp`, `world-boss`), kế hoạch server/mobile, tài liệu & ảnh của game câu cá.
+- Giữ nguyên game bóng: `apps/game-client/public/dau-truong/` (game, app quản trị, biểu tượng), các file `supabase/dau-truong-*.sql`, và toàn bộ `supabase/migrations` (lịch sử database; Đấu Trường dùng bảng `admins` tạo ở đó). Không xoá bảng hay dữ liệu nào trên Supabase.
+- Trang gốc của GitHub Pages giờ tự chuyển tới `/dau-truong/` (link cũ vẫn dùng được).
+- Build gọn: chép thẳng thư mục public (không còn Vite/Phaser); `pnpm dev` chạy máy chủ thử tại máy; thêm test kiểm tra trang game.
+
 ## Đại Chiến Pha Lê (đấu với bạn): sửa lỗi người vào phòng bị mua trùng bóng
 - Lỗi: người vào phòng bằng mã bấm gọi bóng thì vàng chưa trừ ngay mà phải đợi máy chủ phòng báo lại. Mạng chậm thì tưởng chưa bấm được, bấm thêm → bị gọi 2–3 bóng, hụt vàng so với chủ phòng ngay từ đầu trận.
 - Sửa: vàng, hàng chờ và súng gác cập nhật ngay khi bấm trên máy người vào phòng; các lệnh chưa được chủ phòng xác nhận được giữ lại khi đồng bộ nên số vàng không còn nhảy lên xuống. Máy chủ phòng vẫn là bên quyết định cuối cùng.
