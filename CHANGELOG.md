@@ -1,5 +1,9 @@
 # Changelog
 
+## Đại Chiến Pha Lê (đấu với bạn): sửa lỗi người vào phòng bị mua trùng bóng
+- Lỗi: người vào phòng bằng mã bấm gọi bóng thì vàng chưa trừ ngay mà phải đợi máy chủ phòng báo lại. Mạng chậm thì tưởng chưa bấm được, bấm thêm → bị gọi 2–3 bóng, hụt vàng so với chủ phòng ngay từ đầu trận.
+- Sửa: vàng, hàng chờ và súng gác cập nhật ngay khi bấm trên máy người vào phòng; các lệnh chưa được chủ phòng xác nhận được giữ lại khi đồng bộ nên số vàng không còn nhảy lên xuống. Máy chủ phòng vẫn là bên quyết định cuối cùng.
+
 ## Đấu Trường: giảm giật lag và nóng máy trên điện thoại
 - Điện thoại ở chế độ đồ hoạ Tự động chuyển sang tiết kiệm pin: vẽ 30 khung/giây đều đặn, giới hạn độ nét, tắt bóng mờ tốn sức; tự hạ chất lượng thêm khi máy không theo kịp và chỉ nâng lại sau 30 giây mượt (không lên xuống liên tục gây giật).
 - Đại Chiến Pha Lê: trời và cảnh nền xa được vẽ sẵn thành 1 ảnh, chỉ vẽ lại ~10 lần/giây thay vì mỗi khung; độ nét trên điện thoại giới hạn 1,25.

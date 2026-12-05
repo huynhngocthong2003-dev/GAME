@@ -15020,9 +15020,16 @@ function dcDo(kind, arg) {
   if (kind === 'evolve' && (P.tier >= 4 || P.xp < DC_EVO[P.tier + 1])) return false;
   if (kind === 'meteor' && P.meteorCd > 0) return false;
   if (kind === 'turret' && (P.turret >= 3 || P.gold < DC_TURRET_COST * (P.turret + 1))) return false;
-  const n = DC.net; n.actSeq++; n.acts.push([n.actSeq, kind, arg == null ? -1 : arg]); if (n.acts.length > 24) n.acts.shift();
+  if (kind === 'call' && (arg > P.tier || P.queue.length >= DC_QUEUE_MAX || P.gold < dcCostOf(P.deck[arg]))) return false;
+  const n = DC.net; n.actSeq++; const a = [n.actSeq, kind, arg == null ? -1 : arg]; n.acts.push(a); if (n.acts.length > 24) n.acts.shift();
+  dcPredict(P, a); // trừ vàng ngay trên máy khách, không đợi chủ phòng báo lại (mạng chậm → tưởng chưa bấm, bấm thêm → mua trùng)
   dcNetPub(); if (kind === 'call') dcSnd('coin');
   return true;
+}
+/** Máy khách: áp trước lệnh gọi bóng / lắp súng chưa được chủ phòng xác nhận (vàng, hàng chờ, súng gác). */
+function dcPredict(P, a) {
+  if (a[1] === 'call') { const c = P.deck[a[2]]; if (!c || P.gold < dcCostOf(c) || P.queue.length >= DC_QUEUE_MAX) return; P.gold -= dcCostOf(c); P.queue.push({ k: a[2], t: 0, dur: DC_CALL_CD[c.tier] }); }
+  else if (a[1] === 'turret') { const tc = DC_TURRET_COST * (P.turret + 1); if (P.turret >= 3 || P.gold < tc) return; P.gold -= tc; P.turret++; }
 }
 async function dcNetOpen(role, codeIn) {
   if (DC.net) return;
@@ -15094,7 +15101,7 @@ function dcSnap() {
   const s = DC.s, r1 = (v) => Math.round(v * 10) / 10;
   DC.net.snapSeq++;
   return {
-    q: DC.net.snapSeq, t: r1(s.t), over: s.over ? 1 : 0, win: s.win,
+    q: DC.net.snapSeq, ak: DC.net.applied, t: r1(s.t), over: s.over ? 1 : 0, win: s.win,
     sd: s.sides.map((P) => [Math.floor(P.gold), Math.floor(P.xp), P.tier, Math.round(P.hp), P.maxHp, P.turret, r1(P.meteorCd), P.queue.map((q) => [q.k, r1(q.t), q.dur])]),
     u: s.units.map((u) => [u.id, u.side, u.def.id, u.tier, Math.round(u.x), Math.round(u.vx), Math.round(u.hp), Math.round(u.maxHp), r1(u.atk), r1(u.spd), u.r, u.ranged ? 1 : 0, r1(u.hitCd), r1(u.skT), u.cost, [u.temp ? 1 : 0, u.ghost ? 1 : 0, ...['big', 'stun', 'conf', 'dr', 'slow'].map((k) => r1(Math.max(0, (u[k] || 0) - s.t)))]]),
     m: s.meteors.map((m) => [m.side, Math.round(m.x), r1(m.t), m.dur, Math.round(m.dmg), m.hit ? 1 : 0, m.k || '', Math.round(m.x2 || 0)]),
@@ -15121,6 +15128,8 @@ function dcApplySnap(st) {
     if (!o) dcRing(u.x, DC_GROUND - u.r, u.r * 2, u.side === DC.me ? '#7dd3fc' : '#fb7185', 0.4, 4);
     return u;
   }).filter(Boolean);
+  // lệnh của khách mà chủ phòng chưa nhận (ak = số lệnh đã xử lý) → áp lại để vàng/hàng chờ không “nảy” lên
+  const n = DC.net; if (n && n.role === 'guest' && st.ak != null) for (const a of n.acts) if ((a[0] | 0) > (st.ak | 0)) dcPredict(s.sides[DC.me], a);
   s.meteors = Array.isArray(st.m) ? st.m.map((a) => ({ side: a[0], x: +a[1], t: +a[2], dur: +a[3], dmg: +a[4], hit: !!a[5], k: DC_HITK[a[6]] || DC_ULTV[a[6]] ? a[6] : '', x2: +a[7] || 0 })) : [];
   if (st.over && !s.over) { s.over = true; s.win = st.win; dcEnd(); }
 }
